@@ -1,0 +1,670 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam backgroundColor #FFFFFF
+skinparam class {
+    BackgroundColor #E3F2FD
+    BorderColor #1976D2
+    ArrowColor #424242
+    FontSize 11
+}
+
+skinparam note {
+    BackgroundColor #FFFDE7
+    BorderColor #F57C00
+}
+
+title Diagramme de Classes - Architecture Entreprise Complète\nSystème de Gestion d'Auto-École (Version Corrigée v6)
+
+' ==================== ENUMERATIONS ====================
+
+enum StatutEleve {
+    INSCRIT
+    EN_FORMATION
+    CODE_REUSSI
+    CIRCULATION_REUSSIE
+    PARK_REUSSI
+    PERMIS_OBTENU
+    ARCHIVE
+}
+
+enum StatutSeance {
+    CONFIRMEE
+    ANNULEE
+}
+
+enum StatutPresence {
+    PRESENT
+    ABSENT
+    RETARD
+    JUSTIFIE
+}
+
+enum StatutDemandeSeance {
+    EN_ATTENTE
+    VALIDEE
+    REFUSEE
+}
+
+enum StatutExamenCode {
+    PLANIFIE
+    REUSSI
+    ECHOUE
+    REPORTE
+}
+
+enum StatutExamenConduite {
+    PLANIFIE
+    REUSSI
+    ECHOUE
+    REPORTE
+}
+
+enum TypeExamenConduite {
+    CONDUITE
+    PARC
+}
+
+enum TypeRole {
+    SECRETAIRE
+    MONITEUR
+    FORMATEUR_CODE
+    ELEVE
+}
+
+enum TypeDepense {
+    VEHICULE
+    PERSONNEL
+    ECOLE
+    AUTRE
+}
+
+enum ModePaiement {
+    ESPECES
+    CARTE
+    VIREMENT
+    CHEQUE
+}
+
+enum StatutPaiement {
+    EN_ATTENTE
+    VALIDE
+    REMBOURSE
+}
+
+enum PrioriteNotification {
+    FAIBLE
+    MOYENNE
+    HAUTE
+    CRITIQUE
+}
+
+enum StatutVehicule {
+    DISPONIBLE
+    EN_MAINTENANCE
+    HORS_SERVICE
+    EN_UTILISATION
+}
+
+' ==================== CLASSE PERMIS ====================
+
+class Permis {
+    - id: Long
+    - code: String
+    - libelle: String
+    - nbHeuresMinConduite: Integer
+    - dureeValiditeTheorique: Integer
+    - ageMinimum: Integer
+    --
+    + getNbHeuresMin(): Integer
+    + verifierEligibilite(age: Integer): Boolean
+    + getCode(): String
+    + getLibelle(): String
+}
+
+' ==================== CONFIGURATION AUTO-ÉCOLE ====================
+
+class AutoEcole {
+    - id: Long
+    - nomEcole: String
+    - adresse: String
+    - ville: String
+    - email: String
+    - telephone: String
+    - nif: String
+    - logo: Blob
+    - dateCreation: Date
+    --
+    + modifierInformations(): void
+    + consulterStatistiques(): Map<String, Object>
+}
+
+class RepresentantLegal {
+    - id: Long
+    - cin: String
+    - nom: String
+    - prenom: String
+    - telephone: String
+    - email: String
+    - adresse: String
+    --
+    + modifierCoordonnees(): void
+    + signerDocument(document: Document): void
+}
+
+class ConfigurationSeance {
+    - id: Long
+    - dureeSeanceConduite: Integer
+    - dureeSeanceCode: Integer
+    - tarifSeanceConduite: Decimal
+    - tarifSeanceCode: Decimal
+    - tarifExamenCode: Decimal
+    - tarifExamenCirculation: Decimal
+    - tarifExamenPark: Decimal
+    - dateModification: DateTime
+    --
+    + modifierDureeConduite(duree: Integer): void
+    + modifierDureeCode(duree: Integer): void
+    + modifierTarifConduite(tarif: Decimal): void
+    + modifierTarifCode(tarif: Decimal): void
+    + modifierTarifExamen(type: String, tarif: Decimal): void
+    + getDureeSeance(typeSeance: String): Integer
+    + getTarifSeance(typeSeance: String): Decimal
+    + getTarifExamen(typeExamen: String): Decimal
+    + calculerMontantTotal(nbHeures: Integer): Decimal
+}
+
+' ==================== AUTHENTIFICATION ====================
+
+class Compte {
+    - id: Long
+    - login: String
+    - motDePasse: String
+    - dateCreation: DateTime
+    - derniereConnexion: DateTime
+    - tentativesEchouees: Integer
+    - actif: Boolean
+    --
+    + seConnecter(login: String, password: String): Boolean
+    + seDeconnecter(): void
+    + changerMotDePasse(ancien: String, nouveau: String): Boolean
+    + resetMotDePasse(): String
+    + activer(): void
+    + desactiver(): void
+    + bloquer(): void
+    + debloquer(): void
+    + verifierMotDePasse(password: String): Boolean
+    + incrementerTentatives(): void
+    + reinitialiserTentatives(): void
+    + isActif(): Boolean
+    + estBloque(): Boolean
+}
+
+' ==================== CLASSE UTILISATEUR ====================
+
+abstract class Utilisateur {
+    # id: Long
+    # cin: String
+    # nom: String
+    # prenom: String
+    # email: String
+    # telephone: String
+    # dateNaissance: Date
+    # adresse: String
+    # compte: Compte
+    --
+    + {abstract} getRole(): TypeRole
+    + modifierProfil(): void
+    + getCompte(): Compte
+    + consulterNotifications(): List<Notification>
+    + getNomComplet(): String
+    + getEmail(): String
+    + getTelephone(): String
+}
+
+' ==================== EMPLOYÉ ====================
+
+abstract class Employe {
+    # dateEmbauche: Date
+    --
+    + calculerAnciennete(): Integer
+    + desactiver(): void
+    + reactiver(): void
+    + isActif(): Boolean
+}
+
+' ==================== CLASSES MÉTIER PAR RÔLE ====================
+
+class Secretaire {
+    --
+    + getRole(): TypeRole
+    + inscrireEleve(eleve: Eleve): void
+    + genererContrat(eleve: Eleve): Contrat
+    + enregistrerPaiement(paiement: Paiement): void
+    + consulterPaiements(): List<Paiement>
+    + enregistrerDepense(depense: Depense): void
+    + consulterDepenses(): List<Depense>
+    + telechargerDocuments(): void
+}
+
+class Moniteur {
+    - specialites: List<Permis>
+    --
+    + getRole(): TypeRole
+    + planifierSeance(seance: SeanceConduite): void
+    + validerDemandeSeance(demande: DemandeSeanceConduite): Boolean
+    + saisirResultatExamenConduite(examen: ExamenConduite): void
+    + signalerIncidentVehicule(vehicule: Vehicule): void
+    + hasSpecialite(permis: Permis): Boolean
+}
+
+class FormateurCode {
+    - nbElevesParSeanceCode: Integer
+    --
+    + getRole(): TypeRole
+    + creerSeanceCode(seance: SeanceCode): void
+    + marquerPresenceInscription(inscription: InscriptionSeance): void
+    + ajouterNotes(eleve: Eleve, note: Float): void
+    + consulterSeancesCode(): List<SeanceCode>
+    + definirNbElevesParSeance(nb: Integer): void
+}
+
+class Eleve {
+    - dateInscription: Date
+    - /statut: StatutEleve
+    --
+    + getRole(): TypeRole
+    + demanderSeanceConduite(date: DateTime): DemandeSeanceConduite
+    + verifierPrerequisExamen(type: String): Boolean
+    + archiverDossier(): void
+    + getAge(): Integer
+    + getStatut(): StatutEleve
+    + getContratActif(): Contrat
+}
+
+' ==================== DEMANDE SÉANCE CONDUITE ====================
+
+class DemandeSeanceConduite {
+    - id: Long
+    - dateDemande: DateTime
+    - dateSeanceDemandee: DateTime
+    - statut: StatutDemandeSeance
+    - commentaire: String
+    - eleve: Eleve
+    --
+    + valider(): void
+    + refuser(motif: String): void
+    + notifierEleve(): void
+}
+
+' ==================== EXAMENS ====================
+
+class ExamenCode {
+    - id: Long
+    - dateExamen: Date
+    - heureExamen: Time
+    - centreExamen: String
+    - commentaires: String
+    --
+    + fixerDate(date: Date): void
+    + reprogrammer(nouvelleDate: Date): void
+    + getMontant(): Decimal
+}
+
+class ExamenConduite {
+    - id: Long
+    - dateExamen: Date
+    - heureExamen: Time
+    - centreExamen: String
+    - statut: StatutExamenConduite
+    - type: TypeExamenConduite
+    - commentaires: String
+    --
+    + fixerDate(date: Date): void
+    + reprogrammer(nouvelleDate: Date): void
+    + saisirResultat(note: Float, reussi: Boolean): void
+    + mettreAJourStatutEleve(): void
+    + genererAttestation(): Document
+    + getMontant(): Decimal
+}
+
+' ==================== SÉANCES ====================
+
+class SeanceConduite {
+    - id: Long
+    - dateDebut: DateTime
+    - /dateFin: DateTime
+    - statut: StatutSeance
+    - remarques: String
+    - lieuRendezVous: String
+    - statutPresenceEleve: StatutPresence
+    - contrat: Contrat
+    - vehicule: Vehicule
+    --
+    + annuler(): void
+    + verifierConflitHoraire(): Boolean
+    + cumulerHeures(): void
+    + genererCompteRendu(): String
+    + getDuree(): Integer
+    + getTarif(): Decimal
+    + calculerDateFin(): DateTime
+    + verifierVehiculeAffecte(): Boolean
+}
+
+class SeanceCode {
+    - id: Long
+    - dateDebut: DateTime
+    - /dateFin: DateTime
+    - statut: StatutSeance
+    - remarques: String
+    - /nombreInscrits: Integer
+    - formateur: FormateurCode
+    --
+    + annuler(): void
+    + verifierConflitHoraire(): Boolean
+    + verifierCapaciteDisponible(): Boolean
+    + estSaturee(): Boolean
+    + getNombrePlacesRestantes(): Integer
+    + getDuree(): Integer
+    + getTarif(): Decimal
+    + calculerNombreInscrits(): Integer
+    + calculerDateFin(): DateTime
+}
+
+' ==================== CLASSES D'ASSOCIATION ====================
+
+class InscriptionSeance {
+    - id: Long
+    - dateInscription: DateTime
+    - statutPresence: StatutPresence
+    - dateMarquage: DateTime
+    - commentairePresence: String
+    - contrat: Contrat
+    - seanceCode: SeanceCode
+    --
+    + inscrire(): Boolean
+    + desinscrire(): Boolean
+    + marquerPresent(): void
+    + marquerAbsent(): void
+    + marquerRetard(): void
+    + justifier(motif: String): void
+}
+
+class InscriptionExamenCode {
+    - id: Long
+    - statut: StatutExamenCode
+    - dateInscription: DateTime
+    - contrat: Contrat
+    - examenCode: ExamenCode
+    --
+    + inscrire(): void
+    + desinscrire(): void
+    + mettreAJourStatut(): void
+}
+
+class AffectationVehicule {
+    - id: Long
+    - dateAffectation: Date
+    - vehicule: Vehicule
+    - moniteur: Moniteur
+    --
+    + affecter(): void
+    + liberer(): void
+    + estActive(): Boolean
+}
+
+' ==================== VÉHICULE ====================
+
+class Vehicule {
+    - id: Long
+    - immatriculation: String
+    - marque: String
+    - modele: String
+    - dateAchat: Date
+    - kilometrage: Integer
+    - permis: Permis
+    - prochaineVignette: Date
+    - prochaineVisite: Date
+    - statut: StatutVehicule
+    --
+    + verifierDisponibilite(date: DateTime): Boolean
+    + mettreEnMaintenance(): void
+    + remettreEnService(): void
+    + ajouterKilometrage(km: Integer): void
+}
+
+' ==================== GESTION FINANCIÈRE ====================
+
+class Depense {
+    - id: Long
+    - type: TypeDepense
+    - montant: Decimal
+    - dateDepense: Date
+    - description: String
+    - modePaiement: ModePaiement
+    - autoEcole: AutoEcole
+    --
+    + enregistrer(): void
+    + modifier(): void
+    + supprimer(): void
+    + calculerTotalParType(): Map<TypeDepense, Decimal>
+    + calculerTotalParPeriode(debut: Date, fin: Date): Decimal
+}
+
+class Contrat {
+    - id: Long
+    - numeroContrat: String
+    - dateGeneration: Date
+    - montantTotal: Decimal
+    - conditions: String
+    - termine: Boolean
+    - fichierPDF: Blob
+    - permis: Permis
+    - /heuresConduiteValidees: Integer
+    - /soldeRestant: Decimal
+    - eleve: Eleve
+    - moniteur: Moniteur
+    --
+    + genererPDF(): Blob
+    + signer(): void
+    + telecharger(): Blob
+    + calculerMontantTotal(): Decimal
+    + cloturer(): void
+    + isTermine(): Boolean
+    + cumulerHeures(heures: Integer): void
+    + getHeuresRestantes(): Integer
+    + getSoldeRestant(): Decimal
+    + mettreAJourSolde(montant: Decimal): void
+}
+
+class Paiement {
+    - id: Long
+    - montant: Decimal
+    - datePaiement: Date
+    - modePaiement: ModePaiement
+    - statut: StatutPaiement
+    - numeroRecu: String
+    - remarques: String
+    - eleve: Eleve
+    - contrat: Contrat
+    --
+    + enregistrer(): void
+    + genererRecu(): String
+    + annuler(): void
+    + mettreAJourSoldeContrat(): void
+}
+
+class Document {
+    - id: Long
+    - type: String
+    - nomDoc: String
+    - dateUpload: Date
+    - eleve: Eleve
+    --
+    + telecharger(): void
+    + valider(): Boolean
+    + supprimer(): void
+}
+
+class Notification {
+    - id: Long
+    - titre: String
+    - message: String
+    - dateEnvoi: DateTime
+    - lu: Boolean
+    - priorite: PrioriteNotification
+    - expediteur: Utilisateur
+    - destinataire: Utilisateur
+    --
+    + envoyer(): void
+    + marquerCommeLu(): void
+    + archiver(): void
+}
+
+' ==================== RELATIONS ====================
+
+' Utilisateur possède Compte
+Utilisateur "1" *-- "1" Compte : possède >
+
+' HÉRITAGE
+Utilisateur <|-- Employe
+Utilisateur <|-- Eleve
+
+Employe <|-- Secretaire
+Employe <|-- Moniteur
+Employe <|-- FormateurCode
+
+' AutoEcole (sans relations - classe isolée)
+' RepresentantLegal (sans relations - classe isolée)
+' ConfigurationSeance (sans relations - classe isolée)
+
+' Permis - Contrat (un contrat concerne un type de permis)
+Permis "1" -- "0..*" Contrat : concerne >
+
+' Permis - Vehicule
+Permis "1" -- "0..*" Vehicule : correspond à >
+
+' Contrat - Eleve (1..N)
+Eleve "1" -- "0..*" Contrat : possède >
+
+' Contrat - Moniteur (many-to-one)
+Moniteur "1" -- "0..*" Contrat : encadre >
+
+' SeanceConduite - Contrat
+Contrat "1" -- "0..*" SeanceConduite : concerne >
+
+' SeanceConduite - Vehicule
+SeanceConduite "0..*" -- "1" Vehicule : utilise >
+SeanceConduite ..> Vehicule : <<contraint>>\nvérifier affectation
+
+' Vehicule - Moniteur (many-to-many via AffectationVehicule)
+Vehicule "1" -- "0..*" AffectationVehicule : concerne >
+Moniteur "1" -- "0..*" AffectationVehicule : concerne >
+
+' SeanceCode - FormateurCode
+SeanceCode "0..*" -- "1" FormateurCode : animée par >
+
+' InscriptionSeance
+InscriptionSeance "0..*" -- "1" Contrat : concerne >
+InscriptionSeance "0..*" -- "1" SeanceCode : pour >
+
+' ExamenCode - Contrat (many-to-many via InscriptionExamenCode)
+ExamenCode "1" -- "0..*" InscriptionExamenCode : concerne >
+Contrat "1" -- "0..*" InscriptionExamenCode : pour >
+
+' ExamenConduite - Contrat (one-to-many)
+Contrat "1" -- "0..*" ExamenConduite : passe >
+
+' Paiement - Contrat
+Contrat "1" -- "0..*" Paiement : rembourse >
+
+' DemandeSeanceConduite
+DemandeSeanceConduite "0..*" -- "1" Eleve : soumise par >
+
+' Notification
+Notification "0..*" -- "1" Utilisateur : envoyée par >
+Notification "0..*" -- "1" Utilisateur : reçue par >
+
+' ConfigurationSeance utilise les tarifs
+ExamenCode ..> ConfigurationSeance : <<utilise>>\npour tarif
+ExamenConduite ..> ConfigurationSeance : <<utilise>>\npour tarif
+SeanceConduite ..> ConfigurationSeance : <<utilise>>\npour tarif/durée
+SeanceCode ..> ConfigurationSeance : <<utilise>>\npour tarif/durée
+
+' Énumérations
+Eleve::statut --> StatutEleve
+SeanceConduite::statut --> StatutSeance
+SeanceCode::statut --> StatutSeance
+InscriptionSeance::statutPresence --> StatutPresence
+DemandeSeanceConduite::statut --> StatutDemandeSeance
+InscriptionExamenCode::statut --> StatutExamenCode
+ExamenConduite::statut --> StatutExamenConduite
+ExamenConduite::type --> TypeExamenConduite
+Paiement::modePaiement --> ModePaiement
+Paiement::statut --> StatutPaiement
+Notification::priorite --> PrioriteNotification
+Vehicule::statut --> StatutVehicule
+Vehicule::permis --> Permis
+Depense::type --> TypeDepense
+Depense::modePaiement --> ModePaiement
+Moniteur::specialites --> Permis
+Contrat::permis --> Permis
+
+' ==================== NOTES ====================
+
+note top of Eleve
+  <b>✅ ATTRIBUTS CALCULÉS (/)</b>
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  /statut : StatutEleve
+  
+  <b>ATTRIBUTS DÉPLACÉS VERS CONTRAT</b>
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • permis → déplacé vers Contrat
+  • heuresConduiteValidees → déplacé vers Contrat
+  • soldeRestant → déplacé vers Contrat
+end note
+
+note top of Contrat
+  <b>✅ NOUVEAUX ATTRIBUTS</b>
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • permis: Permis (déplacé depuis Eleve)
+  • /heuresConduiteValidees: Integer (déplacé depuis Eleve)
+  • /soldeRestant: Decimal (déplacé depuis Eleve)
+  
+  Ces attributs sont liés au contrat en cours.
+  Un élève peut avoir plusieurs contrats (ex: B puis A).
+end note
+
+note top of Paiement
+  <b>✅ MODIFICATION</b>
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  + contrat: Contrat
+  
+  Un paiement est lié à un contrat spécifique.
+end note
+
+note top of SeanceConduite
+  <b>✅ ATTRIBUT CALCULÉ</b>
+  ━━━━━━━━━━━━━━━━━━━━━━━
+  /dateFin: DateTime
+end note
+
+note top of SeanceCode
+  <b>✅ ATTRIBUTS CALCULÉS (/)</b>
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  /nombreInscrits: Integer
+  /dateFin: DateTime
+end note
+
+note as Corrections
+  <b>🔧 MODIFICATIONS v6</b>
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  1. permis déplacé de Eleve vers Contrat
+  2. heuresConduiteValidees déplacé de Eleve vers Contrat
+  3. soldeRestant déplacé de Eleve vers Contrat
+  4. Paiement lié à Contrat (au lieu de Eleve directement)
+  5. Contrat contient les infos spécifiques à la formation
+  6. Un élève peut avoir plusieurs contrats (différents permis)
+end note
+
+@enduml

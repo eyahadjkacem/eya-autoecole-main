@@ -1,0 +1,1050 @@
+
+⚠️ Réponse claire, structurée, professionnelle (niveau ingénieur logiciel) DESCRIPTIONS DÉTAILLÉES DES CAS D'UTILISATION
+ 1 : GESTION DES UTILISATEURS
+UC01 - Gérer employés
+Acteur principal : Administrateur
+Description : Permet à l'administrateur de gérer l'ensemble du personnel de l'auto-école (moniteurs, formateurs code, secrétaires).
+Préconditions :
+L'administrateur est authentifié dans le système
+L'administrateur possède les droits d'administration
+Postconditions :
+Les comptes employés sont créés/modifiés/supprimés
+Les informations sont enregistrées dans la base de données
+Un historique des modifications est conservé
+Scénario nominal :
+L'administrateur accède au module de gestion des employés
+Le système affiche la liste des employés existants
+L'administrateur sélectionne l'action souhaitée (créer/modifier/supprimer)
+Le système affiche le formulaire approprié
+L'administrateur saisit/modifie les informations
+Le système valide les données
+Le système enregistre les modifications
+Le système affiche un message de confirmation
+Scénarios alternatifs :
+A1 - Données invalides : Le système affiche un message d'erreur et redemande la saisie
+A2 - Suppression impossible : Si l'employé a des séances actives, le système refuse la suppression
+A3 - Doublon détecté : Le système signale l'existence d'un compte similaire
+Règles métier associées :
+Chaque employé doit avoir un identifiant unique
+Un moniteur ne peut être supprimé s'il a des élèves affectés
+Les informations sensibles (mot de passe) doivent être cryptées
+
+UC02 - Gérer élèves
+Acteur principal : Administrateur, Secrétaire
+Description : Permet de gérer les informations des élèves inscrits dans l'auto-école.
+Préconditions :
+L'utilisateur est authentifié
+L'utilisateur possède les droits de gestion des élèves
+Postconditions :
+Les informations élève sont mises à jour
+L'historique des modifications est tracé
+Scénario nominal :
+L'utilisateur accède à la liste des élèves
+Le système affiche tous les élèves avec filtres disponibles
+L'utilisateur sélectionne un élève
+Le système affiche le dossier complet de l'élève
+L'utilisateur modifie les informations nécessaires
+Le système valide et enregistre les modifications
+Le système confirme l'opération
+Scénarios alternatifs :
+A1 - Élève archivé : Le système empêche la modification d'un dossier archivé
+A2 - Changement de moniteur : Si modification du moniteur, le système demande confirmation
+A3 - Recherche élève : L'utilisateur peut filtrer par nom, statut, moniteur
+Règles métier associées :
+Un élève ne peut être supprimé, seulement archivé
+RM-04 : Un élève avec permis obtenu ne peut plus être modifié
+
+UC03 - Affecter élève à moniteur
+Acteur principal : Administrateur
+Description : Permet d'assigner un élève spécifique à un moniteur de conduite.
+Préconditions :
+L'élève est inscrit dans le système
+Le moniteur existe dans le système
+L'élève n'a pas encore de moniteur ou réaffectation nécessaire
+Postconditions :
+L'élève est affecté au moniteur sélectionné
+Le moniteur peut désormais voir l'élève dans sa liste
+Une notification est envoyée à l'élève et au moniteur
+Scénario nominal :
+L'administrateur accède au module d'affectation
+Le système affiche la liste des élèves non affectés
+L'administrateur sélectionne un élève
+Le système affiche la liste des moniteurs disponibles
+L'administrateur choisit un moniteur
+Le système valide l'affectation
+Le système enregistre l'association
+Le système envoie les notifications
+Scénarios alternatifs :
+A1 - Réaffectation : Si l'élève a déjà un moniteur, le système demande confirmation
+A2 - Moniteur saturé : Le système affiche un avertissement si le moniteur a trop d'élèves
+A3 - Annulation affectation : L'administrateur peut retirer l'affectation
+Règles métier associées :
+Un élève ne peut avoir qu'un seul moniteur à la fois
+
+
+  2 GESTION DES INSCRIPTIONS
+UC04 - Inscrire élève
+Acteur principal : Secrétaire
+Description : Processus complet d'inscription d'un nouvel élève dans l'auto-école.
+Préconditions :
+La secrétaire est authentifiée
+Les documents requis sont disponibles
+Postconditions :
+Le dossier élève est créé
+Les documents sont téléchargés
+Le contrat est généré en PDF
+Le premier paiement est enregistré
+L'élève a le statut "Inscrit"
+Un compte utilisateur est créé pour l'élève
+Scénario nominal :
+La secrétaire lance le processus d'inscription
+Le système affiche le formulaire d'inscription
+La secrétaire saisit les informations personnelles  
+La secrétaire télécharge les documents obligatoires (pièce d'identité, photo, justificatif de domicile)
+Le système vérifie la validité des documents
+La secrétaire sélectionne la formule d'inscription
+Le système génère automatiquement le contrat en PDF
+La secrétaire valide le contrat
+La secrétaire enregistre le premier paiement
+Le système génère un reçu
+Le système crée le compte utilisateur élève avec identifiants
+Le système envoie un email de bienvenue à l'élève
+Le système affiche un récapitulatif de l'inscription
+Scénarios alternatifs :
+A1 - Documents manquants : Le système signale les documents manquants et bloque la finalisation
+A2 - Informations incomplètes : Le système redemande les champs obligatoires
+A3 - Élève déjà inscrit : Le système détecte un doublon et propose de consulter le dossier existant
+A5 - Annulation inscription : La secrétaire peut annuler le processus à tout moment
+Règles métier associées :
+L'âge minimum pour s'inscrire est de 17 ans
+Les documents doivent être en format PDF ou image (JPG, PNG)
+Le contrat doit être généré avant tout paiement
+Un montant minimum doit être payé lors de l'inscription
+
+3  GESTION DES SÉANCES DE CONDUITE
+UC05 - Demander séance conduite
+Acteur principal : Élève
+Description : Permet à un élève de demander une séance de conduite avec son moniteur.
+Préconditions :
+L'élève est authentifié
+L'élève est affecté à un moniteur
+L'élève a le statut 
+L'élève n'a pas de dette bloquante(nb heure faite*tarifune seance>=paiment avec description :formation pas examen  de ce contrat de cet eleve sionnon avertissement quand le le moniteur accepte ou non la seance )
+Postconditions :
+La demande de séance est enregistrée avec le statut "En attente"
+Le moniteur reçoit une notification
+La demande apparaît dans le planning du moniteur
+Scénario nominal :
+L'élève accède à son planning de conduite
+Le système affiche le calendrier selon disponibilités du moniteur
+L'élève sélectionne une date et heure souhaitées
+Le système vérifie la disponibilité du moniteur
+L'élève confirme sa demande
+Le système enregistre la demande avec statut "En attente"
+Le système envoie une notification au moniteur
+Le système affiche un message de confirmation à l'élève
+Scénarios alternatifs :
+A1 - Créneau déjà pris : Le système propose des créneaux alternatifs
+A2 - Moniteur indisponible : Le système informe l'élève et suggère d'autres dates
+ 
+Règles métier associées :
+
+RM-06 : Une dette importante bloque les demandes de séances
+Un élève ne peut demander plus de 3 séances en attente simultanément
+
+UC06 - Planifier séance conduite
+Acteur principal : Moniteur
+Description : Permet au moniteur de planifier directement une séance de conduite pour un de ses élèves.
+Préconditions :
+Le moniteur est authentifié
+Le moniteur a des élèves affectés
+Le véhicule est disponible
+Postconditions :
+La séance est planifiée avec statut "En attente  "
+L'élève reçoit une notification
+La séance est visible dans le planning
+Scénario nominal :
+Le moniteur accède à son planning
+Le système affiche le calendrier et la liste de ses élèves
+Le moniteur sélectionne un élève
+Le moniteur choisit une date et heure
+ 
+Le moniteur ajoute des remarques éventuelles
+Le système vérifie les disponibilités
+Le moniteur confirme la planification
+Le système enregistre la séance
+Le système envoie une notification à l'élève
+Le système affiche une confirmation
+Scénarios alternatifs :
+ 
+A2 - Conflit d'horaire : Le système détecte un chevauchement et refuse la planification
+A3 - Élève refuse : L'élève peut refuser la séance 
+A4 - Modification séance : Le moniteur peut modifier une séance planifiée
+Règles métier associées :
+Une séance de conduite dure comme ce que mentionner dans configurationSeance
+Un moniteur ne peut planifier plus de 8h de conduite par jour
+Un délai minimum de 24h est recommandé pour la planification
+
+UC07 - Valider demande séance
+Acteur principal : Moniteur
+Description : Permet au moniteur d'accepter ou refuser les demandes de séances faites par ses élèves.
+Préconditions :
+Le moniteur est authentifié
+Des demandes de séances sont en attente
+Le moniteur est responsable de l'élève demandeur
+Postconditions :
+La demande passe au statut "Validée" ou "Refusée"
+L'élève reçoit une notification
+Si validée, la séance est ajoutée au planning
+Scénario nominal :
+Le moniteur accède à ses demandes en attente
+Le système affiche la liste des demandes avec détails
+Le moniteur sélectionne une demande
+Le système affiche les détails (élève, date, heure)
+Le moniteur vérifie ses disponibilités
+Le moniteur clique sur "Valider"
+Le système vérifie la disponibilité du véhicule
+Le système change le statut à "Validée"
+Le système envoie une notification à l'élève
+Le système met à jour les plannings
+Scénarios alternatifs :
+A1 - Refus de la demande : Le moniteur refuse et doit indiquer une raison
+ 
+A3 - Validation en masse : Le moniteur peut valider plusieurs demandes simultanément
+A4 - Annulation après validation : Le moniteur peut annuler une séance validée
+Règles métier associées :
+ 
+Un refus doit être motivé
+Une notification automatique est envoyée en cas de validation ou refus
+
+UC08 - Accepter séance planifiée
+Acteur principal : Élève
+Description : Permet à l'élève d'accepter ou refuser une séance planifiée directement par son moniteur.
+Préconditions :
+L'élève est authentifié
+Une séance a été planifiée par le moniteur
+La séance est au statut "En attente  "
+Postconditions :
+La séance passe au statut "Confirmée" ou "Refusée"
+Le moniteur reçoit une notification
+Le planning est mis à jour
+Scénario nominal :
+L'élève reçoit une notification de séance planifiée
+L'élève accède à son planning
+Le système affiche la séance avec détails
+L'élève consulte la date, heure et remarques
+L'élève clique sur "Accepter"
+Le système change le statut à "Confirmée"
+Le système envoie une notification au moniteur
+Le système affiche une confirmation
+Scénarios alternatifs :
+A1 - Refus séance : L'élève refuse et peut indiquer une raison
+A2 - Demande de modification : L'élève peut demander un changement d'horaire
+A3 - Expiration : Si pas de réponse sous 24h, le système annule automatiquement
+Règles métier associées :
+L'élève doit répondre dans les 24h
+Un refus répété peut entraîner un avertissement
+
+UC09 - Marquer présence séance
+Acteur principal : Moniteur
+Description : Permet au moniteur d'enregistrer le déroulement d'une séance de conduite.
+Préconditions :
+Le moniteur est authentifié
+Une séance est confirmée et arrivée à échéance
+Le moniteur est le responsable de la séance
+Postconditions :
+Le statut de la séance est mis à jour 
+Les heures de conduite sont cumulées si présent
+Un rapport de séance est enregistré
+Les statistiques de l'élève sont mises à jour
+Scénario nominal :
+Le moniteur accède à son planning du jour
+Le système affiche les séances prévues
+Le moniteur sélectionne la séance terminée
+Le système affiche le formulaire de compte-rendu
+Le moniteur marque "Présent"
+Le moniteur saisit les remarques (points travaillés, progrès)
+ 
+Le système cumule automatiquement les heures
+Le moniteur valide
+Le système enregistre le compte-rendu
+Le système met à jour le total d'heures de l'élève
+Scénarios alternatifs :
+A1 - Absence élève : Le moniteur marque "Absent", aucune heure n'est comptabilisée
+A2 - Séance annulée : Le moniteur peut annuler (raison : météo, panne véhicule, etc.)
+ 
+Règles métier associées :
+ 
+Seules seance StatutPresence {
+    PRESENT
+ comptent dans le cumul d'heures
+Un compte-rendu détaillé doit être saisi pour chaque séance
+
+UC10 - Annuler séance conduite
+Acteur principal : Moniteur
+Description : Permet au moniteur d'annuler une séance de conduite planifiée.
+Préconditions :
+Le moniteur est authentifié
+Une séance est planifiée ou confirmée
+La séance n'est pas encore passée
+Postconditions :
+La séance passe au statut "Annulée"
+L'élève reçoit une notification
+Le créneau horaire redevient disponible
+Scénario nominal :
+Le moniteur accède à son planning
+Le système affiche les séances à venir
+Le moniteur sélectionne la séance à annuler
+Le système demande confirmation
+Le moniteur indique le motif d'annulation
+Le moniteur confirme l'annulation
+Le système change le statut à "Annulée"
+Le système envoie une notification à l'élève
+Le système libère le créneau horaire
+Scénarios alternatifs :
+A1 - Annulation tardive : Si annulation moins de 24h avant, le système émet un avertissement
+ 
+A3 - Annulation élève : L'élève peut aussi demander annulation (avec délai minimum)
+Règles métier associées :
+Une séance ne peut être annulée moins de 24h avant (sauf cas de force majeure)
+ 
+Un motif doit obligatoirement être renseigné
+
+UC11 - Consulter planning conduite
+Acteur principal : Moniteur, Élève
+Description : Permet de visualiser le planning des séances de conduite.
+Préconditions :
+L'utilisateur est authentifié
+Des séances existent dans le système
+Postconditions :
+Le planning est affiché
+Les informations sont à jour
+Scénario nominal :
+L'utilisateur accède au module planning
+Le système affiche le calendrier avec les séances
+L'utilisateur peut changer la vue (jour/semaine/mois)
+L'utilisateur peut filtrer par statut
+L'utilisateur clique sur une séance pour voir les détails
+Scénarios alternatifs :
+ 
+A2 - Vue moniteur : Le moniteur voit toutes ses séances avec tous ses élèves
+A3 - Vue élève : L'élève ne voit que ses propres séances
+Règles métier associées :
+Le planning doit se synchroniser en temps réel
+Les séances sont codées par couleur selon leur statut
+
+ 4 : GESTION DES SÉANCES CODE
+UC12 - Créer séance code
+Acteur principal : Formateur Code
+Description : Permet au formateur de créer une séance de formation théorique avec une capacité maximale définie.
+Préconditions :
+Le formateur code est authentifié
+
+Postconditions :
+La séance de code est créée
+La capacité maximale est définie par formateur 
+La séance est visible pour les élèves
+Un créneau horaire est réservé
+Scénario nominal :
+Le formateur accède au module de gestion des séances code
+Le système affiche le calendrier
+Le formateur clique sur "Créer séance"
+Le système affiche le formulaire de création
+Le formateur sélectionne la date et heure
+avec  la capacité maximale déjà défini 
+
+
+Le formateur valide la création
+Le système enregistre la séance
+Le système rend la séance visible aux élèves
+ 
+Scénarios alternatifs :
+A1 - Conflit horaire : Le système détecte un chevauchement avec une autre séance
+A2 - Capacité excessive : Le système limite la capacité au nombre predifinit par formateur
+A3 - Modification séance : Le formateur peut modifier une séance avec  0 inscription
+A4 - Suppression séance : Le formateur peut supprimer si aucune inscription
+Règles métier associées :
+La capacité ne peut excéder le nombre predifint
+Une séance dure avec le duree existant dans configurationSeance
+ 
+
+UC13 - S'inscrire à séance code
+Acteur principal : Élève
+Description : Permet à un élève de s'inscrire à une séance de code disponible.
+Préconditions :
+L'élève est authentifié
+ 
+Des séances de code sont disponibles
+L'élève n'a pas encore réussi l'examen du code
+Postconditions :
+L'élève est inscrit à la séance
+La capacité disponible diminue de 1
+L'élève reçoit une confirmation
+La séance apparaît dans son planning
+Scénario nominal :
+L'élève accède aux séances code disponibles
+Le système affiche la liste des séances avec capacité restante
+L'élève consulte les détails (date, heure, places encore dispo)
+L'élève sélectionne une séance
+Le système vérifie la capacité disponible
+L'élève confirme son inscription
+Le système enregistre l'inscription
+Le système décrémente la capacité
+Le système envoie une confirmation par email
+Le système met à jour le planning de l'élève
+Scénarios alternatifs :
+A1 - Séance complète : Le système informe que la séance est saturée
+A2 - Désinscription : L'élève peut se désinscrire 
+A3 - Inscriptions multiples : L'élève peut s'inscrire à plusieurs séances
+A4 - Liste d'attente : Le système propose une liste d'attente si séance complète
+Règles métier associées :
+Un élève ne peut s'inscrire que si la capacité n'est pas atteinte
+ 
+ 
+
+UC14 - Marquer présence code
+Acteur principal : Formateur Code
+Description : Permet au formateur de marquer la présence des élèves inscrits à une séance de code.
+Préconditions :
+Le formateur est authentifié
+Une séance de code est en cours ou terminée
+Des élèves sont inscrits à la séance
+Postconditions :
+Les présences/absences sont enregistrées
+Les statistiques de présence sont mises à jour
+Les élèves absents peuvent être notifiés
+Scénario nominal :
+Le formateur accède à la séance du jour
+Le système affiche la liste des élèves inscrits
+Le formateur marque les présences une par une
+Le formateur peut ajouter des remarques
+Le formateur peut saisir des notes d'évaluation
+Le formateur valide l'appel
+Le système enregistre les présences
+Le système met à jour les statistiques
+Le système affiche un récapitulatif
+Scénarios alternatifs :
+A1 - Élève non inscrit présent : Le formateur peut ajouter un élève
+ 
+Règles métier associées :
+ 
+
+UC15 - Consulter séances code
+Acteur principal : Formateur Code, Élève
+Description : Permet de consulter la liste des séances de code programmées.
+Préconditions :
+L'utilisateur est authentifié
+Postconditions :
+Les séances sont affichées
+Les informations sont à jour
+Scénario nominal :
+L'utilisateur accède au module séances code
+Le système affiche la liste des séances
+L'utilisateur peut filtrer (date, disponibilité 
+L'utilisateur clique sur une séance pour voir détails
+Le système affiche les informations complètes
+Scénarios alternatifs :
+A1 - Vue formateur : Le formateur voit toutes les séances  
+A2 - Vue élève : L'élève voit uniquement les séances disponibles ou auxquelles il est inscrit
+ 
+Règles métier associées :
+Seules les séances à venir ou en cours sont affichées aux élèves
+Les séances passées restent consultables pour le formateur
+
+PACKAGE 5 : GESTION DES EXAMENS
+ 
+UC17 - planifier  examen
+Acteur principal : Moniteur
+Description : Permet au moniteur de planifier un examen et de fixer la date réelle.
+Préconditions :
+Le moniteur est authentifié
+ 
+Le moniteur est responsable de l'élève
+Postconditions :
+ 
+La date d'examen est fixée si validée
+L'élève reçoit une notification
+L'examen est planifié dans le calendrier
+Scénario nominal :
+ 
+Le système affiche la liste avec détails des élèves
+ 
+Le système affiche le dossier de l'élève (heures, résultats)
+Le moniteur évalue la préparation de l'élève
+Le moniteur confirme une date
+ 
+Le moniteur ajoute des remarques sil veut
+ 
+Le système enregistre la validation et la date
+Le système envoie une notification à l'élève
+Le système réserve la date dans le calendrier
+ 
+
+UC18 - Saisir résultat examen
+Acteur principal : Moniteur
+Description : Permet au moniteur d'enregistrer le résultat d'un examen passé par un élève.
+Préconditions :
+Le moniteur est authentifié
+Un examen a été passé
+Le moniteur est responsable de l'élève
+Postconditions :
+Le résultat est enregistré (Réussi/Échoué)
+Le statut de l'élève est mis à jour
+L'élève est notifié du résultat
+Si Park réussi, le permis est marqué obtenu
+Scénario nominal :
+Le moniteur accède aux examens passés
+Le système affiche la liste des examens récents
+Le moniteur sélectionne l'examen
+Le système affiche le formulaire de résultat
+Le moniteur sélectionne "Réussi" ou "Échoué"
+ 
+Le moniteur ajoute des commentaires
+Le moniteur valide
+Le système enregistre le résultat
+Le système met à jour le statut de l'élève
+Le système envoie une notification à l'élève
+Le système affiche une confirmation
+Scénarios alternatifs :
+A1 - Examen Park réussi : Le système change le statut élève en "Permis obtenu"
+A2 - Examen échoué : 
+A3 - Correction résultat : Le moniteur peut corriger 
+A4 - Archivage automatique : Si permis obtenu, le dossier s'archive
+Règles métier associées :
+ 
+RM-02 : Le succès débloque l'examen suivant dans l'ordre
+ 
+
+UC19 - Consulter résultats examens
+Acteur principal : Élève, Moniteur
+Description : Permet de consulter l'historique et les résultats des examens.
+Préconditions :
+L'utilisateur est authentifié
+Des examens ont été passés
+Postconditions :
+Les résultats sont affichés
+L'historique est accessible
+Scénario nominal :
+L'utilisateur accède au module examens
+Le système affiche l'historique des examens
+L'utilisateur sélectionne un examen
+Le système affiche les détails (date, type, résultat,   commentaires)
+ 
+Scénarios alternatifs :
+A1 - Vue élève : L'élève voit uniquement ses propres résultats
+A2 - Vue moniteur : Le moniteur voit les résultats de tous ses élèves
+A3 - Export : Possibilité d'exporter en PDF
+A4 - Statistiques : Le moniteur peut voir les taux de réussite
+Règles métier associées :
+Les résultats sont consultables indéfiniment 
+
+ 6 : GESTION FINANCIÈRE
+UC20 - Enregistrer paiement
+Acteur principal : Secrétaire ou admin
+Description : Permet d'enregistrer un paiement effectué par un élève et de générer automatiquement un reçu.
+Préconditions :
+La secrétaire est authentifiée
+L'élève existe dans le système
+L'élève a un solde restant dû
+Postconditions :
+Le paiement est enregistré dans le système
+Le solde de l'élève est mis à jour
+Un reçu PDF est généré automatiquement
+L'historique des paiements est mis à jour
+Scénario nominal :
+La secrétaire accède au module paiements
+Le système affiche la liste des élèves
+La secrétaire recherche et sélectionne l'élève
+Le système affiche le dossier financier (montant total, payé, restant)
+La secrétaire clique sur "Enregistrer paiement"
+Le système affiche le formulaire de paiement
+La secrétaire saisit le montant payé
+La secrétaire sélectionne le mode de paiement (Espèces, Carte, Virement, Chèque)
+La secrétaire ajoute une remarque si nécessaire
+La secrétaire valide
+Le système calcule le nouveau solde
+Le système génère automatiquement un reçu PDF
+Le système enregistre le paiement
+Le système affiche le reçu généré
+La secrétaire peut imprimer le reçu
+
+Règles métier associées :
+RM-06 : Le paiement débloque les examens si dette éliminée
+Chaque paiement doit avoir un numéro de reçu unique
+Les reçus sont numérotés séquentiellement
+L'historique des paiements ne peut être supprimé
+
+UC21 - Consulter paiements
+Acteur principal : Secrétaire, Élève,admin
+Description : Permet de consulter l'historique des paiements effectués.
+Préconditions :
+L'utilisateur est authentifié
+Des paiements ont été enregistrés
+Postconditions :
+L'historique des paiements est affiché
+Les informations sont à jour
+Scénario nominal :
+L'utilisateur accède au module paiements
+Le système affiche l'historique
+L'utilisateur peut filtrer par date, montant, statut
+L'utilisateur sélectionne un paiement
+Le système affiche les détails complets
+L'utilisateur peut télécharger/imprimer le reçu
+Scénarios alternatifs :
+A1 - Vue élève : L'élève voit uniquement ses paiements
+A2 - Vue secrétaire : La secrétaire voit tous les paiements
+A3 - Export : Possibilité d'exporter en Excel ou PDF
+A4 - Recherche avancée : Filtrage multicritères
+Règles métier associées :
+Tous les paiements sont tracés et horodatés
+Les reçus restent accessibles indéfiniment
+
+# 💰 LOGIQUE DE DETTE - VERSION CORRIGÉE
+
+
+## 🎯 PRINCIPE GÉNÉRAL
+
+
+**La dette est calculée par TYPE de formation :**
+- Dette pour **formation conduite** (séances de conduite)
+- Dette pour **formation code** (séances de code)
+
+
+---
+
+
+## 📋 RÈGLES MÉTIER
+
+
+### **RM-DETTE-01 : Calcul de dette CONDUITE**
+
+
+```java
+Dette Conduite = (Nombre d'heures effectuées × Tarif heure conduite) - Total paiements "FORMATION_CONDUITE"
+```
+
+
+**Exemple :**
+```
+Élève Ahmed :
+- Heures de conduite effectuées : 15h
+- Tarif par heure : 50 DT
+- Total dû : 15 × 50 = 750 DT
+- Paiements effectués (type FORMATION_CONDUITE) : 500 DT
+- Dette conduite : 750 - 500 = 250 DT ❌
+```
+
+
+---
+
+
+### **RM-DETTE-02 : Calcul de dette CODE**
+
+
+```java
+Dette Code = (Nombre de séances code effectuées × Tarif séance code) - Total paiements "FORMATION_CODE"
+```
+
+
+**Exemple :**
+```
+Élève Ahmed :
+- Séances de code effectuées : 10
+- Tarif par séance : 30 DT
+- Total dû : 10 × 30 = 300 DT
+- Paiements effectués (type FORMATION_CODE) : 200 DT
+- Dette code : 300 - 200 = 100 DT ❌
+```
+
+
+---
+
+
+## 🚗 WORKFLOW : DEMANDE SÉANCE CONDUITE
+
+
+### **Étape 1 : Élève demande séance**
+
+
+```
+Élève Ahmed demande séance conduite :
+- Date : 15/10/2026
+- Heure : 09:00
+- Moniteur : Karim
+```
+
+
+### **Étape 2 : Moniteur reçoit la demande**
+
+
+**Le système calcule automatiquement :**
+
+
+```java
+// 1. Calculer les heures déjà effectuées
+int heuresEffectuees = eleve.getHeuresConduiteValidees(); // Ex: 15h
+
+
+// 2. Calculer le coût total déjà engagé
+Decimal coutTotal = heuresEffectuees × tarifHeureConduite; // 15 × 50 = 750 DT
+
+
+// 3. Calculer les paiements CONDUITE uniquement
+Decimal paiementsConduite = eleve.getPaiementsParType("FORMATION_CONDUITE"); // 500 DT
+
+
+// 4. Calculer la dette actuelle
+Decimal detteActuelle = coutTotal - paiementsConduite; // 750 - 500 = 250 DT
+
+
+// 5. Vérifier si dette existe
+if (detteActuelle > 0) {
+    // ⚠️ ALERTE MONITEUR
+    afficherAlerte("L'élève a une dette de " + detteActuelle + " DT");
+}
+```
+
+
+### **Étape 3 : Interface Moniteur**
+
+
+```
+╔════════════════════════════════════════════════════════╗
+║  📋 DEMANDE DE SÉANCE DE CONDUITE                      ║
+╠════════════════════════════════════════════════════════╣
+║                                                        ║
+║  👤 Élève : Ahmed Ben Ali (EL2024001)                 ║
+║  📅 Date : 15/10/2026 à 09:00                        ║
+║  👨‍🏫 Moniteur : Karim Ben Ahmed                       ║
+║                                                        ║
+║  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ║
+║  💰 SITUATION FINANCIÈRE                              ║
+║  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ║
+║                                                        ║
+║  Heures effectuées    : 15h                           ║
+║  Coût total           : 750 DT (15h × 50 DT)         ║
+║  Paiements reçus      : 500 DT                        ║
+║                                                        ║
+║  ⚠️ DETTE ACTUELLE : 250 DT                           ║
+║                                                        ║
+║  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ║
+║  ⚠️ ATTENTION                                         ║
+║  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ║
+║                                                        ║
+║  Si vous acceptez cette séance, l'élève aura          ║
+║  une dette de 300 DT (250 + 50).                      ║
+║                                                        ║
+║  Voulez-vous continuer ?                              ║
+║                                                        ║
+║       [❌ Refuser]              [✅ Accepter quand même]║
+║                                                        ║
+╚════════════════════════════════════════════════════════╝
+```
+
+
+### **Étape 4a : Moniteur REFUSE**
+
+
+```
+Demande refusée
+↓
+statut = REFUSEE
+motifRefus = "Dette importante (250 DT)"
+↓
+Notification envoyée à l'élève
+```
+
+
+### **Étape 4b : Moniteur ACCEPTE**
+
+
+```
+Demande validée
+↓
+statut = VALIDEE
+↓
+SeanceConduite créée (CONFIRMEE)
+↓
+⚠️ Élève maintenant en dette : 250 DT
+```
+
+
+---
+
+
+## 📚 WORKFLOW : INSCRIPTION SÉANCE CODE
+
+
+### **Étape 1 : Élève veut s'inscrire**
+
+
+```
+Élève Ahmed s'inscrit à séance code :
+- Date : 15/10/2026
+- Heure : 14:00
+- Formateur : Jean
+- Tarif : 30 DT
+```
+
+
+### **Étape 2 : Système vérifie la capacité**
+
+
+```java
+// 1. Vérifier capacité de la séance
+if (seanceCode.estSaturee()) {
+    return "Séance complète";
+}
+
+
+// 2. Calculer la dette CODE
+int seancesEffectuees = eleve.getNombreSeancesCodeEffectuees(); // 10
+Decimal coutTotal = seancesEffectuees × tarifSeanceCode; // 10 × 30 = 300 DT
+Decimal paiementsCode = eleve.getPaiementsParType("FORMATION_CODE"); // 200 DT
+Decimal detteCode = coutTotal - paiementsCode; // 100 DT
+
+
+// 3. ✅ INSCRIPTION AUTORISÉE même si dette
+InscriptionSeanceCode inscription = new InscriptionSeanceCode();
+inscription.setEleve(eleve);
+inscription.setSeanceCode(seanceCode);
+inscription.setStatut(VALIDEE);
+inscription.setDetteAuMomentInscription(detteCode); // Traçabilité
+inscription.save();
+```
+
+
+### **Étape 3 : Formateur voit la dette**
+
+
+```
+╔════════════════════════════════════════════════════════╗
+║  📋 SÉANCE DE CODE - 15/10/2026 à 14:00               ║
+╠════════════════════════════════════════════════════════╣
+║                                                        ║
+║  👥 ÉLÈVES INSCRITS (15/30)                           ║
+║                                                        ║
+║  ┌──────────────────────────────────────────────────┐ ║
+║  │ 1. ✅ Ahmed Ben Ali      ⚠️ Dette : 100 DT       │ ║
+║  │    EL2024001                                     │ ║
+║  ├──────────────────────────────────────────────────┤ ║
+║  │ 2. ✅ Fatma Jaziri       ✅ À jour               │ ║
+║  │    EL2024002                                     │ ║
+║  ├──────────────────────────────────────────────────┤ ║
+║  │ 3. ✅ Mohamed Trabelsi   ⚠️ Dette : 50 DT        │ ║
+║  │    EL2024005                                     │ ║
+║  └──────────────────────────────────────────────────┘ ║
+║                                                        ║
+║  💡 Les élèves en dette sont marqués en orange        ║
+║                                                        ║
+╚════════════════════════════════════════════════════════╝
+```
+
+
+---
+
+
+## 🏗️ MODIFICATIONS BACKEND NÉCESSAIRES
+class InscriptionSeance {  detteAuMomentInscription  → transient
+class DemandeSeanceConduite {   detteAuMomentDemande  transient
+
+PACKAGE 7 : GESTION DU PARC AUTOMOBILE
+UC24 - Gérer véhicules
+Acteur principal : Administrateur
+Description : Permet de gérer le parc automobile de l'auto-école.
+Préconditions :
+L'administrateur est authentifié
+Postconditions :
+Les véhicules sont créés/modifiés/supprimés
+Les informations sont à jour
+Scénario nominal :
+L'administrateur accède au module véhicules
+Le système affiche la liste des véhicules
+L'administrateur sélectionne une action
+Le système affiche le formulaire approprié
+L'administrateur saisit les informations (marque,....
+L'administrateur valide
+Le système enregistre les modifications
+Scénarios alternatifs :
+A1 - Mise hors service : L'administrateur peut mettre un véhicule hors service
+A2 - Maintenance préventive : Le système alerte pour les révisions
+A3 - Affectation moniteur : Possibilité d'affecter un véhicule à un moniteur
+Règles métier associées :
+Un véhicule en maintenance ne peut être utilisé pour les séances
+Le contrôle technique doit être à jour
+
+UC25 - Signaler incident véhicule
+Acteur principal : Moniteur
+Description : Permet au moniteur de signaler un incident ou problème avec un véhicule.
+Préconditions :
+Le moniteur est authentifié
+Un véhicule est utilisé
+Postconditions :
+L'incident est enregistré
+Le véhicule peut être bloqué
+L'administrateur est notifié
+Scénario nominal :
+Le moniteur accède au module véhicules
+Le moniteur sélectionne le véhicule concerné
+Le moniteur clique sur "Signaler incident"
+Le système affiche un formulaire
+Le moniteur décrit l'incident (panne, accident, dégradation)
+Le moniteur évalue la gravité
+Le moniteur valide
+Le système enregistre le signalement
+Le système notifie l'administrateur
+Si gravité élevée, le système bloque le véhicule
+
+Règles métier associées :
+Tout incident doit être signalé immédiatement
+Les incidents graves bloquent automatiquement le véhicule
+
+UC26 - Consulter état véhicules
+Acteur principal : Administrateur
+Description : Permet de consulter l'état et l'historique de chaque véhicule.
+Préconditions :
+L'administrateur est authentifié
+Des véhicules existent
+Postconditions :
+Les informations sont affichées
+Scénario nominal :
+L'administrateur accède au module véhicules
+Le système affiche tous les véhicules avec statut
+L'administrateur sélectionne un véhicule
+Le système affiche :
+Informations techniques
+Historique d'utilisation
+Incidents signalés
+Maintenance effectuée
+Planning d'utilisation
+Scénarios alternatifs :
+A1 - Alertes : Le système affiche les alertes (révision, contrôle technique)
+A2 - Statistiques : Kilométrage moyen, taux d'utilisation
+Règles métier associées :
+Un historique complet doit être conservé pour chaque véhicule
+
+  : SYSTÈME DE NOTIFICATIONS
+UC27 - Recevoir notifications
+Acteur principal : Élève
+Description : Permet à l'élève de recevoir et consulter ses notifications.
+Préconditions :
+L'élève est authentifié
+Des événements déclencheurs de notifications se sont produits
+Postconditions :
+Les notifications sont affichées
+Le compteur de notifications non lues est mis à jour
+Scénario nominal :
+L'élève accède à l'interface
+Le système affiche un badge avec le nombre de notifications non lues
+L'élève clique sur l'icône notifications
+Le système affiche la liste des notifications
+L'élève sélectionne une notification
+Le système affiche le détail
+La notification est marquée comme lue
+Scénarios alternatifs :
+
+
+A3 - Filtrage : L'élève peut filtrer par type
+A4 - Suppression : L'élève peut supprimer les notifications lues
+Règles métier associées :
+Les notifications critiques ne peuvent être désactivées
+L'élève peut configurer ses préférences de notification
+
+PACKAGE 9 : STATISTIQUES ET REPORTING
+UC28 - Consulter tableau de bord
+Acteur principal : Administrateur
+Description : Affiche un tableau de bord avec les indicateurs clés de performance de l'auto-école.
+Préconditions :
+L'administrateur est authentifié
+Des données existent dans le système
+Postconditions :
+Les statistiques sont affichées et à jour
+Scénario nominal :
+L'administrateur accède au tableau de bord
+Le système affiche les KPIs :
+Nombre d'élèves actifs
+Nombre de séances réalisées (semaine/mois)
+Revenus générés
+Taux de réussite aux examens
+Taux de présence
+L'administrateur peut sélectionner une période
+Le système actualise les données
+Scénarios alternatifs :
+A1 - Vue graphique : Affichage en graphiques
+A2 - Comparaison temporelle : Comparaison avec périodes précédentes
+A3 - Export : Export des statistiques
+Règles métier associées :
+Les données sont calculées en temps réel
+Le tableau de bord se rafraîchit automatiquement
+
+UC29 - Générer rapports
+Acteur principal : Administrateur
+Description : Permet de générer des rapports personnalisés sur différents aspects de l'activité.
+Préconditions :
+L'administrateur est authentifié
+Postconditions :
+Le rapport est généré et téléchargeable
+Scénario nominal :
+L'administrateur accède au module rapports
+Le système affiche les types de rapports disponibles
+L'administrateur sélectionne un type (activité, financier, pédagogique)
+L'administrateur définit les critères (période, moniteur, etc.)
+L'administrateur lance la génération
+Le système compile les données
+Le système génère le rapport en PDF
+L'administrateur télécharge le rapport
+Scénarios alternatifs :
+A1 - Rapport planifié : Possibilité d'automatiser l'envoi mensuel
+A2 - Formats multiples : Export en PDF, Excel, CSV
+Règles métier associées :
+Les rapports contiennent des données anonymisées si partagés
+Les rapports financiers sont horodatés et non modifiables
+
+PACKAGE 10 : GESTION DU PROFIL
+UC30 - Consulter profil
+Acteur principal : Élève
+Description : Permet à l'élève de consulter ses informations personnelles et son dossier.
+Préconditions :
+L'élève est authentifié
+Postconditions :
+Les informations sont affichées
+Scénario nominal :
+L'élève accède à son profil
+Le système affiche :
+Informations personnelles
+Moniteur affecté
+Heures de conduite effectuées
+Examens passés
+Solde financier
+Statut actuel
+Scénarios alternatifs :
+A1 - Vue détaillée : L'élève peut voir l'historique complet
+A2 - Documents : L'élève peut télécharger ses documents
+Règles métier associées :
+Les données sensibles sont protégées
+Le profil est en lecture seule (sauf modification autorisée)
+
+UC31 - Modifier profil
+Acteur principal : Élève
+Description : Permet à l'élève de modifier certaines informations de son profil.
+Préconditions :
+L'élève est authentifié
+Postconditions :
+Les modifications sont enregistrées
+Une validation peut être requise
+Scénario nominal :
+L'élève accède à son profil
+L'élève clique sur "Modifier"
+Le système affiche les champs modifiables
+L'élève modifie les informations (téléphone, email, adresse)
+L'élève valide
+Le système vérifie les données
+Le système enregistre les modifications
+Le système confirme
+Scénarios alternatifs :
+A1 - Modification email : Nécessite vérification par lien
+A2 - Modification mot de passe : Procédure sécurisée
+A3 - Validation administrative : Certaines modifications nécessitent approbation
+Règles métier associées :
+Les modifications d'identité nécessitent validation secrétaire
+Le changement d'email nécessite confirmation

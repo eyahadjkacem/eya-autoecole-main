@@ -1,0 +1,137 @@
+SPÉCIFICATIONS FONCTIONNELLES – SYSTÈME AUTO-ÉCOLE
+🧭 1. INTRODUCTION
+🎯 Objectif
+
+Ce document décrit les spécifications fonctionnelles du système de gestion d’une auto-école permettant de gérer :
+
+les utilisateurs (admin, secrétaire, moniteur, formateur, élève)
+les contrats
+les séances (conduite et code)
+les examens
+les paiements
+les véhicules
+les notifications
+📌 Règle centrale
+
+👉 Toutes les opérations passent par le CONTRAT et non directement par l’élève
+
+👥 2. ACTEURS
+Administrateur : gestion globale
+Secrétaire : inscription, paiements
+Moniteur : conduite, examens conduite
+Formateur Code : séances code
+Élève : demande séances, consultation
+⚙️ 3. FONCTIONNALITÉS PRINCIPALES
+🔐 3.1 Gestion des utilisateurs
+UC01 – Gérer employés
+CRUD employés
+Attribution des rôles
+Historique des modifications
+UC02 – Gérer élèves
+Consultation et modification
+Archivage (pas suppression)
+📝 3.2 Gestion des inscriptions
+UC04 – Inscrire élève
+Création compte + contrat
+Upload documents (nom seulement)
+Génération contrat PDF
+Premier paiement obligatoire
+📄 3.3 Gestion des contrats
+Un élève peut avoir plusieurs contrats
+Un contrat contient :
+formule
+montant
+état (terminé ou non)
+🚗 3.4 Séances de conduite
+UC05 – Demander séance
+L’élève propose une date
+Vérification :
+disponibilité
+dette
+UC06 – Planifier séance
+Moniteur crée séance
+UC07 – Valider demande
+Accepter / refuser
+UC09 – Marquer présence
+Présent → heures cumulées
+Absent → pas d’impact
+📚 3.5 Séances de code
+UC12 – Créer séance code
+Capacité définie par formateur
+UC13 – Inscription séance
+Vérification capacité
+UC14 – Marquer présence
+Gestion présence + notes
+🎓 3.6 Examens
+Examen Code
+Relation plusieurs à plusieurs avec contrat
+Statut via classe association
+Examen Conduite
+Lié au contrat
+Type : circulation / park
+💰 3.7 Gestion financière
+UC20 – Paiement
+Enregistrement paiement
+Génération reçu
+Mise à jour solde
+💳 Gestion de la dette
+Dette conduite
+Dette = (heures × tarif) - paiements
+Dette code
+Dette = (séances × tarif) - paiements
+
+⚠️ Une dette peut :
+
+bloquer séance
+afficher alerte au moniteur
+🚘 3.8 Gestion véhicules
+CRUD véhicules
+Affectation moniteur ↔ véhicule (N:N)
+Historique des affectations
+🔔 3.9 Notifications
+Envoi automatique :
+séance
+paiement
+examen
+Consultation par utilisateur
+📊 3.10 Statistiques
+KPI :
+nombre élèves
+revenus
+taux réussite
+Rapports exportables
+👤 3.11 Profil utilisateur
+Consultation
+Modification limitée
+🏗️ 4. CONTRAINTES MÉTIER
+RM-01 : minimum heures conduite
+RM-02 : ordre des examens
+RM-04 : permis obtenu → blocage
+RM-06 : dette → restriction
+🔗 5. RÈGLES DE MODÉLISATION IMPORTANTES
+❗ Pas de relation directe Élève → Séance
+✅ Tout passe par Contrat
+❗ Pas de redondance
+✅ Attributs calculés avec /
+✅ Relations cohérentes (cardinalités)
+⚠️ 6. POINTS CRITIQUES
+Gestion de la dette
+Conflits planning
+Cohérence contrat
+Synchronisation temps réel
+🧠 7. ARCHITECTURE PROPOSÉE
+Backend
+Spring Boot
+API REST
+Frontend
+React (tu l’utilises déjà 👍)
+Base de données
+MySQL
+✅ 8. RÉSULTAT ATTENDU
+
+Le système doit permettre :
+
+une gestion complète de l’auto-école
+une automatisation des processus
+une traçabilité complète
+une gestion financière fiable

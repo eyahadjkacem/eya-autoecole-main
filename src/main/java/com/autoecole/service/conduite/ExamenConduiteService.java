@@ -1,0 +1,167 @@
+package com.autoecole.service.conduite;
+
+import com.autoecole.dto.request.ExamenRequest;
+import com.autoecole.dto.request.ExamenResultRequest;
+import com.autoecole.dto.response.ExamenResponse;
+import com.autoecole.entity.Contrat;
+import com.autoecole.entity.ExamenConduite;
+import com.autoecole.entity.enums.StatutExamenConduite;
+import com.autoecole.entity.enums.TypeExamenConduite;
+import com.autoecole.exception.ResourceNotFoundException;
+import com.autoecole.repository.ContratRepository;
+import com.autoecole.repository.ExamenConduiteRepository;
+import com.autoecole.repository.SeanceConduiteRepository;
+import com.autoecole.exception.BusinessRuleException;
+import java.time.LocalDateTime;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.format.DateTimeFormatter;
+import com.autoecole.service.utilisateur.NotificationService;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class ExamenConduiteService {
+
+    private final ExamenConduiteRepository examenConduiteRepository;
+    private final ContratRepository contratRepository;
+    private final NotificationService notificationService;
+    private final SeanceConduiteRepository seanceRepository;
+
+    @Transactional
+    public void creerExamen(ExamenRequest request) {
+        Contrat contrat = contratRepository.findById(request.getContratId())
+                .orElseThrow(() -> new ResourceNotFoundException("Contrat", "id", request.getContratId()));
+
+        LocalDateTime examDateTime = request.getDateExamen();
+        if (examDateTime == null || examDateTime.isBefore(LocalDateTime.now())) {
+            throw new BusinessRuleException("L'examen doit être planifié dans le futur (date et heure).");
+        }
+
+        LocalDateTime examStart = examDateTime;
+        LocalDateTime examEnd = examStart.plusHours(1);
+
+        if (contrat.getMoniteur() != null && !seanceRepository.findOverlappingSessionsForMoniteur(contrat.getMoniteur().getId(), examStart, examEnd).isEmpty()) {
+            throw new BusinessRuleException("Attention: Le moniteur a déjà une séance planifiée sur ce créneau d'examen.");
+        }
+        if (contrat.getEleve() != null && !seanceRepository.findOverlappingSessionsForEleve(contrat.getEleve().getId(), examStart, examEnd).isEmpty()) {
+            throw new BusinessRuleException("Attention: L'élève a déjà une séance planifiée sur ce créneau d'examen.");
+        }
+
+        ExamenConduite examen = ExamenConduite.builder()
+                .contrat(contrat)
+                .dateExamen(request.getDateExamen().toLocalDate())
+                .heureExamen(request.getDateExamen().toLocalTime())
+                .centreExamen(request.getCentreExamen())
+                .type(TypeExamenConduite.valueOf(request.getType()))
+                .statut(StatutExamenConduite.PLANIFIE)
+                .build();
+
+        examenConduiteRepository.save(examen);
+
+        if (contrat.getEleve() != null) {
+            String dateStr = request.getDateExamen().toLocalDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+            String heureStr = request.getDateExamen().toLocalTime().toString();
+            notificationService.notifierEleveExamenPlanifie(contrat.getEleve(), dateStr, heureStr, request.getType());
+        }
+    }
+
+    @Transactional
+    public void modifierExamen(Long id, ExamenRequest request) {
+        ExamenConduite examen = examenConduiteRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Examen", "id", id));
+
+        LocalDateTime examDateTime = request.getDateExamen();
+        if (examDateTime == null || examDateTime.isBefore(LocalDateTime.now())) {
+            throw new BusinessRuleException("La nouvelle date de l'examen doit être dans le futur.");
+        }
+
+        LocalDateTime examStart = examDateTime;
+        LocalDateTime examEnd = examStart.plusHours(1);
+
+        if (examen.getContrat().getMoniteur() != null && !seanceRepository.findOverlappingSessionsForMoniteur(examen.getContrat().getMoniteur().getId(), examStart, examEnd).isEmpty()) {
+            throw new BusinessRuleException("Attention: Le moniteur a déjà une séance planifiée sur ce créneau d'examen.");
+        }
+        if (examen.getContrat().getEleve() != null && !seanceRepository.findOverlappingSessionsForEleve(examen.getContrat().getEleve().getId(), examStart, examEnd).isEmpty()) {
+            throw new BusinessRuleException("Attention: L'élève a déjà une séance planifiée sur ce créneau d'examen.");
+        }
+
+        examen.setDateExamen(request.getDateExamen().toLocalDate());
+        examen.setHeureExamen(request.getDateExamen().toLocalTime());
+        if (request.getCentreExamen() != null) {
+            examen.setCentreExamen(request.getCentreExamen());
+        }
+        examenConduiteRepository.save(examen);
+
+        if (examen.getContrat() != null && examen.getContrat().getEleve() != null) {
+            String dateStr = examen.getDateExamen().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+            String heureStr = examen.getHeureExamen().toString();
+            notificationService.notifierEleveExamenModifie(examen.getContrat().getEleve(), dateStr, heureStr);
+        }
+    }
+
+    @Transactional
+    public void annulerExamen(Long id) {
+        ExamenConduite examen = examenConduiteRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Examen", "id", id));
+
+        examen.setStatut(StatutExamenConduite.ANNULE);
+        examenConduiteRepository.save(examen);
+
+        if (examen.getContrat() != null && examen.getContrat().getEleve() != null) {
+            String dateStr = examen.getDateExamen().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+            notificationService.notifierEleveExamenAnnule(examen.getContrat().getEleve(), dateStr);
+        }
+    }
+
+    @Transactional
+    public void enregistrerResultat(ExamenResultRequest request) {
+        ExamenConduite examen = examenConduiteRepository.findById(request.getExamenId())
+                .orElseThrow(() -> new ResourceNotFoundException("Examen", "id", request.getExamenId()));
+
+        LocalDateTime examDateTime = LocalDateTime.of(examen.getDateExamen(), examen.getHeureExamen());
+        if (examDateTime.isAfter(LocalDateTime.now())) {
+            throw new BusinessRuleException("Impossible d'enregistrer un résultat pour un examen qui n'a pas encore eu lieu.");
+        }
+
+        examen.setStatut(StatutExamenConduite.valueOf(request.getResultat()));
+        examen.setCommentaires(request.getCommentaires());
+        examenConduiteRepository.save(examen);
+
+        if (examen.getContrat() != null && examen.getContrat().getEleve() != null) {
+            notificationService.notifierEleveExamenResultat(examen.getContrat().getEleve(), request.getResultat());
+        }
+    }
+
+    public List<ExamenResponse> getPlanifiesForMoniteur(Long moniteurId) {
+        return examenConduiteRepository.findByContratMoniteurIdAndStatutOrderByDateExamenAscHeureExamenAsc(moniteurId, StatutExamenConduite.PLANIFIE)
+                .stream()
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
+    }
+
+    public List<ExamenResponse> getHistorique(Long contratId) {
+        return examenConduiteRepository.findByContratIdOrderByDateExamenDescHeureExamenDesc(contratId)
+                .stream()
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
+    }
+
+    private ExamenResponse mapToResponse(ExamenConduite ex) {
+        return ExamenResponse.builder()
+                .id(ex.getId())
+                .contratId(ex.getContrat().getId())
+                .contratNumero(ex.getContrat().getNumeroContrat())
+                .eleveNom(ex.getContrat().getEleve().getPrenom() + " " + ex.getContrat().getEleve().getNom())
+                .dateExamen(ex.getDateExamen())
+                .heureExamen(ex.getHeureExamen())
+                .centreExamen(ex.getCentreExamen())
+                .type(ex.getType().name())
+                .statut(ex.getStatut().name())
+                .build();
+    }
+}

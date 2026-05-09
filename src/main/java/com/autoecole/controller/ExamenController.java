@@ -1,0 +1,66 @@
+package com.autoecole.controller;
+
+import com.autoecole.dto.request.ExamenRequest;
+import com.autoecole.dto.request.ExamenResultRequest;
+import com.autoecole.dto.response.ExamenResponse;
+import com.autoecole.service.conduite.ExamenService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/examens")
+@RequiredArgsConstructor
+public class ExamenController {
+
+    private final ExamenService examenService;
+
+    @PostMapping("/creer")
+    @PreAuthorize("hasRole('FORMATEUR_CODE')")
+    public ResponseEntity<Void> creerExamen(@RequestBody ExamenRequest request) {
+        examenService.creerExamen(request);
+        return ResponseEntity.ok().build();
+    }
+
+    @DeleteMapping("/annuler/{contratId}")
+    @PreAuthorize("hasRole('FORMATEUR_CODE')")
+    public ResponseEntity<Void> annulerExamen(@PathVariable Long contratId) {
+        examenService.annulerExamen(contratId);
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/resultat")
+    @PreAuthorize("hasRole('FORMATEUR_CODE')")
+    public ResponseEntity<Void> enregistrerResultat(@RequestBody ExamenResultRequest request) {
+        examenService.enregistrerResultat(request);
+        return ResponseEntity.ok().build();
+    }
+
+    @PutMapping("/modifier")
+    @PreAuthorize("hasRole('FORMATEUR_CODE')")
+    public ResponseEntity<Void> modifierExamen(@RequestBody ExamenRequest request) {
+        examenService.modifierExamen(request);
+        return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/dernier/{contratId}")
+    @PreAuthorize("hasRole('FORMATEUR_CODE')")
+    public ResponseEntity<ExamenResponse> getDernierExamen(@PathVariable Long contratId) {
+        return ResponseEntity.ok(examenService.getDernierExamen(contratId));
+    }
+
+    @GetMapping("/historique/{contratId}")
+    @PreAuthorize("hasRole('FORMATEUR_CODE')")
+    public ResponseEntity<List<ExamenResponse>> getHistorique(@PathVariable Long contratId) {
+        return ResponseEntity.ok(examenService.getHistoriqueExamens(contratId));
+    }
+
+    @GetMapping("/mes-examens-planifies")
+    @PreAuthorize("hasRole('FORMATEUR_CODE')")
+    public ResponseEntity<List<ExamenResponse>> getMesExamensPlanifies() {
+        return ResponseEntity.ok(examenService.getMesExamensPlanifies());
+    }
+}
