@@ -7,6 +7,8 @@ import { useAuth } from '../../contexts/AuthContext';
 import { seanceCodeService, SeanceCodeResponse } from '../../services/seanceCodeService';
 import { planningService, PlanningEvent } from '../../services/planningService';
 import { contratService, ContratDTO } from '../../services/contratService';
+import { MobileWeeklySchedule } from '../mobile/MobileWeeklySchedule';
+import { MobileTab } from '../mobile/MobileNavigation';
 
 type TabType = 'planning' | 'seances' | 'presence' | 'exams' | 'mes-eleves';
 
@@ -150,19 +152,11 @@ export function FormateurDashboard() {
     }
   };
 
-  const tabs = [
-    { id: 'planning' as TabType, label: 'Planning Cours', icon: Calendar },
-    { id: 'presence' as TabType, label: 'Présence', icon: CheckSquare },
-    { id: 'mes-eleves' as TabType, label: 'Suivi des Contrats', icon: Users },
-    {
-      id: 'exams' as TabType, label: 'Examens', icon: FileText,
-      subSections: [
-        { id: 'global', label: 'Liste des Examens Planifiés', icon: Clock },
-        { id: 'planifier', label: 'Planifier un Examen', icon: Calendar },
-        { id: 'resultats', label: 'Saisie des Résultats', icon: FileCheck },
-        { id: 'historique', label: 'Historique Complet', icon: Clock },
-      ]
-    },
+  const tabs: MobileTab[] = [
+    { id: 'planning', label: 'Planning', icon: Calendar },
+    { id: 'presence', label: 'Présence', icon: CheckSquare },
+    { id: 'mes-eleves', label: 'Contrats', icon: Users },
+    { id: 'exams', label: 'Examens', icon: FileText },
   ];
 
   const handleEleveSelection = async (eleveId: number, type: 'creation' | 'resultat') => {
@@ -303,10 +297,17 @@ export function FormateurDashboard() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Header title="Espace Formateur Code" userName={user?.nomComplet || 'Formateur'} role="Formateur Code de la Route" />
+      <Header 
+        title="Espace Formateur Code" 
+        userName={user?.nomComplet || 'Formateur'} 
+        role="Formateur Code de la Route" 
+        tabs={tabs}
+        activeTab={activeTab}
+        onTabSelect={(id) => setActiveTab(id as TabType)}
+      />
 
       {/* Navigation par onglets */}
-      <div className="bg-white border-b">
+      <div className="bg-white border-b hidden md:block">
         <div className="container mx-auto px-6">
           <div className="flex gap-1">
             {tabs.map((tab) => {
@@ -322,7 +323,7 @@ export function FormateurDashboard() {
                 >
                   <button
                     onClick={() => {
-                      setActiveTab(tab.id);
+                      setActiveTab(tab.id as TabType);
                       if (hasSubSections) {
                         // Keep current sub-section or default to first
                       }
@@ -377,11 +378,20 @@ export function FormateurDashboard() {
             </div>
             {/* Liste des cours (Calendrier) */}
             <div className="mb-8">
-              <WeeklySchedule
-                events={planningEvents}
-                currentWeek="Semaine actuelle"
-                onCancelEvent={handleCancelSeance}
-              />
+              <div className="hidden md:block">
+                <WeeklySchedule
+                  events={planningEvents}
+                  currentWeek="Semaine actuelle"
+                  onCancelEvent={handleCancelSeance}
+                />
+              </div>
+              <div className="md:hidden">
+                <MobileWeeklySchedule
+                  fetchEvents={async (ws) => planningService.getFormateurPlanning(ws)}
+                  onCancelEvent={handleCancelSeance}
+                  refreshTrigger={planningEvents.length}
+                />
+              </div>
             </div>
 
             {/* Modal pour créer une nouvelle séance */}
@@ -550,7 +560,7 @@ export function FormateurDashboard() {
                 </div>
               </div>
 
-              <div className="overflow-x-auto">
+              <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="bg-gray-50/50">
@@ -627,6 +637,40 @@ export function FormateurDashboard() {
                     )}
                   </tbody>
                 </table>
+              </div>
+
+              <div className="md:hidden p-4 space-y-4">
+                {mesContrats.map((contrat) => (
+                  <div key={contrat.id} className="bg-gray-50 rounded-2xl p-4 border border-gray-100 shadow-sm">
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="w-10 h-10 bg-orange-100 rounded-xl flex items-center justify-center text-orange-700 font-bold text-sm">
+                        {contrat.eleveNom.charAt(0)}
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-gray-900">{contrat.eleveNom}</h4>
+                        <p className="text-xs text-gray-500">{contrat.numeroContrat}</p>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3 mb-4">
+                      <div className="bg-white p-2 rounded-lg border border-gray-100">
+                        <p className="text-[10px] text-gray-400 uppercase font-bold">Permis</p>
+                        <p className="text-xs font-bold text-orange-600">{contrat.permisLibelle}</p>
+                      </div>
+                      <div className="bg-white p-2 rounded-lg border border-gray-100">
+                        <p className="text-[10px] text-gray-400 uppercase font-bold">Séances</p>
+                        <p className="text-xs font-bold text-gray-900">{contrat.nbSeancesCode} effectuées</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between text-[11px]">
+                      <div className="flex items-center gap-2 text-gray-600">
+                        <span>📞 {contrat.eleveTelephone || 'N/A'}</span>
+                      </div>
+                      <span className={`px-2 py-0.5 rounded-full font-black uppercase tracking-widest ${contrat.statut.includes('REUSSI') ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'}`}>
+                        {contrat.statut}
+                      </span>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           </div>

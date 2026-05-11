@@ -257,6 +257,10 @@ public class NotificationService {
         });
 
         // Optionnel: Notifier aussi l'admin
+        saveAndNotifyAdmin(titre, message);
+    }
+
+    public void saveAndNotifyAdmin(String titre, String message) {
         compteRepository.findByLogin("admin").ifPresent(adminCompte -> 
             saveAndNotify(adminCompte, titre, message)
         );

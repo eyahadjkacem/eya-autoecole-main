@@ -60,6 +60,13 @@ import { ConfirmDeactivateModal } from './ConfirmDeactivateModal';
 import { EditVehiculeModal } from './EditVehiculeModal';
 import { ConfirmDeleteVehiculeModal } from './ConfirmDeleteVehiculeModal';
 import { AddRemboursementModal } from './AddRemboursementModal';
+import { MobileEleveCard } from '../mobile/MobileEleveCard';
+import { MobileContratCard } from '../mobile/MobileContratCard';
+import { MobileEmployeCard } from '../mobile/MobileEmployeCard';
+import { MobileVehiculeCard } from '../mobile/MobileVehiculeCard';
+import { MobilePaiementCard, MobileDepenseCard } from '../mobile/MobileFinanceCard';
+import { MobileWeeklySchedule } from '../mobile/MobileWeeklySchedule';
+import { MobileTab } from '../mobile/MobileNavigation';
 
 type TabType = 'dashboard' | 'planning' | 'inscriptions' | 'liste-eleves' | 'contrats' | 'employes' | 'vehicules' | 'finances' | 'releve-compte';
 
@@ -412,22 +419,33 @@ export function AdminDashboard() {
     );
   }
 
-  const tabs = [
-    { id: 'dashboard' as TabType, label: 'Dashboard', icon: TrendingUp },
-    { id: 'planning' as TabType, label: 'Planning', icon: Calendar },
-    { id: 'employes' as TabType, label: 'Employés', icon: UserCheck },
-    { id: 'vehicules' as TabType, label: 'Véhicules', icon: Car },
-    { id: 'finances' as TabType, label: 'Finances', icon: DollarSign },
+  const tabs: MobileTab[] = [
+    { id: 'dashboard', label: 'Dashboard', icon: TrendingUp },
+    { id: 'planning', label: 'Planning', icon: Calendar },
+    { id: 'employes', label: 'Employés', icon: UserCheck },
+    { id: 'vehicules', label: 'Véhicules', icon: Car },
+    { id: 'finances', label: 'Finances', icon: DollarSign },
+    { id: 'inscriptions', label: 'Candidats', icon: UserPlus },
+    { id: 'liste-eleves', label: 'Élèves', icon: Users },
+    { id: 'contrats', label: 'Contrats', icon: FileText },
+    { id: 'releve-compte', label: 'Relevé', icon: FileStack },
   ];
 
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="print:hidden">
-        <Header title="Tableau de Bord Admin" userName="Admin" role="Administrateur" />
+        <Header 
+          title="Tableau de Bord Admin" 
+          userName="Admin" 
+          role="Administrateur" 
+          tabs={tabs}
+          activeTab={activeTab}
+          onTabSelect={(id) => setActiveTab(id as TabType)}
+        />
       </div>
 
-      {/* Navigation par onglets */}
-      <div className="bg-white border-b print:hidden">
+      {/* Navigation par onglets Desktop */}
+      <div className="bg-white border-b print:hidden hidden md:block">
         <div className="container mx-auto px-6">
           <div className="flex gap-1">
             {/* Navigation par onglets */}
@@ -436,7 +454,7 @@ export function AdminDashboard() {
               return (
                 <button
                   key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => setActiveTab(tab.id as TabType)}
                   className={`flex items-center gap-2 px-6 py-4 font-medium transition ${activeTab === tab.id
                     ? 'text-blue-600 border-b-2 border-blue-600'
                     : 'text-gray-600 hover:text-gray-900'
@@ -498,7 +516,7 @@ export function AdminDashboard() {
               return (
                 <button
                   key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => setActiveTab(tab.id as TabType)}
                   className={`flex items-center gap-2 px-6 py-4 font-medium transition ${activeTab === tab.id
                     ? 'text-blue-600 border-b-2 border-blue-600'
                     : 'text-gray-600 hover:text-gray-900'
@@ -614,10 +632,14 @@ export function AdminDashboard() {
         {activeTab === 'planning' && (
           <div>
             <h2 className="text-2xl font-bold text-gray-900 mb-6">Planning Général — Toutes les séances</h2>
-            <WeeklySchedule viewMode="stories" title="Planning Global" />
+            <div className="hidden md:block">
+              <WeeklySchedule viewMode="stories" title="Planning Global" />
+            </div>
+            <div className="md:hidden">
+              <MobileWeeklySchedule title="Planning Global" />
+            </div>
           </div>
         )}
-
         {/* Inscriptions (Matching Secretary) */}
         {activeTab === 'inscriptions' && (
           <div className="max-w-6xl mx-auto animate-fadeIn">
@@ -857,9 +879,9 @@ export function AdminDashboard() {
         {/* Liste des élèves (Matching Secretary) */}
         {activeTab === 'liste-eleves' && (
           <div>
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
               <h2 className="text-2xl font-bold text-gray-900">Liste des Élèves Inscrits</h2>
-              <div className="flex bg-gray-100 p-1 rounded-lg">
+              <div className="flex bg-gray-100 p-1 rounded-lg self-start sm:self-auto">
                 <button
                   onClick={() => setShowArchivedEleves(false)}
                   className={`px-4 py-1 rounded-md text-sm font-medium transition ${!showArchivedEleves ? 'bg-white shadow text-blue-600' : 'text-gray-600 hover:text-gray-900'}`}
@@ -899,7 +921,7 @@ export function AdminDashboard() {
               </div>
             </div>
 
-            <div className="bg-white rounded-xl shadow-lg overflow-hidden">
+            <div className="hidden md:block bg-white rounded-xl shadow-lg overflow-hidden">
               <table className="w-full">
                 <thead className="bg-gray-50">
                   <tr>
@@ -964,6 +986,32 @@ export function AdminDashboard() {
                 </tbody>
               </table>
             </div>
+
+            <div className="md:hidden grid grid-cols-1 gap-4">
+              {eleves
+                .filter(el => {
+                  if (showArchivedEleves) return !el.actif;
+                  return el.actif;
+                })
+                .filter(el => {
+                  const fullName = `${el.prenom} ${el.nom}`.toLowerCase();
+                  const searchName = filterName.toLowerCase();
+                  const searchCin = filterCin.toLowerCase();
+                  return fullName.includes(searchName) && el.cin.toLowerCase().includes(searchCin);
+                })
+                .map(el => (
+                  <MobileEleveCard 
+                    key={el.id}
+                    eleve={el}
+                    showArchived={showArchivedEleves}
+                    statusColor={statusColor}
+                    onView={(e) => { setSelectedEleve(e); setShowViewEleve(true); }}
+                    onEdit={openEditEleve}
+                    onArchive={handleArchiveEleveAction}
+                    onReactivate={handleReactivateEleve}
+                  />
+                ))}
+            </div>
           </div>
         )}
 
@@ -977,7 +1025,7 @@ export function AdminDashboard() {
               </button>
             </div>
 
-            <div className="bg-white rounded-xl shadow-lg overflow-hidden">
+            <div className="hidden md:block bg-white rounded-xl shadow-lg overflow-hidden">
               <table className="w-full"><thead className="bg-gray-50"><tr>
                 <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">N° Contrat</th>
                 <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Élève</th>
@@ -1030,16 +1078,28 @@ export function AdminDashboard() {
                 </tbody>
               </table>
             </div>
+
+            <div className="md:hidden grid grid-cols-1 gap-4">
+              {contrats.map(c => (
+                <MobileContratCard 
+                  key={c.id}
+                  contrat={c}
+                  onView={() => {}} // Could add view modal if needed
+                  onEdit={openEditContrat}
+                  onTerminate={handleTerminateContrat}
+                />
+              ))}
+            </div>
           </div>
         )}
 
         {/* Gestion Employés */}
         {activeTab === 'employes' && (
           <div>
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                 <h2 className="text-2xl font-bold text-gray-900">Gestion des Employés</h2>
-                <div className="flex bg-gray-100 p-1 rounded-lg">
+                <div className="flex bg-gray-100 p-1 rounded-lg self-start sm:self-auto">
                   <button
                     onClick={() => setShowArchived(false)}
                     className={`px-4 py-1 rounded-md text-sm font-medium transition ${!showArchived ? 'bg-white shadow text-blue-600' : 'text-gray-600 hover:text-gray-900'}`}
@@ -1066,7 +1126,7 @@ export function AdminDashboard() {
               {/* Moniteurs */}
               <div className="bg-white rounded-xl shadow-lg p-6">
                 <h3 className="text-lg font-bold text-gray-900 mb-4">Moniteurs de Conduite</h3>
-                <div className="space-y-3">
+                <div className="hidden md:block space-y-3">
                   {moniteurs.map((moniteur) => (
                     <div key={moniteur.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                       <div className="flex items-center gap-4">
@@ -1110,12 +1170,26 @@ export function AdminDashboard() {
                     </div>
                   ))}
                 </div>
+                <div className="md:hidden grid grid-cols-1 gap-4">
+                  {moniteurs.map((moniteur) => (
+                    <MobileEmployeCard 
+                      key={moniteur.id}
+                      employe={moniteur}
+                      roleType="MONITEUR"
+                      showArchived={showArchived}
+                      onView={(e) => { setSelectedEmploye(e); setShowViewEmploye(true); }}
+                      onEdit={(e) => { setSelectedEmploye(e); setShowEditEmploye(true); }}
+                      onDeactivate={(e) => { setSelectedEmploye(e); setShowDeactivateEmploye(true); }}
+                      onReactivate={handleReactivate}
+                    />
+                  ))}
+                </div>
               </div>
 
               {/* Formateurs Code */}
               <div className="bg-white rounded-xl shadow-lg p-6">
                 <h3 className="text-lg font-bold text-gray-900 mb-4">Formateurs Code</h3>
-                <div className="space-y-3">
+                <div className="hidden md:block space-y-3">
                   {formateurs.map((formateur) => (
                     <div key={formateur.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                       <div className="flex items-center gap-4">
@@ -1159,12 +1233,26 @@ export function AdminDashboard() {
                     </div>
                   ))}
                 </div>
+                <div className="md:hidden grid grid-cols-1 gap-4">
+                  {formateurs.map((formateur) => (
+                    <MobileEmployeCard 
+                      key={formateur.id}
+                      employe={formateur}
+                      roleType="FORMATEUR"
+                      showArchived={showArchived}
+                      onView={(e) => { setSelectedEmploye(e); setShowViewEmploye(true); }}
+                      onEdit={(e) => { setSelectedEmploye(e); setShowEditEmploye(true); }}
+                      onDeactivate={(e) => { setSelectedEmploye(e); setShowDeactivateEmploye(true); }}
+                      onReactivate={handleReactivate}
+                    />
+                  ))}
+                </div>
               </div>
 
               {/* Secr��taires */}
               <div className="bg-white rounded-xl shadow-lg p-6">
                 <h3 className="text-lg font-bold text-gray-900 mb-4">Secrétaires</h3>
-                <div className="space-y-3">
+                <div className="hidden md:block space-y-3">
                   {secretaires.map((sec) => (
                     <div key={sec.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                       <div className="flex items-center gap-4">
@@ -1206,6 +1294,20 @@ export function AdminDashboard() {
                     <p className="text-gray-500 text-center py-4">Aucune secrétaire</p>
                   )}
                 </div>
+                <div className="md:hidden grid grid-cols-1 gap-4">
+                  {secretaires.map((sec) => (
+                    <MobileEmployeCard 
+                      key={sec.id}
+                      employe={sec}
+                      roleType="SECRETAIRE"
+                      showArchived={showArchived}
+                      onView={(e) => { setSelectedEmploye(e); setShowViewEmploye(true); }}
+                      onEdit={(e) => { setSelectedEmploye(e); setShowEditEmploye(true); }}
+                      onDeactivate={(e) => { setSelectedEmploye(e); setShowDeactivateEmploye(true); }}
+                      onReactivate={handleReactivate}
+                    />
+                  ))}
+                </div>
               </div>
             </div>
           </div>
@@ -1214,15 +1316,15 @@ export function AdminDashboard() {
         {/* Gestion Véhicules */}
         {activeTab === 'vehicules' && (
           <div>
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
               <h2 className="text-2xl font-bold text-gray-900">Gestion des Véhicules</h2>
-              <button onClick={() => setShowAddVehicule(true)} className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+              <button onClick={() => setShowAddVehicule(true)} className="flex items-center justify-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition w-full sm:w-auto">
                 <Plus className="w-5 h-5" />
                 Ajouter Véhicule
               </button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="hidden md:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {vehicules.map((vehicule) => (
                 <div key={vehicule.id} className="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition">
                   <div className="flex items-start justify-between mb-4">
@@ -1270,6 +1372,17 @@ export function AdminDashboard() {
                     </button>
                   </div>
                 </div>
+              ))}
+            </div>
+            <div className="md:hidden grid grid-cols-1 gap-4">
+              {vehicules.map((vehicule) => (
+                <MobileVehiculeCard 
+                  key={vehicule.id}
+                  vehicule={vehicule}
+                  vehiculeStatusColor={vehiculeStatusColor}
+                  onEdit={(v) => { setSelectedVehicule(v); setShowEditVehicule(true); }}
+                  onDelete={(v) => { setSelectedVehicule(v); setShowDeleteVehicule(true); }}
+                />
               ))}
             </div>
           </div>
@@ -1327,7 +1440,7 @@ export function AdminDashboard() {
                   </button>
                 </div>
 
-                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                <div className="hidden md:block bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                   <table className="w-full">
                     <thead className="bg-gray-50/50 border-b border-gray-100">
                       <tr>
@@ -1372,6 +1485,11 @@ export function AdminDashboard() {
                     </tbody>
                   </table>
                 </div>
+                <div className="md:hidden grid grid-cols-1 gap-4">
+                  {encaissements.map((paiement) => (
+                    <MobilePaiementCard key={paiement.id} paiement={paiement} />
+                  ))}
+                </div>
               </div>
             )}
 
@@ -1384,7 +1502,7 @@ export function AdminDashboard() {
                   </button>
                 </div>
 
-                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                <div className="hidden md:block bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                   <table className="w-full">
                     <thead className="bg-gray-50/50 border-b border-gray-100">
                       <tr>
@@ -1429,6 +1547,11 @@ export function AdminDashboard() {
                       )}
                     </tbody>
                   </table>
+                </div>
+                <div className="md:hidden grid grid-cols-1 gap-4">
+                  {depenses.map((depense) => (
+                    <MobileDepenseCard key={depense.id} depense={depense} onDelete={handleDeleteDepense} />
+                  ))}
                 </div>
               </div>
             )}
@@ -1750,7 +1873,7 @@ export function AdminDashboard() {
 
       {/* Modals */}
       <AddEleveModal isOpen={showAddEleve} onClose={() => setShowAddEleve(false)} onSuccess={loadData} />
-      <AddEmployeModal isOpen={showAddEmploye} onClose={() => setShowAddEmploye(false)} onSuccess={loadData} />
+      <AddEmployeModal isOpen={showAddEmploye} onClose={() => setShowAddEmploye(false)} onSuccess={loadData} moniteurs={moniteurs} />
       <AddVehiculeModal isOpen={showAddVehicule} onClose={() => setShowAddVehicule(false)} onSuccess={loadData} />
       <EditVehiculeModal isOpen={showEditVehicule} onClose={() => setShowEditVehicule(false)} onSuccess={loadData} vehicule={selectedVehicule} />
       <ConfirmDeleteVehiculeModal isOpen={showDeleteVehicule} onClose={() => setShowDeleteVehicule(false)} onSuccess={loadData} vehicule={selectedVehicule} />
@@ -1772,7 +1895,7 @@ export function AdminDashboard() {
       <EditEleveModal isOpen={showEditEleve} onClose={() => setShowEditEleve(false)} onSuccess={loadData} eleve={selectedEleve} />
       <ConfirmArchiveModal isOpen={showArchiveEleve} onClose={() => setShowArchiveEleve(false)} onSuccess={loadData} eleve={selectedEleve} />
       <ViewEmployeModal isOpen={showViewEmploye} onClose={() => setShowViewEmploye(false)} employe={selectedEmploye} />
-      <EditEmployeModal isOpen={showEditEmploye} onClose={() => setShowEditEmploye(false)} onSuccess={loadData} employe={selectedEmploye} />
+      <EditEmployeModal isOpen={showEditEmploye} onClose={() => setShowEditEmploye(false)} onSuccess={loadData} employe={selectedEmploye} moniteurs={moniteurs} />
       <ConfirmDeactivateModal isOpen={showDeactivateEmploye} onClose={() => setShowDeactivateEmploye(false)} onSuccess={loadData} employe={selectedEmploye} />
       {/* MODAL MODIFIER ÉLÈVE (Matching Secretary) */}
       {showEditEleve && selectedEleve && (
@@ -1794,13 +1917,13 @@ export function AdminDashboard() {
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">CIN</label>
-                <input type="text" value={editEleveForm.cin} onChange={e => setEditEleveForm({ ...editEleveForm, cin: e.target.value })} className={inp} required />
+                <label className="block text-sm font-medium text-gray-700 mb-1">CIN (8 chiffres) *</label>
+                <input type="text" value={editEleveForm.cin} onChange={e => setEditEleveForm({ ...editEleveForm, cin: e.target.value })} className={inp} required maxLength={8} />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Téléphone</label>
-                  <input type="text" value={editEleveForm.telephone} onChange={e => setEditEleveForm({ ...editEleveForm, telephone: e.target.value })} className={inp} />
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Téléphone (8 chiffres)</label>
+                  <input type="text" value={editEleveForm.telephone} onChange={e => setEditEleveForm({ ...editEleveForm, telephone: e.target.value })} className={inp} maxLength={8} />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
@@ -1847,7 +1970,7 @@ export function AdminDashboard() {
                   <label className="block text-sm font-medium text-gray-700 mb-1">Type de Permis</label>
                   <select required value={contratForm.permisId} onChange={e => setContratForm({ ...contratForm, permisId: e.target.value, moniteurId: '' })} className={inp}>
                     <option value="">Sélectionner...</option>
-                    {permisList.map(p => <option key={p.id} value={p.id}>{p.libelle}</option>)}
+                    {permisList.map(p => <option key={p.id} value={p.id}>{p.code} - {p.libelle}</option>)}
                   </select>
                 </div>
                 <div>
@@ -1930,7 +2053,7 @@ export function AdminDashboard() {
                   <label className="block text-sm font-medium text-gray-700 mb-1">Type de Permis</label>
                   <select required value={editContratForm.permisId} onChange={e => setEditContratForm({ ...editContratForm, permisId: e.target.value, moniteurId: '' })} className={inp}>
                     <option value="">Sélectionner...</option>
-                    {permisList.map(p => <option key={p.id} value={p.id}>{p.libelle}</option>)}
+                    {permisList.map(p => <option key={p.id} value={p.id}>{p.code} - {p.libelle}</option>)}
                   </select>
                 </div>
                 <div>

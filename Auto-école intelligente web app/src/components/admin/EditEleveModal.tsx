@@ -93,13 +93,13 @@ export function EditEleveModal({ isOpen, onClose, onSuccess, eleve }: Props) {
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">CIN</label>
-            <input type="text" value={form.cin} onChange={set('cin')} disabled={isReadOnly} required
+            <label className="block text-sm font-medium text-gray-700 mb-1">CIN (8 chiffres) *</label>
+            <input type="text" value={form.cin} onChange={set('cin')} disabled={isReadOnly} required maxLength={8}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent disabled:bg-gray-100 disabled:text-gray-500" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Téléphone</label>
-            <input type="tel" value={form.telephone} onChange={set('telephone')} disabled={isReadOnly}
+            <label className="block text-sm font-medium text-gray-700 mb-1">Téléphone (8 chiffres)</label>
+            <input type="tel" value={form.telephone} onChange={set('telephone')} disabled={isReadOnly} maxLength={8}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent disabled:bg-gray-100 disabled:text-gray-500" />
           </div>
         </div>

@@ -12,6 +12,8 @@ import { seanceConduiteService } from '../../services/seanceConduiteService';
 import { contratService, ContratDTO } from '../../services/contratService';
 import { vehiculeService, VehiculeDTO } from '../../services/vehiculeService';
 import { useAuth } from '../../contexts/AuthContext';
+import { MobileWeeklySchedule } from '../mobile/MobileWeeklySchedule';
+import { MobileTab } from '../mobile/MobileNavigation';
 
 type TabType = 'planning' | 'demandes' | 'eleves' | 'seances' | 'vehicule' | 'exams';
 
@@ -373,12 +375,12 @@ export function MoniteurDashboard() {
     }
   };
 
-  const tabs = [
-    { id: 'planning' as TabType, label: 'Planning', icon: Calendar },
-    { id: 'demandes' as TabType, label: 'Demandes en attente', icon: AlertCircle, badge: demandesEnAttente.length },
-    { id: 'eleves' as TabType, label: 'Suivi des Contrats', icon: Users },
-    { id: 'exams' as TabType, label: 'Examens', icon: FileText },
-    { id: 'vehicule' as TabType, label: 'Mon Véhicule', icon: Car },
+  const tabs: MobileTab[] = [
+    { id: 'planning', label: 'Planning', icon: Calendar },
+    { id: 'demandes', label: 'Demandes', icon: AlertCircle, badge: demandesEnAttente.length },
+    { id: 'eleves', label: 'Contrats', icon: Users },
+    { id: 'exams', label: 'Examens', icon: FileText },
+    { id: 'vehicule', label: 'Véhicule', icon: Car },
   ];
 
 
@@ -399,12 +401,15 @@ export function MoniteurDashboard() {
         title="Espace Moniteur"
         userName={user?.nomComplet || "Moniteur"}
         role="Moniteur de Conduite"
+        tabs={tabs}
+        activeTab={activeTab}
+        onTabSelect={(id) => setActiveTab(id as TabType)}
       />
 
 
 
       {/* Navigation par onglets */}
-      <div className="bg-white border-b sticky top-0 z-40">
+      <div className="bg-white border-b sticky top-0 z-40 hidden md:block">
         <div className="container mx-auto px-6">
           <div className="flex gap-1">
             {tabs.map((tab) => {
@@ -454,7 +459,7 @@ export function MoniteurDashboard() {
               return (
                 <button
                   key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => setActiveTab(tab.id as TabType)}
                   className={`flex items-center gap-2 px-6 py-4 font-medium transition whitespace-nowrap ${activeTab === tab.id
                       ? 'text-green-600 border-b-2 border-green-600'
                       : 'text-gray-600 hover:text-gray-900'
@@ -542,22 +547,41 @@ export function MoniteurDashboard() {
             </div>
 
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-              <WeeklySchedule
-                fetchEvents={async (weekStartStr) => {
-                  return await planningService.getMonPlanningMoniteur(weekStartStr);
-                }}
-                refreshTrigger={refreshTrigger}
-                currentWeek="Mon Planning"
-                onEventClick={(event) => {
-                  setSelectedSeance({
-                    id: parseInt(event.id.split('-')[1]),
-                    eleveNom: event.title,
-                    date: event.date,
-                    heure: event.startTime
-                  });
-                  setShowPresenceModal(true);
-                }}
-              />
+              <div className="hidden md:block">
+                <WeeklySchedule
+                  fetchEvents={async (weekStartStr) => {
+                    return await planningService.getMonPlanningMoniteur(weekStartStr);
+                  }}
+                  refreshTrigger={refreshTrigger}
+                  currentWeek="Mon Planning"
+                  onEventClick={(event) => {
+                    setSelectedSeance({
+                      id: parseInt(event.id.split('-')[1]),
+                      eleveNom: event.title,
+                      date: event.date,
+                      heure: event.startTime
+                    });
+                    setShowPresenceModal(true);
+                  }}
+                />
+              </div>
+              <div className="md:hidden">
+                <MobileWeeklySchedule
+                  fetchEvents={async (weekStartStr) => {
+                    return await planningService.getMonPlanningMoniteur(weekStartStr);
+                  }}
+                  refreshTrigger={refreshTrigger}
+                  onEventClick={(event) => {
+                    setSelectedSeance({
+                      id: parseInt(event.id.split('-')[1]),
+                      eleveNom: event.title,
+                      date: event.date,
+                      heure: event.startTime
+                    });
+                    setShowPresenceModal(true);
+                  }}
+                />
+              </div>
             </div>
           </div>
         )}
@@ -576,7 +600,7 @@ export function MoniteurDashboard() {
                 {demandesEnAttente.map((demande) => (
                   <div key={demande.id} className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition group">
                     <div className="flex items-center gap-4 mb-4">
-                      <div className="w-14 h-14 bg-green-50 rounded-full flex items-center justify-center text-green-600 font-bold text-xl border border-green-100">
+                      <div className="w-12 md:w-14 h-12 md:h-14 bg-green-50 rounded-full flex items-center justify-center text-green-600 font-bold text-lg md:text-xl border border-green-100">
                         {demande.eleveNom.charAt(0)}
                       </div>
                       <div>
@@ -644,7 +668,7 @@ export function MoniteurDashboard() {
               </div>
             </div>
 
-            <div className="overflow-x-auto">
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-gray-50/50">
@@ -710,6 +734,40 @@ export function MoniteurDashboard() {
                   ))}
                 </tbody>
               </table>
+            </div>
+
+            <div className="md:hidden p-4 space-y-4">
+              {mesContrats.map((contrat) => (
+                <div key={contrat.id} className="bg-gray-50 rounded-2xl p-4 border border-gray-100 shadow-sm">
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center text-green-700 font-bold text-sm">
+                      {contrat.eleveNom.charAt(0)}
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-gray-900">{contrat.eleveNom}</h4>
+                      <p className="text-xs text-gray-500">{contrat.numeroContrat}</p>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3 mb-4">
+                    <div className="bg-white p-2 rounded-lg border border-gray-100">
+                      <p className="text-[10px] text-gray-400 uppercase font-bold">Permis</p>
+                      <p className="text-xs font-bold text-blue-600">{contrat.permisLibelle}</p>
+                    </div>
+                    <div className="bg-white p-2 rounded-lg border border-gray-100">
+                      <p className="text-[10px] text-gray-400 uppercase font-bold">Séances</p>
+                      <p className="text-xs font-bold text-gray-900">{contrat.nbSeancesConduite} effectuées</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between text-[11px]">
+                    <div className="flex items-center gap-2 text-gray-600">
+                      <span>📞 {contrat.eleveTelephone || 'N/A'}</span>
+                    </div>
+                    <span className={`px-2 py-0.5 rounded-full font-black uppercase tracking-widest ${contrat.statut === 'ACTIF' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'}`}>
+                      {contrat.statut}
+                    </span>
+                  </div>
+                </div>
+              ))}
             </div>
 
             {mesContrats.length === 0 && (

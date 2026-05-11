@@ -10,6 +10,10 @@ import { permisService, PermisDTO } from '../../services/permisService';
 import { contratService, ContratDTO } from '../../services/contratService';
 import { paiementService, PaiementDTO } from '../../services/paiementService';
 import { depenseService, DepenseDTO } from '../../services/depenseService';
+import { MobileEleveCard } from '../mobile/MobileEleveCard';
+import { MobileContratCard } from '../mobile/MobileContratCard';
+import { MobilePaiementCard } from '../mobile/MobileFinanceCard';
+import { MobileTab } from '../mobile/MobileNavigation';
 
 type TabType = 'candidats' | 'eleves' | 'contrats' | 'paiements' | 'releve-compte';
 
@@ -164,6 +168,19 @@ export function SecretaireDashboard() {
   // === Inscription ===
   const handleInscription = async (e: React.FormEvent) => {
     e.preventDefault(); 
+    
+    if (inscForm.cin && (inscForm.cin.length !== 8 || !/^\d{8}$/.test(inscForm.cin))) {
+      toast.error('Le CIN doit comporter exactement 8 chiffres.');
+      return;
+    }
+    if (inscForm.telephone && (inscForm.telephone.length !== 8 || !/^\d{8}$/.test(inscForm.telephone))) {
+      toast.error('Le numéro de téléphone doit comporter exactement 8 chiffres.');
+      return;
+    }
+    if (inscForm.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inscForm.email)) {
+      toast.error('L\'adresse email est invalide.');
+      return;
+    }
 
     // Age Validation
     const selectedPermis = permisList.find(p => String(p.id) === String(inscForm.permisId));
@@ -334,10 +351,24 @@ export function SecretaireDashboard() {
     }
   };
 
+  const statusColor = (statut: string) => {
+    switch (statut) {
+      case 'EN_FORMATION': return 'bg-green-100 text-green-700';
+      case 'CODE_REUSSI': return 'bg-blue-100 text-blue-700';
+      case 'PERMIS_OBTENU': return 'bg-purple-100 text-purple-700';
+      case 'ARCHIVE': return 'bg-gray-100 text-gray-700';
+      default: return 'bg-yellow-100 text-yellow-700';
+    }
+  };
+
   const inp = "w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-600/20 focus:border-purple-600 transition-all duration-300 outline-none text-gray-700 placeholder-gray-400 shadow-sm";
 
-  const tabs = [
-    { id: 'paiements' as TabType, label: 'Finances', icon: DollarSign },
+  const tabs: MobileTab[] = [
+    { id: 'candidats', label: 'Candidats', icon: UserPlus },
+    { id: 'eleves', label: 'Liste Élèves', icon: Users },
+    { id: 'contrats', label: 'Contrats', icon: FileText },
+    { id: 'paiements', label: 'Finances', icon: DollarSign },
+    { id: 'releve-compte', label: 'Relevé', icon: FileStack },
   ];
 
   if (loading) return (
@@ -352,10 +383,16 @@ export function SecretaireDashboard() {
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900">
       <div className="print:hidden">
-        <Header title="Espace Secrétaire" role="Secrétaire" />
+        <Header 
+          title="Espace Secrétaire" 
+          role="Secrétaire" 
+          tabs={tabs}
+          activeTab={activeTab}
+          onTabSelect={(id) => setActiveTab(id as TabType)}
+        />
       </div>
 
-      <div className="bg-white border-b print:hidden">
+      <div className="bg-white border-b print:hidden hidden md:block">
         <div className="container mx-auto px-6">
           <div className="flex gap-1">
             {/* Menu Candidats avec Hover Dropdown */}
@@ -404,9 +441,9 @@ export function SecretaireDashboard() {
               </div>
             </div>
 
-            {tabs.map((tab) => {
+            {tabs.filter(t => !['candidats', 'eleves', 'contrats', 'releve-compte'].includes(t.id)).map((tab) => {
               const Icon = tab.icon; return (
-                <button key={tab.id} onClick={() => { setActiveTab(tab.id); }}
+                <button key={tab.id} onClick={() => { setActiveTab(tab.id as TabType); }}
                   className={`flex items-center gap-2 px-6 py-4 font-medium transition ${activeTab === tab.id ? 'text-purple-600 border-b-2 border-purple-600' : 'text-gray-600 hover:text-gray-900'}`}>
                   <Icon className="w-5 h-5" />{tab.label}
                 </button>
@@ -530,7 +567,7 @@ export function SecretaireDashboard() {
                       </div>
                       <select required value={inscForm.permisId} onChange={e => setInscForm(p => ({ ...p, permisId: e.target.value, moniteurId: '' }))} className={`${inp} pl-11 appearance-none`}>
                         <option value="">Choisir...</option>
-                        {permisList.map(p => <option key={p.id} value={p.id}>{p.libelle}</option>)}
+                        {permisList.map(p => <option key={p.id} value={p.id}>{p.code} - {p.libelle}</option>)}
                       </select>
                       <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-gray-400">
                         <ChevronDown className="w-4 h-4" />
@@ -824,7 +861,7 @@ export function SecretaireDashboard() {
               </div>
             </div>
 
-            <div className="bg-white rounded-xl shadow-lg overflow-hidden">
+            <div className="hidden md:block bg-white rounded-xl shadow-lg overflow-hidden">
               <table className="w-full">
                 <thead className="bg-gray-50">
                   <tr>
@@ -890,6 +927,32 @@ export function SecretaireDashboard() {
                 </tbody>
               </table>
             </div>
+
+            <div className="md:hidden grid grid-cols-1 gap-4">
+              {eleves
+                .filter(el => {
+                  if (showArchivedEleves) return !el.actif;
+                  return el.actif;
+                })
+                .filter(el => {
+                  const fullName = `${el.prenom} ${el.nom}`.toLowerCase();
+                  const searchName = filterName.toLowerCase();
+                  const searchCin = filterCin.toLowerCase();
+                  return fullName.includes(searchName) && el.cin.toLowerCase().includes(searchCin);
+                })
+                .map(el => (
+                  <MobileEleveCard 
+                    key={el.id}
+                    eleve={el}
+                    showArchived={showArchivedEleves}
+                    statusColor={statusColor}
+                    onView={(e) => { setReleveEleveId(String(e.id)); setActiveTab('releve-compte'); }}
+                    onEdit={openEditEleve}
+                    onArchive={(e) => handleArchiveEleve(e.id)}
+                    onReactivate={handleReactivateEleve}
+                  />
+                ))}
+            </div>
           </div>
         )}
 
@@ -903,7 +966,7 @@ export function SecretaireDashboard() {
               </button>
             </div>
 
-            <div className="bg-white rounded-xl shadow-lg overflow-hidden">
+            <div className="hidden md:block bg-white rounded-xl shadow-lg overflow-hidden">
               <table className="w-full"><thead className="bg-gray-50"><tr>
                 <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">N° Contrat</th>
                 <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Élève</th>
@@ -956,6 +1019,17 @@ export function SecretaireDashboard() {
                     </tr>
                   ))}
                 </tbody></table>
+            </div>
+
+            <div className="md:hidden grid grid-cols-1 gap-4">
+              {contrats.map(c => (
+                <MobileContratCard 
+                  key={c.id}
+                  contrat={c}
+                  onEdit={openEditContrat}
+                  onTerminate={handleTerminate}
+                />
+              ))}
             </div>
           </div>
         )}
@@ -1017,7 +1091,7 @@ export function SecretaireDashboard() {
             </div>
 
             <h3 className="text-xl font-bold text-gray-900 mb-4">Historique des Paiements</h3>
-            <div className="bg-white rounded-xl shadow-lg overflow-hidden">
+            <div className="hidden md:block bg-white rounded-xl shadow-lg overflow-hidden">
               <table className="w-full"><thead className="bg-gray-50"><tr>
                 <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">N° Reçu</th>
                 <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Élève</th>
@@ -1035,6 +1109,12 @@ export function SecretaireDashboard() {
                     </tr>
                   ))}
                 </tbody></table>
+            </div>
+
+            <div className="md:hidden grid grid-cols-1 gap-4">
+              {paiements.map(p => (
+                <MobilePaiementCard key={p.id} paiement={p} />
+              ))}
             </div>
           </div>
         )}
@@ -1476,13 +1556,13 @@ export function SecretaireDashboard() {
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">CIN</label>
-            <input type="text" value={editEleveForm.cin} onChange={e => setEditEleveForm({ ...editEleveForm, cin: e.target.value })} className={inp} required />
+            <label className="block text-sm font-medium text-gray-700 mb-1">CIN (8 chiffres) *</label>
+            <input type="text" value={editEleveForm.cin} onChange={e => setEditEleveForm({ ...editEleveForm, cin: e.target.value })} className={inp} required maxLength={8} />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Téléphone</label>
-              <input type="text" value={editEleveForm.telephone} onChange={e => setEditEleveForm({ ...editEleveForm, telephone: e.target.value })} className={inp} />
+              <label className="block text-sm font-medium text-gray-700 mb-1">Téléphone (8 chiffres)</label>
+              <input type="text" value={editEleveForm.telephone} onChange={e => setEditEleveForm({ ...editEleveForm, telephone: e.target.value })} className={inp} maxLength={8} />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>

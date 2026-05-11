@@ -37,6 +37,41 @@ export function EditVehiculeModal({ isOpen, onClose, onSuccess, vehicule }: Prop
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+
+    // Validation matricule: 123 TUN 456
+    const immatriculationRegex = /^\d{1,3} TUN \d{1,4}$/;
+    if (!immatriculationRegex.test(form.immatriculation)) {
+      setError('Format d\'immatriculation invalide. Format attendu: 123 TUN 456');
+      return;
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    if (form.dateAchat) {
+      const dateAchat = new Date(form.dateAchat);
+      if (dateAchat > today) {
+        setError('La date d\'achat ne peut pas être dans le futur.');
+        return;
+      }
+
+      if (form.prochaineVignette) {
+        const dateVig = new Date(form.prochaineVignette);
+        if (dateVig <= dateAchat) {
+          setError('La prochaine vignette doit être après la date d\'achat.');
+          return;
+        }
+      }
+
+      if (form.prochaineVisite) {
+        const dateVis = new Date(form.prochaineVisite);
+        if (dateVis <= dateAchat) {
+          setError('La prochaine visite doit être après la date d\'achat.');
+          return;
+        }
+      }
+    }
+
     setLoading(true);
     try {
       await vehiculeService.update(vehicule.id, {

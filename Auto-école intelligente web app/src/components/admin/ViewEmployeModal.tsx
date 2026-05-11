@@ -66,6 +66,10 @@ export function ViewEmployeModal({ isOpen, onClose, employe }: Props) {
             <span>Date de naissance: <strong className="text-gray-900">{employe.dateNaissance || '-'}</strong></span>
           </div>
           <div className="flex items-center gap-2 text-gray-600">
+            <CreditCard className="w-4 h-4" />
+            <span>Adresse: <strong className="text-gray-900">{employe.adresse || '-'}</strong></span>
+          </div>
+          <div className="flex items-center gap-2 text-gray-600">
             <Briefcase className="w-4 h-4" />
             <span>Embauché le: <strong className="text-gray-900">{employe.dateEmbauche || '-'}</strong> ({employe.anciennete || 0} ans d'ancienneté)</span>
           </div>

@@ -308,28 +308,49 @@ public class EmployeService {
     }
 
     private void assignVehiculeToMoniteur(Moniteur moniteur, Long vehiculeId) {
+        // Find latest existing vehicle if any
+        Vehicule oldVehicule = null;
+        if (moniteur.getAffectationsVehicules() != null && !moniteur.getAffectationsVehicules().isEmpty()) {
+            AffectationVehicule latest = moniteur.getAffectationsVehicules().stream()
+                .max(java.util.Comparator.comparing(AffectationVehicule::getDateAffectation))
+                .orElse(null);
+            if (latest != null) {
+                oldVehicule = latest.getVehicule();
+            }
+        }
+
+        // If the same vehicle is already assigned, do nothing
+        if (oldVehicule != null && oldVehicule.getId().equals(vehiculeId)) {
+            return;
+        }
+
+        // Reset old vehicle to DISPONIBLE
+        if (oldVehicule != null) {
+            oldVehicule.setStatut(com.autoecole.entity.enums.StatutVehicule.DISPONIBLE);
+            vehiculeRepository.save(oldVehicule);
+            // Optionally remove old affectations if you want to keep only 1
+            // affectationVehiculeRepository.deleteAll(moniteur.getAffectationsVehicules());
+            // moniteur.getAffectationsVehicules().clear();
+        }
+
         Vehicule vehicule = vehiculeRepository.findById(vehiculeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Véhicule", "id", vehiculeId));
 
-        // Check if already assigned to this vehicle to avoid duplicates
-        boolean alreadyAssigned = moniteur.getAffectationsVehicules().stream()
-                .anyMatch(a -> a.getVehicule().getId().equals(vehiculeId));
-
-        if (!alreadyAssigned) {
-            AffectationVehicule affectation = AffectationVehicule.builder()
-                    .moniteur(moniteur)
-                    .vehicule(vehicule)
-                    .dateAffectation(java.time.LocalDate.now())
-                    .build();
-            
-            // Add to monitor's list (JPA magic or manual if needed)
-            if (moniteur.getAffectationsVehicules() == null) {
-                moniteur.setAffectationsVehicules(new ArrayList<>());
-            }
-            moniteur.getAffectationsVehicules().add(affectation);
-            // We save the monitor later in saveEmploye, but we might need to save affectation if not cascading
-            affectationVehiculeRepository.save(affectation);
+        AffectationVehicule affectation = AffectationVehicule.builder()
+                .moniteur(moniteur)
+                .vehicule(vehicule)
+                .dateAffectation(java.time.LocalDate.now())
+                .build();
+        
+        if (moniteur.getAffectationsVehicules() == null) {
+            moniteur.setAffectationsVehicules(new ArrayList<>());
         }
+        moniteur.getAffectationsVehicules().add(affectation);
+        affectationVehiculeRepository.save(affectation);
+
+        // Update new vehicle status
+        vehicule.setStatut(com.autoecole.entity.enums.StatutVehicule.EN_UTILISATION);
+        vehiculeRepository.save(vehicule);
     }
 
     private Employe findEmployeByIdAndRole(Long id, TypeRole role) {

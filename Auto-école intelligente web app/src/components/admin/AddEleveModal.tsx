@@ -117,13 +117,13 @@ export function AddEleveModal({ isOpen, onClose, onSuccess }: Props) {
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">CIN *</label>
-            <input type="text" value={form.cin} onChange={set('cin')} required
+            <label className="block text-sm font-medium text-gray-700 mb-1">CIN (8 chiffres) *</label>
+            <input type="text" value={form.cin} onChange={set('cin')} required maxLength={8}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Téléphone</label>
-            <input type="tel" value={form.telephone} onChange={set('telephone')} placeholder="+216 XX XXX XXX"
+            <label className="block text-sm font-medium text-gray-700 mb-1">Téléphone (8 chiffres)</label>
+            <input type="tel" value={form.telephone} onChange={set('telephone')} maxLength={8}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent" />
           </div>
         </div>
@@ -155,7 +155,7 @@ export function AddEleveModal({ isOpen, onClose, onSuccess }: Props) {
             <select value={form.permisId} onChange={set('permisId')} required
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent">
               <option value="">Sélectionner...</option>
-              {permisList.map(p => <option key={p.id} value={p.id}>{p.libelle}</option>)}
+              {permisList.map(p => <option key={p.id} value={p.id}>{p.code} - {p.libelle}</option>)}
             </select>
           </div>
         </div>

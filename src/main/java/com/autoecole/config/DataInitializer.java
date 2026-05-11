@@ -163,14 +163,14 @@ public class DataInitializer {
             Vehicule v1 = Vehicule.builder()
                     .immatriculation("123 TUN 456").marque("Renault").modele("Clio")
                     .dateAchat(LocalDate.of(2020, 6, 1)).kilometrage(45000)
-                    .permis(permisB).statut(StatutVehicule.DISPONIBLE)
+                    .permis(permisB).statut(StatutVehicule.EN_UTILISATION)
                     .prochaineVignette(LocalDate.of(2026, 6, 20))
                     .prochaineVisite(LocalDate.of(2026, 3, 15))
                     .build();
             Vehicule v2 = Vehicule.builder()
                     .immatriculation("789 TUN 012").marque("Peugeot").modele("208")
                     .dateAchat(LocalDate.of(2021, 3, 15)).kilometrage(32000)
-                    .permis(permisB).statut(StatutVehicule.DISPONIBLE)
+                    .permis(permisB).statut(StatutVehicule.EN_UTILISATION)
                     .prochaineVignette(LocalDate.of(2026, 7, 15))
                     .prochaineVisite(LocalDate.of(2026, 4, 10))
                     .build();

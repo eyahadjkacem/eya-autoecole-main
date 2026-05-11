@@ -152,8 +152,11 @@ export function WeeklySchedule({
   };
 
   const handleEventClick = (event: PlanningEvent) => {
-    setSelectedEvent(event);
-    if (onEventClick) onEventClick(event);
+    if (onEventClick) {
+      onEventClick(event);
+    } else {
+      setSelectedEvent(event);
+    }
   };
 
   const typeLabel = (type: string) => {

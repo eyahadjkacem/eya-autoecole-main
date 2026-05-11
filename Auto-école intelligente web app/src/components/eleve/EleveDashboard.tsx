@@ -13,6 +13,8 @@ import { demandeSeanceService, DemandeSeanceDTO } from '../../services/demandeSe
 import { planningService, PlanningEvent } from '../../services/planningService';
 import { seanceCodeService, SeanceCodeResponse } from '../../services/seanceCodeService';
 import { documentService, DocumentResponse } from '../../services/documentService';
+import { MobileWeeklySchedule } from '../mobile/MobileWeeklySchedule';
+import { MobileTab } from '../mobile/MobileNavigation';
 
 type TabType = 'mon-planning' | 'demander-seance' | 'seances-code' | 'mes-documents';
 
@@ -182,11 +184,11 @@ export function EleveDashboard() {
     }
   };
 
-  const tabs = [
-    { id: 'mon-planning' as TabType, label: 'Mon Planning', icon: Calendar },
-    { id: 'demander-seance' as TabType, label: 'Séance de conduite', icon: Send },
-    { id: 'seances-code' as TabType, label: 'Séances de Code', icon: FileText },
-    { id: 'mes-documents' as TabType, label: 'Mes Documents', icon: FileText },
+  const tabs: MobileTab[] = [
+    { id: 'mon-planning', label: 'Mon Planning', icon: Calendar },
+    { id: 'demander-seance', label: 'Conduite', icon: Send },
+    { id: 'seances-code', label: 'Code', icon: FileText },
+    { id: 'mes-documents', label: 'Documents', icon: FileText },
   ];
 
   const handleInscrireCode = async (seanceId: number) => {
@@ -263,9 +265,15 @@ export function EleveDashboard() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Header title="Espace Élève" role="Élève" />
+      <Header 
+        title="Espace Élève" 
+        role="Élève" 
+        tabs={tabs}
+        activeTab={activeTab}
+        onTabSelect={(id) => setActiveTab(id as TabType)}
+      />
 
-      <div className="bg-white border-b">
+      <div className="bg-white border-b hidden md:block">
         <div className="container mx-auto px-6">
           <div className="flex items-center justify-between">
             <div className="flex gap-1">
@@ -274,7 +282,7 @@ export function EleveDashboard() {
                 return (
                   <button
                     key={tab.id}
-                    onClick={() => { setActiveTab(tab.id); }}
+                    onClick={() => { setActiveTab(tab.id as TabType); }}
                     className={`flex items-center gap-2 px-6 py-4 font-medium transition ${activeTab === tab.id ? 'text-cyan-600 border-b-2 border-cyan-600' : 'text-gray-600 hover:text-gray-900'}`}
                   >
                     <Icon className="w-5 h-5" />{tab.label}
@@ -312,7 +320,7 @@ export function EleveDashboard() {
         </div>
       </div>
 
-      <div className="container mx-auto px-6 py-8">
+      <div className="container mx-auto px-4 sm:px-6 py-8">
 
 
         {/* ===== MON PLANNING ===== */}
@@ -333,7 +341,12 @@ export function EleveDashboard() {
             )}
 
             <h2 className="text-xl font-bold text-gray-900 mb-4">Mes Séances de Conduite</h2>
-            <WeeklySchedule fetchEvents={fetchMyPlanning} refreshTrigger={refreshTrigger} />
+            <div className="hidden md:block">
+              <WeeklySchedule fetchEvents={fetchMyPlanning} refreshTrigger={refreshTrigger} />
+            </div>
+            <div className="md:hidden">
+              <MobileWeeklySchedule fetchEvents={fetchMyPlanning} refreshTrigger={refreshTrigger} />
+            </div>
           </div>
         )}
 
@@ -346,9 +359,9 @@ export function EleveDashboard() {
               </div>
             ) : (
               <>
-                <div className="bg-white rounded-xl shadow-md p-3 mb-4 border border-cyan-100 bg-gradient-to-r from-white to-cyan-50/30">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-6">
+                <div className="bg-white rounded-xl shadow-md p-4 mb-4 border border-cyan-100 bg-gradient-to-r from-white to-cyan-50/30 sticky top-[72px] z-30">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex flex-col md:flex-row md:items-center gap-4 flex-1">
                       <div className="flex items-center gap-2">
                         <div className="w-8 h-8 bg-cyan-600 rounded-lg flex items-center justify-center shadow-sm">
                           <Send className="w-4 h-4 text-white" />
@@ -356,16 +369,16 @@ export function EleveDashboard() {
                         <h2 className="text-base font-bold text-gray-900 leading-tight">Demander une séance</h2>
                       </div>
                       
-                      <div className="flex bg-gray-100/80 p-1 rounded-lg">
+                      <div className="flex bg-gray-100/80 p-1 rounded-lg w-full sm:w-fit overflow-x-auto scrollbar-hide">
                         <button 
                           onClick={() => setActiveSubTab('planning')}
-                          className={`px-3 py-1.5 rounded-md text-xs font-bold transition ${activeSubTab === 'planning' ? 'bg-white text-cyan-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+                          className={`flex-1 sm:flex-none px-3 py-1.5 rounded-md text-[11px] font-bold transition whitespace-nowrap ${activeSubTab === 'planning' ? 'bg-white text-cyan-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
                         >
                           Planning & Demande
                         </button>
                         <button 
                           onClick={() => setActiveSubTab('liste')}
-                          className={`px-3 py-1.5 rounded-md text-xs font-bold transition flex items-center gap-1.5 ${activeSubTab === 'liste' ? 'bg-white text-cyan-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+                          className={`flex-1 sm:flex-none px-3 py-1.5 rounded-md text-[11px] font-bold transition flex items-center justify-center gap-1.5 whitespace-nowrap ${activeSubTab === 'liste' ? 'bg-white text-cyan-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
                         >
                           Mes Demandes
                           {demandes.length > 0 && (
@@ -376,9 +389,12 @@ export function EleveDashboard() {
                     </div>
                     
                     {activeSubTab === 'planning' && (
-                      <button onClick={() => { setRequestDate(''); setRequestTime(''); setRequestError(''); setShowRequestModal(true); }}
-                        className="flex items-center gap-1.5 bg-cyan-600 text-white px-3 py-1.5 rounded-lg hover:bg-cyan-700 transition font-bold text-xs shadow-sm whitespace-nowrap">
-                        <Plus className="w-3.5 h-3.5" />Nouveau créneau
+                      <button 
+                        onClick={() => { setRequestDate(''); setRequestTime(''); setRequestError(''); setShowRequestModal(true); }}
+                        className="flex items-center justify-center gap-2 bg-cyan-600 text-white px-6 py-3 rounded-xl hover:bg-cyan-700 transition-all font-bold text-sm shadow-lg shadow-cyan-200/50 active:scale-95"
+                      >
+                        <Plus className="w-5 h-5" /> 
+                        <span>Nouveau créneau</span>
                       </button>
                     )}
                   </div>
@@ -390,12 +406,22 @@ export function EleveDashboard() {
                        <p className="text-xs text-gray-500 italic">Cliquez sur un créneau libre dans le planning de votre moniteur pour proposer une séance.</p>
                     </div>
 
-                    <WeeklySchedule 
-                      fetchEvents={fetchCoachPlanning} 
-                      onSlotClick={handleSlotClick} 
-                      refreshTrigger={refreshTrigger}
-                      title={`Planning de ${contrat.moniteurNom}`}
-                    />
+                    <div className="hidden md:block">
+                      <WeeklySchedule 
+                        fetchEvents={fetchCoachPlanning} 
+                        onSlotClick={handleSlotClick} 
+                        refreshTrigger={refreshTrigger}
+                        title={`Planning de ${contrat.moniteurNom}`}
+                      />
+                    </div>
+                    <div className="md:hidden">
+                      <MobileWeeklySchedule 
+                        fetchEvents={fetchCoachPlanning} 
+                        onSlotClick={handleSlotClick} 
+                        refreshTrigger={refreshTrigger}
+                        title={`Planning de ${contrat.moniteurNom}`}
+                      />
+                    </div>
                   </>
                 ) : (
                   <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
@@ -534,11 +560,22 @@ export function EleveDashboard() {
                   Vous n'avez pas de formateur de code assigné.
                 </div>
               ) : (
-                <WeeklySchedule
-                  fetchEvents={fetchTrainerCodePlanning}
-                  onEventClick={handleEventClick}
-                  title="Planning Séances de Code"
-                />
+                <>
+                  <div className="hidden md:block">
+                    <WeeklySchedule
+                      fetchEvents={fetchTrainerCodePlanning}
+                      onEventClick={handleEventClick}
+                      title="Planning Séances de Code"
+                    />
+                  </div>
+                  <div className="md:hidden">
+                    <MobileWeeklySchedule
+                      fetchEvents={fetchTrainerCodePlanning}
+                      onEventClick={handleEventClick}
+                      title="Planning Séances de Code"
+                    />
+                  </div>
+                </>
               )}
             </div>
           </div>
