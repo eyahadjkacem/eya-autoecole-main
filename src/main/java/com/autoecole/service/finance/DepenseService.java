@@ -25,18 +25,20 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class DepenseService {
+public class DepenseService implements IDepenseService {
 
     private final DepenseRepository depenseRepository;
     private final PaiementRepository paiementRepository;
     private final EleveRepository eleveRepository;
     private final ContratRepository contratRepository;
 
+    @Override
     @Transactional(readOnly = true)
     public List<DepenseResponse> getAll() {
         return depenseRepository.findAll().stream().map(this::toResponse).toList();
     }
 
+    @Override
     @Transactional
     public DepenseResponse create(DepenseRequest request) {
         Depense depense = Depense.builder()
@@ -49,6 +51,7 @@ public class DepenseService {
         return toResponse(depenseRepository.save(depense));
     }
 
+    @Override
     @Transactional
     public DepenseResponse rembourser(RemboursementRequest request) {
         Eleve eleve = eleveRepository.findById(request.getEleveId())
@@ -84,6 +87,7 @@ public class DepenseService {
         return toResponse(depenseRepository.save(remboursement));
     }
 
+    @Override
     @Transactional
     public void delete(Long id) {
         depenseRepository.deleteById(id);

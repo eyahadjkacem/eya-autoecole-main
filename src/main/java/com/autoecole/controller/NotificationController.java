@@ -2,7 +2,7 @@ package com.autoecole.controller;
 
 import com.autoecole.dto.response.NotificationResponse;
 import com.autoecole.security.CustomUserDetails;
-import com.autoecole.service.utilisateur.NotificationService;
+import com.autoecole.service.utilisateur.INotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -15,7 +15,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class NotificationController {
 
-    private final NotificationService notificationService;
+    private final INotificationService notificationService;
 
     @GetMapping
     public ResponseEntity<List<NotificationResponse>> getMyNotifications(@AuthenticationPrincipal CustomUserDetails user) {

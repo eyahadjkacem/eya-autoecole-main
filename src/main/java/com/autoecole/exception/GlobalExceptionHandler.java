@@ -2,6 +2,7 @@ package com.autoecole.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -28,6 +29,16 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<Map<String, Object>> handleBadCredentials(BadCredentialsException ex) {
         return buildResponse(HttpStatus.UNAUTHORIZED, "Login ou mot de passe incorrect");
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<Map<String, Object>> handleAccessDenied(AccessDeniedException ex) {
+        return buildResponse(HttpStatus.FORBIDDEN, "Vous n'avez pas l'autorisation d'accéder à cette ressource.");
+    }
+
+    @ExceptionHandler(org.springframework.orm.ObjectOptimisticLockingFailureException.class)
+    public ResponseEntity<Map<String, Object>> handleOptimisticLocking(org.springframework.orm.ObjectOptimisticLockingFailureException ex) {
+        return buildResponse(HttpStatus.CONFLICT, "Les données ont été modifiées par un autre utilisateur. Veuillez rafraîchir la page.");
     }
 
     @ExceptionHandler(org.springframework.security.authentication.DisabledException.class)
@@ -63,7 +74,7 @@ public class GlobalExceptionHandler {
         body.put("timestamp", LocalDateTime.now());
         body.put("status", HttpStatus.BAD_REQUEST.value());
         body.put("error", "Erreur de validation");
-        body.put("message", "Veuillez vérifier les champs obligatoires (Moniteur, Permis, etc.)");
+        body.put("message", "Veuillez vérifier les champs du formulaire");
         body.put("details", errors);
         return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
     }

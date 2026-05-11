@@ -21,7 +21,7 @@ import java.util.*;
 
 @Service
 @RequiredArgsConstructor
-public class EmployeService {
+public class EmployeService implements IEmployeService {
 
     private final MoniteurRepository moniteurRepository;
     private final FormateurCodeRepository formateurCodeRepository;
@@ -34,7 +34,7 @@ public class EmployeService {
     private final VehiculeRepository vehiculeRepository;
     private final AffectationVehiculeRepository affectationVehiculeRepository;
     private final PasswordEncoder passwordEncoder;
-    private final NotificationService notificationService;
+    private final INotificationService notificationService;
 
     @Transactional(readOnly = true)
     public Page<EmployeResponse> getAllEmployes(Pageable pageable) {

@@ -18,18 +18,18 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.format.DateTimeFormatter;
-import com.autoecole.service.utilisateur.NotificationService;
+import com.autoecole.service.utilisateur.INotificationService;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class ExamenConduiteService {
+public class ExamenConduiteService implements IExamenConduiteService {
 
     private final ExamenConduiteRepository examenConduiteRepository;
     private final ContratRepository contratRepository;
-    private final NotificationService notificationService;
+    private final INotificationService notificationService;
     private final SeanceConduiteRepository seanceRepository;
 
     @Transactional

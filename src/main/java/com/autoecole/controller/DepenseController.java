@@ -3,7 +3,7 @@ package com.autoecole.controller;
 import com.autoecole.dto.request.DepenseRequest;
 import com.autoecole.dto.request.RemboursementRequest;
 import com.autoecole.dto.response.DepenseResponse;
-import com.autoecole.service.finance.DepenseService;
+import com.autoecole.service.finance.IDepenseService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,7 +16,7 @@ import java.util.List;
 @CrossOrigin(origins = "*")
 public class DepenseController {
 
-    private final DepenseService depenseService;
+    private final IDepenseService depenseService;
 
     @GetMapping
     public List<DepenseResponse> getAll() {

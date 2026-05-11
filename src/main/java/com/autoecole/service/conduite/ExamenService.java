@@ -21,7 +21,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class ExamenService {
+public class ExamenService implements IExamenService {
 
     private final ExamenCodeRepository examenCodeRepository;
     private final InscriptionExamenCodeRepository inscriptionExamenCodeRepository;

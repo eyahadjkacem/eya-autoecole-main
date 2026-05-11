@@ -1,7 +1,7 @@
 package com.autoecole.controller;
 
 import com.autoecole.security.CustomUserDetails;
-import com.autoecole.service.conduite.PlanningService;
+import com.autoecole.service.conduite.IPlanningService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
@@ -18,7 +18,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class PlanningController {
 
-    private final PlanningService planningService;
+    private final IPlanningService planningService;
 
     @GetMapping
     public ResponseEntity<List<Map<String, Object>>> getWeekPlanning(

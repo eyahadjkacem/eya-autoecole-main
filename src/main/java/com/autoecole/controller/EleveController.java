@@ -4,7 +4,7 @@ import com.autoecole.dto.request.EleveRequest;
 import com.autoecole.dto.response.EleveResponse;
 import com.autoecole.entity.enums.StatutEleve;
 import com.autoecole.security.CustomUserDetails;
-import com.autoecole.service.utilisateur.EleveService;
+import com.autoecole.service.utilisateur.IEleveService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -21,7 +21,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class EleveController {
 
-    private final EleveService eleveService;
+    private final IEleveService eleveService;
 
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'SECRETAIRE', 'MONITEUR')")

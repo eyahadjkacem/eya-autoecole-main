@@ -1,6 +1,6 @@
 package com.autoecole.controller;
 
-import com.autoecole.service.statistique.StatistiquesService;
+import com.autoecole.service.statistique.IStatistiquesService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,7 +14,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class StatsController {
 
-    private final StatistiquesService statistiquesService;
+    private final IStatistiquesService statistiquesService;
 
     @GetMapping
     public ResponseEntity<Map<String, Object>> getDashboardStats() {

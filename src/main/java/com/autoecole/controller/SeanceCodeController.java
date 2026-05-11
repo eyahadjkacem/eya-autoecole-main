@@ -5,7 +5,7 @@ import com.autoecole.dto.request.SeanceCodeRequest;
 import com.autoecole.dto.response.EleveResponse;
 import com.autoecole.dto.response.InscriptionSeanceResponse;
 import com.autoecole.dto.response.SeanceCodeResponse;
-import com.autoecole.service.conduite.SeanceCodeService;
+import com.autoecole.service.conduite.ISeanceCodeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -18,7 +18,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SeanceCodeController {
 
-    private final SeanceCodeService seanceCodeService;
+    private final ISeanceCodeService seanceCodeService;
 
     @PostMapping
     @PreAuthorize("hasRole('FORMATEUR_CODE')")

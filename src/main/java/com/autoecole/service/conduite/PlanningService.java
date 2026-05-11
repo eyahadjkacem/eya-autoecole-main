@@ -7,7 +7,7 @@ import com.autoecole.repository.ExamenConduiteRepository;
 import com.autoecole.repository.ContratRepository;
 import com.autoecole.repository.SeanceCodeRepository;
 import com.autoecole.repository.SeanceConduiteRepository;
-import com.autoecole.service.statistique.ConfigurationService;
+import com.autoecole.service.statistique.IConfigurationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,14 +19,14 @@ import java.util.*;
 
 @Service
 @RequiredArgsConstructor
-public class PlanningService {
+public class PlanningService implements IPlanningService {
 
     private final SeanceConduiteRepository seanceConduiteRepo;
     private final SeanceCodeRepository seanceCodeRepo;
     private final ExamenCodeRepository examenCodeRepo;
     private final ExamenConduiteRepository examenConduiteRepo;
     private final ContratRepository contratRepository;
-    private final ConfigurationService configurationService;
+    private final IConfigurationService configurationService;
 
     @Transactional(readOnly = true)
     public List<Map<String, Object>> getWeekPlanning(LocalDate weekStart) {

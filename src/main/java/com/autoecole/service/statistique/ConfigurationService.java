@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 
 @Service
 @RequiredArgsConstructor
-public class ConfigurationService {
+public class ConfigurationService implements IConfigurationService {
 
     private final ConfigurationSeanceRepository configRepo;
 

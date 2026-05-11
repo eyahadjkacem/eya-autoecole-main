@@ -50,4 +50,6 @@ public class Paiement {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "contrat_id", nullable = false)
     private Contrat contrat;
+    @jakarta.persistence.Version
+    private Integer version;
 }

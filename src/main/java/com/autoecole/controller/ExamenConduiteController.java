@@ -3,7 +3,7 @@ package com.autoecole.controller;
 import com.autoecole.dto.request.ExamenRequest;
 import com.autoecole.dto.request.ExamenResultRequest;
 import com.autoecole.dto.response.ExamenResponse;
-import com.autoecole.service.conduite.ExamenConduiteService;
+import com.autoecole.service.conduite.IExamenConduiteService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,7 +15,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ExamenConduiteController {
 
-    private final ExamenConduiteService examenConduiteService;
+    private final IExamenConduiteService examenConduiteService;
 
     @PostMapping
     public ResponseEntity<Void> creerExamen(@RequestBody ExamenRequest request) {

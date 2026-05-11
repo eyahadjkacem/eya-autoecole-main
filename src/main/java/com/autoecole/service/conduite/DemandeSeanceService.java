@@ -15,8 +15,8 @@ import com.autoecole.repository.DemandeSeanceConduiteRepository;
 import com.autoecole.repository.EleveRepository;
 import com.autoecole.repository.SeanceConduiteRepository;
 import com.autoecole.repository.ExamenConduiteRepository;
-import com.autoecole.service.statistique.ConfigurationService;
-import com.autoecole.service.utilisateur.NotificationService;
+import com.autoecole.service.statistique.IConfigurationService;
+import com.autoecole.service.utilisateur.INotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,14 +26,14 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class DemandeSeanceService {
+public class DemandeSeanceService implements IDemandeSeanceService {
 
     private final DemandeSeanceConduiteRepository demandeRepository;
     private final EleveRepository eleveRepository;
     private final SeanceConduiteRepository seanceRepository;
     private final ContratRepository contratRepository;
-    private final ConfigurationService configurationService;
-    private final NotificationService notificationService;
+    private final IConfigurationService configurationService;
+    private final INotificationService notificationService;
     private final ExamenConduiteRepository examenRepository;
 
     // ────────────────────────────────────────────────────────────────────────────

@@ -2,6 +2,8 @@ package com.autoecole.dto.request;
 
 import com.autoecole.entity.enums.ModePaiement;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -15,10 +17,12 @@ public class PaiementRequest {
     private Long contratId;
 
     @NotNull(message = "Le montant est obligatoire")
+    @Positive(message = "Le montant doit être positif")
     private BigDecimal montant;
 
     @NotNull(message = "Le mode de paiement est obligatoire")
     private ModePaiement modePaiement;
 
+    @Size(max = 500, message = "Les remarques ne peuvent pas dépasser 500 caractères")
     private String remarques;
 }

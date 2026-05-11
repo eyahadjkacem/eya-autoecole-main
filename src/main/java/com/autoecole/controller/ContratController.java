@@ -2,7 +2,7 @@ package com.autoecole.controller;
 
 import com.autoecole.dto.request.ContratRequest;
 import com.autoecole.dto.response.ContratResponse;
-import com.autoecole.service.inscription.ContratService;
+import com.autoecole.service.inscription.IContratService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -19,19 +19,22 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ContratController {
 
-    private final ContratService contratService;
+    private final IContratService contratService;
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'SECRETAIRE')")
     public ResponseEntity<List<ContratResponse>> getAll() {
         return ResponseEntity.ok(contratService.getAll());
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SECRETAIRE') or (hasRole('ELEVE') and @contratService.getById(#id).eleveId == principal.userId)")
     public ResponseEntity<ContratResponse> getById(@PathVariable Long id) {
         return ResponseEntity.ok(contratService.getById(id));
     }
 
     @GetMapping("/eleve/{eleveId}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SECRETAIRE', 'MONITEUR') or (hasRole('ELEVE') and #eleveId == principal.userId)")
     public ResponseEntity<List<ContratResponse>> getByEleve(@PathVariable Long eleveId) {
         return ResponseEntity.ok(contratService.getByEleve(eleveId));
     }

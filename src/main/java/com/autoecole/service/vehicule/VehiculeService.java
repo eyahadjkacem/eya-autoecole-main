@@ -7,7 +7,7 @@ import com.autoecole.exception.ResourceNotFoundException;
 import com.autoecole.repository.PermisRepository;
 import com.autoecole.repository.VehiculeRepository;
 import com.autoecole.repository.MoniteurRepository;
-import com.autoecole.service.utilisateur.NotificationService;
+import com.autoecole.service.utilisateur.INotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -18,13 +18,13 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class VehiculeService {
+public class VehiculeService implements IVehiculeService {
 
     private final VehiculeRepository vehiculeRepository;
     private final PermisRepository permisRepository;
     private final MoniteurRepository moniteurRepository;
     private final com.autoecole.repository.AffectationVehiculeRepository affectationVehiculeRepository;
-    private final NotificationService notificationService;
+    private final INotificationService notificationService;
 
     @Transactional(readOnly = true)
     public Vehicule getByMoniteur(Long moniteurId) {

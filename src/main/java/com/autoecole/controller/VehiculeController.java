@@ -3,7 +3,7 @@ package com.autoecole.controller;
 import com.autoecole.dto.request.VehiculeRequest;
 import com.autoecole.entity.enums.StatutVehicule;
 import com.autoecole.entity.Vehicule;
-import com.autoecole.service.vehicule.VehiculeService;
+import com.autoecole.service.vehicule.IVehiculeService;
 import com.autoecole.security.CustomUserDetails;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -21,7 +21,7 @@ import java.util.List;
 @Slf4j
 public class VehiculeController {
 
-    private final VehiculeService vehiculeService;
+    private final IVehiculeService vehiculeService;
 
     @GetMapping
     public ResponseEntity<List<Vehicule>> getAll() {

@@ -19,17 +19,19 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class PaiementService {
+public class PaiementService implements IPaiementService {
 
     private final PaiementRepository paiementRepository;
     private final EleveRepository eleveRepository;
     private final ContratRepository contratRepository;
 
+    @Override
     @Transactional(readOnly = true)
     public List<PaiementResponse> getAll() {
         return paiementRepository.findAll().stream().map(this::toResponse).toList();
     }
 
+    @Override
     @Transactional
     public PaiementResponse create(PaiementRequest request) {
         Eleve eleve = eleveRepository.findById(request.getEleveId())
@@ -54,6 +56,7 @@ public class PaiementService {
         return toResponse(paiementRepository.save(paiement));
     }
 
+    @Override
     @Transactional(readOnly = true)
     public List<PaiementResponse> getByContrat(Long contratId) {
         return paiementRepository.findByContratId(contratId).stream()

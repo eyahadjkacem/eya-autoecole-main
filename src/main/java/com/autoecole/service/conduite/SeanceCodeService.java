@@ -15,8 +15,8 @@ import com.autoecole.mapper.EleveMapper;
 import com.autoecole.mapper.SeanceCodeMapper;
 import com.autoecole.repository.*;
 import com.autoecole.security.CustomUserDetails;
-import com.autoecole.service.statistique.ConfigurationService;
-import com.autoecole.service.utilisateur.NotificationService;
+import com.autoecole.service.statistique.IConfigurationService;
+import com.autoecole.service.utilisateur.INotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -29,15 +29,15 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class SeanceCodeService {
+public class SeanceCodeService implements ISeanceCodeService {
 
     private final SeanceCodeRepository seanceCodeRepository;
     private final FormateurCodeRepository formateurCodeRepository;
     private final InscriptionSeanceRepository inscriptionSeanceRepository;
     private final ContratRepository contratRepository;
-    private final ConfigurationService configurationService;
+    private final IConfigurationService configurationService;
     private final EleveRepository eleveRepository;
-    private final NotificationService notificationService;
+    private final INotificationService notificationService;
 
     @Transactional
     public SeanceCodeResponse createSeance(SeanceCodeRequest request) {

@@ -2,7 +2,7 @@ package com.autoecole.controller;
 
 import com.autoecole.dto.response.DocumentResponse;
 import com.autoecole.entity.Document;
-import com.autoecole.service.utilisateur.DocumentService;
+import com.autoecole.service.utilisateur.IDocumentService;
 import com.autoecole.security.CustomUserDetails;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
@@ -24,10 +24,10 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class DocumentController {
 
-    private final DocumentService documentService;
+    private final IDocumentService documentService;
 
     @PostMapping("/upload")
-    @PreAuthorize("hasAnyRole('ADMIN', 'SECRETAIRE', 'ELEVE')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SECRETAIRE') or (hasRole('ELEVE') and #eleveId == principal.userId)")
     public ResponseEntity<DocumentResponse> uploadDocument(
             @RequestParam("file") MultipartFile file,
             @RequestParam("eleveId") Long eleveId,
@@ -45,7 +45,7 @@ public class DocumentController {
         
         // Sécurité : Un élève ne peut voir que ses propres documents
         if (currentUser.getRole() == com.autoecole.entity.enums.TypeRole.ELEVE && !currentUser.getUserId().equals(eleveId)) {
-            throw new RuntimeException("Accès non autorisé");
+            throw new org.springframework.security.access.AccessDeniedException("Accès non autorisé");
         }
 
         List<DocumentResponse> documents = documentService.getDocumentsByEleve(eleveId)

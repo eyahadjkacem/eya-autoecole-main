@@ -11,7 +11,7 @@ import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
-public class StatistiquesService {
+public class StatistiquesService implements IStatistiquesService {
 
     private final EleveRepository eleveRepository;
     private final ContratRepository contratRepository;

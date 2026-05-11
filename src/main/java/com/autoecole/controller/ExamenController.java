@@ -3,7 +3,7 @@ package com.autoecole.controller;
 import com.autoecole.dto.request.ExamenRequest;
 import com.autoecole.dto.request.ExamenResultRequest;
 import com.autoecole.dto.response.ExamenResponse;
-import com.autoecole.service.conduite.ExamenService;
+import com.autoecole.service.conduite.IExamenService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -16,7 +16,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ExamenController {
 
-    private final ExamenService examenService;
+    private final IExamenService examenService;
 
     @PostMapping("/creer")
     @PreAuthorize("hasRole('FORMATEUR_CODE')")

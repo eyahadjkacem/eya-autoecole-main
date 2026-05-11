@@ -27,7 +27,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class ContratService {
+public class ContratService implements IContratService {
 
     private final ContratRepository contratRepository;
     private final EleveRepository eleveRepository;

@@ -1,6 +1,8 @@
 package com.autoecole.dto.request;
 
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -18,16 +20,20 @@ public class ContratRequest {
     private Long permisId;
 
     @NotNull(message = "Le tarif séance conduite est obligatoire")
+    @PositiveOrZero(message = "Le tarif doit être positif ou nul")
     private BigDecimal tarifSeanceConduite;
 
     @NotNull(message = "Le tarif séance code est obligatoire")
+    @PositiveOrZero(message = "Le tarif doit être positif ou nul")
     private BigDecimal tarifSeanceCode;
 
+    @Size(max = 1000, message = "Les conditions ne peuvent pas dépasser 1000 caractères")
     private String conditions;
 
     private Long formateurCodeId;
 
     private LocalDate dateObtentionPermisB;
     
+    @Size(max = 50, message = "Le numéro de permis ne peut pas dépasser 50 caractères")
     private String numeroPermisB;
 }

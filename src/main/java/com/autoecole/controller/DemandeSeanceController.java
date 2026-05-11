@@ -3,7 +3,7 @@ package com.autoecole.controller;
 import com.autoecole.dto.request.DemandeSeanceRequest;
 import com.autoecole.dto.response.DemandeSeanceResponse;
 import com.autoecole.security.CustomUserDetails;
-import com.autoecole.service.conduite.DemandeSeanceService;
+import com.autoecole.service.conduite.IDemandeSeanceService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -19,7 +19,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class DemandeSeanceController {
 
-    private final DemandeSeanceService demandeSeanceService;
+    private final IDemandeSeanceService demandeSeanceService;
 
     // ─── ÉLÈVE ───────────────────────────────────────────────────────────────────
 

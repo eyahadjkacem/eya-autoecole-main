@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class EleveService {
+public class EleveService implements IEleveService {
 
     private final EleveRepository eleveRepository;
     private final SeanceConduiteRepository seanceConduiteRepository;

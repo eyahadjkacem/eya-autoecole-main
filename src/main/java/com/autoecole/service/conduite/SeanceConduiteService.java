@@ -6,8 +6,8 @@ import com.autoecole.entity.enums.StatutSeance;
 import com.autoecole.exception.BusinessRuleException;
 import com.autoecole.exception.ResourceNotFoundException;
 import com.autoecole.repository.SeanceConduiteRepository;
-import com.autoecole.service.statistique.ConfigurationService;
-import com.autoecole.service.utilisateur.NotificationService;
+import com.autoecole.service.statistique.IConfigurationService;
+import com.autoecole.service.utilisateur.INotificationService;
 import lombok.RequiredArgsConstructor;
 import com.autoecole.dto.request.SeanceConduiteRequest;
 import com.autoecole.entity.Contrat;
@@ -22,12 +22,12 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class SeanceConduiteService {
+public class SeanceConduiteService implements ISeanceConduiteService {
 
     private final SeanceConduiteRepository seanceRepository;
     private final ContratRepository contratRepository;
-    private final ConfigurationService configurationService;
-    private final NotificationService notificationService;
+    private final IConfigurationService configurationService;
+    private final INotificationService notificationService;
     private final ExamenConduiteRepository examenRepository;
 
     @Transactional

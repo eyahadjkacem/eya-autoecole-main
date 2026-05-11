@@ -4,7 +4,7 @@ import com.autoecole.dto.request.EmployeRequest;
 import com.autoecole.dto.request.DeactivateRequest;
 import com.autoecole.dto.response.EmployeResponse;
 import com.autoecole.entity.enums.TypeRole;
-import com.autoecole.service.utilisateur.EmployeService;
+import com.autoecole.service.utilisateur.IEmployeService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class EmployeController {
 
-    private final EmployeService employeService;
+    private final IEmployeService employeService;
 
     @GetMapping("/moniteurs")
     @PreAuthorize("hasAnyRole('ADMIN', 'SECRETAIRE')")

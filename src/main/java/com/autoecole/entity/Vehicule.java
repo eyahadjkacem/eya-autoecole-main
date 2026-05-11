@@ -52,4 +52,7 @@ public class Vehicule {
     @OneToMany(mappedBy = "vehicule", fetch = FetchType.LAZY)
     @Builder.Default
     private List<AffectationVehicule> affectations = new ArrayList<>();
+
+    @jakarta.persistence.Version
+    private Integer version;
 }

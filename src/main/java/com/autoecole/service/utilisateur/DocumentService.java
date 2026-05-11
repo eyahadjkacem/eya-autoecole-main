@@ -13,6 +13,7 @@ import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.security.access.AccessDeniedException;
 
 import java.io.IOException;
 import java.net.MalformedURLException;
@@ -22,20 +23,47 @@ import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+import java.util.Arrays;
 
 @Service
 @RequiredArgsConstructor
-public class DocumentService {
+public class DocumentService implements IDocumentService {
 
     private final DocumentRepository documentRepository;
     private final EleveRepository eleveRepository;
-    private final NotificationService notificationService;
+    private final INotificationService notificationService;
 
     @Value("${app.upload.dir}")
     private String uploadDir;
 
+    private static final long MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+    private static final List<String> ALLOWED_EXTENSIONS = Arrays.asList(".pdf", ".jpg", ".jpeg", ".png");
+    private static final List<String> BLACKLISTED_EXTENSIONS = Arrays.asList(".exe", ".sh", ".bat", ".js", ".jsp", ".php");
+
     @Transactional
     public Document uploadDocument(Long eleveId, MultipartFile file, String typeStr) throws IOException {
+        if (file.isEmpty()) {
+            throw new IllegalArgumentException("Le fichier est vide");
+        }
+
+        if (file.getSize() > MAX_FILE_SIZE) {
+            throw new IllegalArgumentException("Le fichier dépasse la taille maximale autorisée (5MB)");
+        }
+
+        String originalFilename = file.getOriginalFilename();
+        String extension = "";
+        if (originalFilename != null && originalFilename.contains(".")) {
+            extension = originalFilename.substring(originalFilename.lastIndexOf(".")).toLowerCase();
+        }
+
+        if (BLACKLISTED_EXTENSIONS.contains(extension)) {
+            throw new SecurityException("Type de fichier non autorisé");
+        }
+
+        if (!ALLOWED_EXTENSIONS.contains(extension)) {
+            throw new IllegalArgumentException("Extension non autorisée. Utilisez PDF, JPG, JPEG ou PNG.");
+        }
+
         Eleve eleve = eleveRepository.findById(eleveId)
                 .orElseThrow(() -> new RuntimeException("Élève non trouvé"));
 
@@ -47,12 +75,7 @@ public class DocumentService {
             Files.createDirectories(elevePath);
         }
 
-        // Nom unique
-        String originalFilename = file.getOriginalFilename();
-        String extension = "";
-        if (originalFilename != null && originalFilename.contains(".")) {
-            extension = originalFilename.substring(originalFilename.lastIndexOf("."));
-        }
+        // Nom unique pour éviter les collisions et les injections de nom de fichier
         String uniqueName = UUID.randomUUID().toString() + extension;
         Path filePath = elevePath.resolve(uniqueName);
 
@@ -189,6 +212,6 @@ public class DocumentService {
             }
         }
 
-        throw new RuntimeException("Accès non autorisé à ce document");
+        throw new AccessDeniedException("Accès non autorisé à ce document");
     }
 }

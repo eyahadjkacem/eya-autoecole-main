@@ -2,7 +2,7 @@ package com.autoecole.controller;
 
 import com.autoecole.dto.request.ConfigurationRequest;
 import com.autoecole.dto.response.ConfigurationResponse;
-import com.autoecole.service.statistique.ConfigurationService;
+import com.autoecole.service.statistique.IConfigurationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class ConfigurationController {
 
-    private final ConfigurationService configurationService;
+    private final IConfigurationService configurationService;
 
     @GetMapping
     public ResponseEntity<ConfigurationResponse> get() {

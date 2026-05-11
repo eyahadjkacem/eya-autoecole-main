@@ -3,7 +3,7 @@ package com.autoecole.controller;
 import com.autoecole.dto.request.SeanceConduiteRequest;
 import com.autoecole.entity.enums.StatutPresence;
 import com.autoecole.security.CustomUserDetails;
-import com.autoecole.service.conduite.SeanceConduiteService;
+import com.autoecole.service.conduite.ISeanceConduiteService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -19,7 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class SeanceConduiteController {
 
-    private final SeanceConduiteService seanceConduiteService;
+    private final ISeanceConduiteService seanceConduiteService;
 
     @PutMapping("/{id}/presence")
     @PreAuthorize("hasRole('MONITEUR')")
