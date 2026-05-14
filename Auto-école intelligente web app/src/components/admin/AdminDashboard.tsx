@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 import { Header } from '../shared/Header';
+import { Modal } from '../shared/Modal';
 import { StatCard } from '../shared/StatCard';
 import { WeeklySchedule } from '../shared/WeeklySchedule';
 import {
@@ -12,6 +13,7 @@ import {
   UserCheck,
   DollarSign,
   Plus,
+  Upload,
   Edit,
   Trash2,
   FileText,
@@ -40,6 +42,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { eleveService, EleveDTO, inscriptionService } from '../../services/eleveService';
+import { documentService, DocumentResponse } from '../../services/documentService';
 import { employeService, EmployeDTO } from '../../services/employeService';
 import { vehiculeService, VehiculeDTO } from '../../services/vehiculeService';
 import { paiementService, PaiementDTO } from '../../services/paiementService';
@@ -125,6 +128,14 @@ export function AdminDashboard() {
   // Student editing (matching secretary)
   const [editEleveForm, setEditEleveForm] = useState({ prenom: '', nom: '', cin: '', telephone: '', email: '', dateNaissance: '', adresse: '' });
   const [eleveLoading, setEleveLoading] = useState(false);
+  
+  // Gestion des documents
+  const [selectedEleveIdForDocs, setSelectedEleveIdForDocs] = useState('');
+  const [eleveDocuments, setEleveDocuments] = useState<DocumentResponse[]>([]);
+  const [docUploading, setDocUploading] = useState(false);
+  const [showRejectModal, setShowRejectModal] = useState(false);
+  const [selectedDocToReject, setSelectedDocToReject] = useState<number | null>(null);
+  const [rejectMotif, setRejectMotif] = useState('');
 
   // Relevé de compte
   const [releveEleveId, setReleveEleveId] = useState('');
@@ -352,6 +363,86 @@ export function AdminDashboard() {
       loadData();
     } catch (err: any) {
       toast.error(err.response?.data?.message || 'Erreur lors de la réactivation');
+    }
+  };
+
+  const fetchDocuments = async (eleveId: number) => {
+    try {
+      const docs = await documentService.getByEleve(eleveId);
+      setEleveDocuments(docs);
+    } catch (e) {
+      toast.error("Erreur lors du chargement des documents");
+    }
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, type: string) => {
+    const file = e.target.files?.[0];
+    if (!file || !selectedEleveIdForDocs) {
+      if (!selectedEleveIdForDocs) toast.error("Veuillez sélectionner un élève d'abord");
+      return;
+    }
+
+    setDocUploading(true);
+    try {
+      await documentService.upload(Number(selectedEleveIdForDocs), file, type);
+      toast.success(`${type} téléchargé avec succès`);
+      fetchDocuments(Number(selectedEleveIdForDocs));
+    } catch (e) {
+      toast.error("Erreur lors de l'envoi du document");
+    } finally {
+      setDocUploading(false);
+      e.target.value = ''; // Reset input
+    }
+  };
+
+  const handleDeleteDocument = async (id: number) => {
+    if (confirm("Voulez-vous supprimer ce document ?")) {
+      try {
+        await documentService.delete(id);
+        toast.success("Document supprimé");
+        fetchDocuments(Number(selectedEleveIdForDocs));
+      } catch (e) {
+        toast.error("Erreur lors de la suppression");
+      }
+    }
+  };
+
+  const handleDownload = async (id: number, filename: string) => {
+    try {
+      await documentService.download(id, filename);
+    } catch (e) {
+      toast.error("Erreur lors du téléchargement");
+    }
+  };
+
+  const handleViewDoc = async (id: number) => {
+    try {
+      await documentService.view(id);
+    } catch (e) {
+      toast.error("Erreur lors de la visualisation");
+    }
+  };
+
+  const handleValiderDoc = async (id: number) => {
+    try {
+      await documentService.valider(id);
+      toast.success("Document validé");
+      fetchDocuments(Number(selectedEleveIdForDocs));
+    } catch (e) {
+      toast.error("Erreur lors de la validation");
+    }
+  };
+
+  const handleRefuserDoc = async () => {
+    if (!selectedDocToReject || !rejectMotif) return;
+    try {
+      await documentService.refuser(selectedDocToReject, rejectMotif);
+      toast.success("Document refusé");
+      setShowRejectModal(false);
+      setRejectMotif('');
+      fetchDocuments(Number(selectedEleveIdForDocs));
+    } catch (e) {
+      toast.error("Erreur lors du refus");
     }
   };
 
@@ -881,6 +972,130 @@ export function AdminDashboard() {
                 </button>
               </div>
             </form>
+
+            {/* ===== GESTION DES DOCUMENTS (Matching Secretary) ===== */}
+            <div className="mt-8">
+              <h2 className="text-2xl font-bold text-gray-900 mb-6">Gestion des Documents</h2>
+              <div className="bg-white rounded-xl shadow-lg p-8">
+                <div className="mb-6">
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Sélectionner Élève</label>
+                  <select 
+                    className={inp} 
+                    value={selectedEleveIdForDocs} 
+                    onChange={(e) => {
+                      setSelectedEleveIdForDocs(e.target.value);
+                      if (e.target.value) fetchDocuments(Number(e.target.value));
+                      else setEleveDocuments([]);
+                    }}
+                  >
+                    <option value="">Choisir un élève...</option>
+                    {eleves.map(el => <option key={el.id} value={el.id}>{el.prenom} {el.nom}</option>)}
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                  {[
+                    { id: 'CIN', label: 'CIN' },
+                    { id: 'PHOTO', label: 'Photo d\'identité' },
+                    { id: 'CERTIFICAT_MEDICAL', label: 'Certificat Médical' },
+                    { id: 'PERMIS_B', label: 'Permis B' }
+                  ].map(docType => {
+                    const existingDoc = eleveDocuments.find(d => d.type === docType.id);
+                    
+                    return (
+                      <div key={docType.id} className={`relative border-2 border-dashed rounded-2xl p-6 transition-all duration-300 text-center ${existingDoc ? 'border-green-200 bg-green-50/30' : 'border-gray-200 hover:border-blue-400 bg-white'}`}>
+                        {docUploading ? (
+                          <div className="absolute inset-0 bg-white/50 backdrop-blur-[1px] flex items-center justify-center z-10 rounded-2xl">
+                            <RefreshCw className="w-6 h-6 text-blue-600 animate-spin" />
+                          </div>
+                        ) : null}
+
+                        {existingDoc ? (
+                          <div className="space-y-3">
+                            <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto text-green-600">
+                              <CheckCircle className="w-6 h-6" />
+                            </div>
+                            <p className="font-bold text-gray-900">{docType.label}</p>
+                            <p className="text-xs text-gray-500 truncate px-2" title={existingDoc.nomDoc}>{existingDoc.nomDoc}</p>
+                             
+                             {existingDoc.statut === 'REJECTED' && (
+                               <p className="text-[10px] text-red-500 font-bold bg-red-50 px-2 py-1 rounded mt-1">
+                                 Refusé : {existingDoc.commentaireRefus}
+                               </p>
+                             )}
+
+                             <div className="flex items-center justify-center gap-1 pt-2">
+                               <button 
+                                 onClick={() => handleViewDoc(existingDoc.id)}
+                                 className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                                 title="Voir le document"
+                               >
+                                 <Eye className="w-4 h-4" />
+                               </button>
+
+                               <button 
+                                 onClick={() => handleDownload(existingDoc.id, existingDoc.nomDoc)}
+                                 className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                                 title="Télécharger"
+                               >
+                                 <Download className="w-4 h-4" />
+                               </button>
+                               
+                               {existingDoc.statut !== 'VALIDATED' && (
+                                 <button 
+                                   onClick={() => handleValiderDoc(existingDoc.id)}
+                                   className="p-1.5 text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+                                   title="Valider"
+                                 >
+                                   <CheckCircle className="w-4 h-4" />
+                                 </button>
+                               )}
+
+                               {existingDoc.statut !== 'REJECTED' && (
+                                 <button 
+                                   onClick={() => {
+                                     setSelectedDocToReject(existingDoc.id);
+                                     setShowRejectModal(true);
+                                   }}
+                                   className="p-1.5 text-orange-600 hover:bg-orange-50 rounded-lg transition-colors"
+                                   title="Refuser"
+                                 >
+                                   <XCircle className="w-4 h-4" />
+                                 </button>
+                               )}
+
+                               <button 
+                                 onClick={() => handleDeleteDocument(existingDoc.id)}
+                                 className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                 title="Supprimer"
+                               >
+                                 <Trash2 className="w-4 h-4" />
+                               </button>
+                             </div>
+                          </div>
+                        ) : (
+                          <>
+                            <Upload className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                            <p className="font-bold text-gray-900 mb-1">{docType.label}</p>
+                            <p className="text-xs text-gray-500 mb-4">PDF, JPG, PNG (Max 5MB)</p>
+                            <label className={`cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl font-bold transition-all ${!selectedEleveIdForDocs ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'bg-blue-100 text-blue-600 hover:bg-blue-200'}`}>
+                              <span>Parcourir</span>
+                              <input 
+                                type="file" 
+                                className="hidden" 
+                                accept=".pdf,.jpg,.jpeg,.png" 
+                                disabled={!selectedEleveIdForDocs || docUploading}
+                                onChange={(e) => handleFileUpload(e, docType.id)}
+                              />
+                            </label>
+                          </>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
           </div>
         )}
 
@@ -2103,6 +2318,34 @@ export function AdminDashboard() {
             </form>
           </div>
         </div>
+      )}
+
+      {/* Modal de refus de document */}
+      {showRejectModal && (
+        <Modal isOpen={showRejectModal} onClose={() => setShowRejectModal(false)} title="Refuser le document">
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Motif du refus</label>
+              <textarea
+                className={inp}
+                rows={3}
+                placeholder="Ex: Image illisible, document périmé..."
+                value={rejectMotif}
+                onChange={(e) => setRejectMotif(e.target.value)}
+              />
+            </div>
+            <div className="flex justify-end gap-3">
+              <button onClick={() => setShowRejectModal(false)} className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg">Annuler</button>
+              <button 
+                onClick={handleRefuserDoc} 
+                disabled={!rejectMotif}
+                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50"
+              >
+                Confirmer le Refus
+              </button>
+            </div>
+          </div>
+        </Modal>
       )}
     </div>
   );
