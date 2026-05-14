@@ -21,7 +21,7 @@ export function AddEmployeModal({ isOpen, onClose, onSuccess, moniteurs = [] }: 
     prenom: '', nom: '', cin: '', telephone: '', email: '',
     dateNaissance: '', adresse: '', role: 'MONITEUR',
     login: '', motDePasse: '', dateEmbauche: '',
-    specialitePermisIds: [] as number[], nbElevesParSeanceCode: '15',
+    specialitePermisIds: [] as number[],
     vehiculeId: '',
   });
 
@@ -51,7 +51,6 @@ export function AddEmployeModal({ isOpen, onClose, onSuccess, moniteurs = [] }: 
       const payload = {
         ...form,
         specialitePermisIds: form.role === 'MONITEUR' ? form.specialitePermisIds : undefined,
-        nbElevesParSeanceCode: form.role === 'FORMATEUR_CODE' ? Number(form.nbElevesParSeanceCode) : undefined,
         vehiculeId: form.role === 'MONITEUR' && form.vehiculeId ? Number(form.vehiculeId) : undefined,
       };
 
@@ -70,7 +69,7 @@ export function AddEmployeModal({ isOpen, onClose, onSuccess, moniteurs = [] }: 
       onSuccess();
       onClose();
       // Reset form
-      setForm({ prenom: '', nom: '', cin: '', telephone: '', email: '', dateNaissance: '', adresse: '', role: 'MONITEUR', login: '', motDePasse: '', dateEmbauche: '', specialitePermisIds: [], nbElevesParSeanceCode: '15', vehiculeId: '' });
+      setForm({ prenom: '', nom: '', cin: '', telephone: '', email: '', dateNaissance: '', adresse: '', role: 'MONITEUR', login: '', motDePasse: '', dateEmbauche: '', specialitePermisIds: [], vehiculeId: '' });
     } catch (err: any) {
       console.error(err);
       const msg = err.response?.data?.message || err.response?.data?.details || 'Erreur lors de la création';

@@ -26,6 +26,11 @@ export const eleveService = {
     return response.data;
   },
 
+  async getProfile(): Promise<EleveDTO> {
+    const response = await api.get('/eleves/me');
+    return response.data;
+  },
+
   async search(query: string, page = 0, size = 20): Promise<{ content: EleveDTO[]; totalElements: number }> {
     const response = await api.get('/eleves/search', { params: { q: query, page, size } });
     return response.data;

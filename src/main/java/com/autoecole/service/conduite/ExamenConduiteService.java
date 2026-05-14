@@ -5,6 +5,7 @@ import com.autoecole.dto.request.ExamenResultRequest;
 import com.autoecole.dto.response.ExamenResponse;
 import com.autoecole.entity.Contrat;
 import com.autoecole.entity.ExamenConduite;
+import com.autoecole.entity.Moniteur;
 import com.autoecole.entity.enums.StatutExamenConduite;
 import com.autoecole.entity.enums.TypeExamenConduite;
 import com.autoecole.exception.ResourceNotFoundException;
@@ -19,6 +20,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.format.DateTimeFormatter;
 import com.autoecole.service.utilisateur.INotificationService;
+import com.autoecole.repository.MoniteurRepository;
+import com.autoecole.security.CustomUserDetails;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -31,14 +35,18 @@ public class ExamenConduiteService implements IExamenConduiteService {
     private final ContratRepository contratRepository;
     private final INotificationService notificationService;
     private final SeanceConduiteRepository seanceRepository;
+    private final MoniteurRepository moniteurRepository;
 
     @Transactional
     public void creerExamen(ExamenRequest request) {
         Contrat contrat = contratRepository.findById(request.getContratId())
                 .orElseThrow(() -> new ResourceNotFoundException("Contrat", "id", request.getContratId()));
 
-        LocalDateTime examDateTime = request.getDateExamen();
-        if (examDateTime == null || examDateTime.isBefore(LocalDateTime.now())) {
+        if (request.getDateExamen() == null || request.getHeureExamen() == null) {
+            throw new BusinessRuleException("La date et l'heure de l'examen sont obligatoires.");
+        }
+        LocalDateTime examDateTime = LocalDateTime.of(request.getDateExamen(), request.getHeureExamen());
+        if (examDateTime.isBefore(LocalDateTime.now())) {
             throw new BusinessRuleException("L'examen doit être planifié dans le futur (date et heure).");
         }
 
@@ -52,20 +60,23 @@ public class ExamenConduiteService implements IExamenConduiteService {
             throw new BusinessRuleException("Attention: L'élève a déjà une séance planifiée sur ce créneau d'examen.");
         }
 
+        Moniteur currentMoniteur = moniteurRepository.findById(getCurrentUserId()).orElse(null);
+
         ExamenConduite examen = ExamenConduite.builder()
                 .contrat(contrat)
-                .dateExamen(request.getDateExamen().toLocalDate())
-                .heureExamen(request.getDateExamen().toLocalTime())
+                .dateExamen(request.getDateExamen())
+                .heureExamen(request.getHeureExamen())
                 .centreExamen(request.getCentreExamen())
                 .type(TypeExamenConduite.valueOf(request.getType()))
                 .statut(StatutExamenConduite.PLANIFIE)
+                .moniteur(currentMoniteur)
                 .build();
 
         examenConduiteRepository.save(examen);
 
         if (contrat.getEleve() != null) {
-            String dateStr = request.getDateExamen().toLocalDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
-            String heureStr = request.getDateExamen().toLocalTime().toString();
+            String dateStr = request.getDateExamen().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+            String heureStr = request.getHeureExamen().toString();
             notificationService.notifierEleveExamenPlanifie(contrat.getEleve(), dateStr, heureStr, request.getType());
         }
     }
@@ -75,8 +86,11 @@ public class ExamenConduiteService implements IExamenConduiteService {
         ExamenConduite examen = examenConduiteRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Examen", "id", id));
 
-        LocalDateTime examDateTime = request.getDateExamen();
-        if (examDateTime == null || examDateTime.isBefore(LocalDateTime.now())) {
+        if (request.getDateExamen() == null || request.getHeureExamen() == null) {
+            throw new BusinessRuleException("La date et l'heure de l'examen sont obligatoires.");
+        }
+        LocalDateTime examDateTime = LocalDateTime.of(request.getDateExamen(), request.getHeureExamen());
+        if (examDateTime.isBefore(LocalDateTime.now())) {
             throw new BusinessRuleException("La nouvelle date de l'examen doit être dans le futur.");
         }
 
@@ -90,8 +104,8 @@ public class ExamenConduiteService implements IExamenConduiteService {
             throw new BusinessRuleException("Attention: L'élève a déjà une séance planifiée sur ce créneau d'examen.");
         }
 
-        examen.setDateExamen(request.getDateExamen().toLocalDate());
-        examen.setHeureExamen(request.getDateExamen().toLocalTime());
+        examen.setDateExamen(request.getDateExamen());
+        examen.setHeureExamen(request.getHeureExamen());
         if (request.getCentreExamen() != null) {
             examen.setCentreExamen(request.getCentreExamen());
         }
@@ -160,8 +174,12 @@ public class ExamenConduiteService implements IExamenConduiteService {
                 .dateExamen(ex.getDateExamen())
                 .heureExamen(ex.getHeureExamen())
                 .centreExamen(ex.getCentreExamen())
-                .type(ex.getType().name())
-                .statut(ex.getStatut().name())
+                .moniteurNom(ex.getMoniteur() != null ? ex.getMoniteur().getPrenom() + " " + ex.getMoniteur().getNom() : null)
                 .build();
+    }
+
+    private Long getCurrentUserId() {
+        CustomUserDetails userDetails = (CustomUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        return userDetails.getUserId();
     }
 }

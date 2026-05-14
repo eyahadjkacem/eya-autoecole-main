@@ -42,8 +42,6 @@ public class EmployeMapper {
                     builder.vehiculeImmatriculation(latest.getVehicule().getImmatriculation());
                 }
             }
-        } else if (employe instanceof FormateurCode formateur) {
-            builder.nbElevesParSeanceCode(formateur.getNbElevesParSeanceCode());
         }
 
         return builder.build();

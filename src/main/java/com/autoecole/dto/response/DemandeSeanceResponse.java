@@ -17,4 +17,5 @@ public class DemandeSeanceResponse {
     private Long eleveId;
     private String eleveNom;
     private String lieuRendezVous;
+    private java.math.BigDecimal solde;
 }

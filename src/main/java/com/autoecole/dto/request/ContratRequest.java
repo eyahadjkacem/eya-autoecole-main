@@ -27,9 +27,6 @@ public class ContratRequest {
     @PositiveOrZero(message = "Le tarif doit être positif ou nul")
     private BigDecimal tarifSeanceCode;
 
-    @Size(max = 1000, message = "Les conditions ne peuvent pas dépasser 1000 caractères")
-    private String conditions;
-
     private Long formateurCodeId;
 
     private LocalDate dateObtentionPermisB;

@@ -4,7 +4,6 @@ import com.autoecole.entity.enums.StatutContrat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
-import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.math.BigDecimal;
@@ -30,18 +29,11 @@ public class Contrat {
     @Column(nullable = false, unique = true)
     private String numeroContrat;
 
-    @CreatedDate
-    @Column(updatable = false)
-    private LocalDate dateGeneration;
-
     @Column(precision = 10, scale = 3)
     private BigDecimal tarifSeanceConduite;
 
     @Column(precision = 10, scale = 3)
     private BigDecimal tarifSeanceCode;
-
-    @Column(length = 2000)
-    private String conditions;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

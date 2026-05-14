@@ -36,8 +36,6 @@ public class EmployeRequest {
     private List<Long> specialitePermisIds;
     private Long vehiculeId;
 
-    // Specific to FormateurCode
-    private Integer nbElevesParSeanceCode;
 
     @NotBlank(message = "Le login est obligatoire")
     private String login;

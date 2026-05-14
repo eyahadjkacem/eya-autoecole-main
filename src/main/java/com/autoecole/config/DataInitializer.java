@@ -35,25 +35,12 @@ public class DataInitializer {
             SeanceConduiteRepository seanceConduiteRepo,
             SeanceCodeRepository seanceCodeRepo,
             InscriptionSeanceRepository inscriptionRepo,
-            AutoEcoleRepository autoEcoleRepo,
             ExamenCodeRepository examenCodeRepo,
             ExamenConduiteRepository examenConduiteRepo,
             InscriptionExamenCodeRepository inscExamenCodeRepo
     ) {
         return args -> {
             if (permisRepo.count() > 0) return; // Already seeded
-
-            // === Auto-Ecole ===
-            AutoEcole ecole = AutoEcole.builder()
-                    .nomEcole("Auto-École Intelligente")
-                    .adresse("Avenue Habib Bourguiba")
-                    .ville("Tunis")
-                    .email("contact@autoecole-intelligente.tn")
-                    .telephone("+216 71 123 456")
-                    .nif("1234567ABC")
-                    .dateCreation(LocalDate.of(2020, 1, 1))
-                    .build();
-            autoEcoleRepo.save(ecole);
 
             // === Configuration ===
             ConfigurationSeance config = ConfigurationSeance.builder()
@@ -137,7 +124,6 @@ public class DataInitializer {
             f1.setTelephone("+216 98 333 444");
             f1.setDateNaissance(LocalDate.of(1988, 3, 10));
             f1.setDateEmbauche(LocalDate.of(2021, 9, 1));
-            f1.setNbElevesParSeanceCode(15);
             f1.setCompte(Compte.builder()
                     .login("ahmed")
                     .motDePasse(passwordEncoder.encode("ahmed123"))
@@ -579,12 +565,14 @@ public class DataInitializer {
                     .dateDebut(LocalDateTime.of(2026, 4, 29, 9, 0))
                     .centreExamen("Centre ATTT Tunis - Avenue Habib Bourguiba")
                     .commentaires("Examen théorique - Session du matin. Salle 1")
+                    .formateur(f1)
                     .build();
 
             ExamenCode exCode2 = ExamenCode.builder()
                     .dateDebut(LocalDateTime.of(2026, 5, 2, 9, 0))
                     .centreExamen("Centre ATTT Ariana - Route de la Marsa")
                     .commentaires("Examen théorique - Session spéciale samedi. Salle B")
+                    .formateur(f1)
                     .build();
 
             examenCodeRepo.saveAll(List.of(exCode1, exCode2));
@@ -605,6 +593,7 @@ public class DataInitializer {
                     .type(TypeExamenConduite.CONDUITE)
                     .statut(StatutExamenConduite.PLANIFIE)
                     .contrat(c1)
+                    .moniteur(m1)
                     .commentaires("Examen conduite en circulation - Parcours type ville. Circuit Nord - 5km")
                     .build();
 
@@ -615,6 +604,7 @@ public class DataInitializer {
                     .type(TypeExamenConduite.PARC)
                     .statut(StatutExamenConduite.PLANIFIE)
                     .contrat(c2)
+                    .moniteur(m1)
                     .commentaires("Examen manœuvres : créneau, épique, rangement. Parking Est")
                     .build();
 
@@ -625,6 +615,7 @@ public class DataInitializer {
                     .type(TypeExamenConduite.CONDUITE)
                     .statut(StatutExamenConduite.PLANIFIE)
                     .contrat(c3)
+                    .moniteur(m2)
                     .commentaires("Examen conduite - Parcours autoroute + ville. Circuit Sud - 8km")
                     .build();
 

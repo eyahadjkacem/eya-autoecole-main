@@ -35,7 +35,8 @@ import {
   Lock,
   Award,
   UserPlus,
-  ChevronDown
+  ChevronDown,
+  MapPin
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { eleveService, EleveDTO, inscriptionService } from '../../services/eleveService';
@@ -108,18 +109,18 @@ export function AdminDashboard() {
   const [filterCin, setFilterCin] = useState('');
 
   // Inscription form (from secretary)
-  const [inscForm, setInscForm] = useState({ prenom: '', nom: '', cin: '', telephone: '', email: '', dateNaissance: '', login: '', motDePasse: '', moniteurId: '', formateurCodeId: '', permisId: '', tarifConduite: '50', tarifCode: '30', avance: '', dateObtentionPermisB: '', numeroPermisB: '' });
+  const [inscForm, setInscForm] = useState({ prenom: '', nom: '', cin: '', telephone: '', email: '', dateNaissance: '', adresse: '', login: '', motDePasse: '', moniteurId: '', formateurCodeId: '', permisId: '', tarifConduite: '50', tarifCode: '30', avance: '', dateObtentionPermisB: '', numeroPermisB: '' });
   const [inscLoading, setInscLoading] = useState(false);
   const [permisList, setPermisList] = useState<PermisDTO[]>([]);
 
   // Contracts management (from secretary)
   const [contrats, setContrats] = useState<ContratDTO[]>([]);
   const [showAddContrat, setShowAddContrat] = useState(false);
-  const [contratForm, setContratForm] = useState({ eleveId: '', moniteurId: '', formateurCodeId: '', permisId: '', tarifConduite: '50', tarifCode: '30', conditions: '', dateObtentionPermisB: '', numeroPermisB: '' });
+  const [contratForm, setContratForm] = useState({ eleveId: '', moniteurId: '', formateurCodeId: '', permisId: '', tarifConduite: '50', tarifCode: '30', dateObtentionPermisB: '', numeroPermisB: '' });
   const [contratLoading, setContratLoading] = useState(false);
   const [showEditContrat, setShowEditContrat] = useState(false);
   const [editingContrat, setEditingContrat] = useState<ContratDTO | null>(null);
-  const [editContratForm, setEditContratForm] = useState({ moniteurId: '', formateurCodeId: '', permisId: '', tarifConduite: '', tarifCode: '', conditions: '' });
+  const [editContratForm, setEditContratForm] = useState({ moniteurId: '', formateurCodeId: '', permisId: '', tarifConduite: '', tarifCode: '' });
 
   // Student editing (matching secretary)
   const [editEleveForm, setEditEleveForm] = useState({ prenom: '', nom: '', cin: '', telephone: '', email: '', dateNaissance: '', adresse: '' });
@@ -209,6 +210,7 @@ export function AdminDashboard() {
         prenom: inscForm.prenom, nom: inscForm.nom, cin: inscForm.cin,
         telephone: inscForm.telephone, email: inscForm.email,
         dateNaissance: inscForm.dateNaissance || undefined,
+        adresse: inscForm.adresse,
         login: inscForm.login, motDePasse: inscForm.motDePasse,
         moniteurId: Number(inscForm.moniteurId),
         formateurCodeId: inscForm.formateurCodeId ? Number(inscForm.formateurCodeId) : undefined,
@@ -219,7 +221,7 @@ export function AdminDashboard() {
         dateObtentionPermisB: isPermisLourd && inscForm.dateObtentionPermisB ? inscForm.dateObtentionPermisB : undefined,
         numeroPermisB: isPermisLourd && inscForm.numeroPermisB ? inscForm.numeroPermisB : undefined,
       });
-      setInscForm({ prenom: '', nom: '', cin: '', telephone: '', email: '', dateNaissance: '', login: '', motDePasse: '', moniteurId: '', formateurCodeId: '', permisId: '', tarifConduite: '50', tarifCode: '30', avance: '', dateObtentionPermisB: '', numeroPermisB: '' });
+      setInscForm({ prenom: '', nom: '', cin: '', telephone: '', email: '', dateNaissance: '', adresse: '', login: '', motDePasse: '', moniteurId: '', formateurCodeId: '', permisId: '', tarifConduite: '50', tarifCode: '30', avance: '', dateObtentionPermisB: '', numeroPermisB: '' });
       toast.success('Candidat inscrit avec succès !'); loadData();
       setActiveTab('liste-eleves');
     } catch (err: any) { toast.error(err.response?.data?.message || 'Erreur lors de l\'inscription'); } finally { setInscLoading(false); }
@@ -296,12 +298,11 @@ export function AdminDashboard() {
         formateurCodeId: contratForm.formateurCodeId ? Number(contratForm.formateurCodeId) : undefined,
         permisId: Number(contratForm.permisId),
         tarifSeanceConduite: Number(contratForm.tarifConduite), tarifSeanceCode: Number(contratForm.tarifCode),
-        conditions: contratForm.conditions || undefined,
         dateObtentionPermisB: isPermisLourd && contratForm.dateObtentionPermisB ? contratForm.dateObtentionPermisB : undefined,
         numeroPermisB: isPermisLourd && contratForm.numeroPermisB ? contratForm.numeroPermisB : undefined,
       });
       setShowAddContrat(false);
-      setContratForm({ eleveId: '', moniteurId: '', formateurCodeId: '', permisId: '', tarifConduite: '50', tarifCode: '30', conditions: '', dateObtentionPermisB: '', numeroPermisB: '' });
+      setContratForm({ eleveId: '', moniteurId: '', formateurCodeId: '', permisId: '', tarifConduite: '50', tarifCode: '30', dateObtentionPermisB: '', numeroPermisB: '' });
       toast.success('Contrat créé avec succès !'); loadData();
     } catch (err: any) {
       toast.error(err.response?.data?.message || 'Erreur lors de la création du contrat');
@@ -315,8 +316,7 @@ export function AdminDashboard() {
       formateurCodeId: c.formateurCodeId?.toString() || '',
       permisId: c.permisId?.toString() || '',
       tarifConduite: c.tarifSeanceConduite.toString(),
-      tarifCode: c.tarifSeanceCode.toString(),
-      conditions: c.conditions || ''
+      tarifCode: c.tarifSeanceCode.toString()
     });
     setShowEditContrat(true);
   };
@@ -331,7 +331,6 @@ export function AdminDashboard() {
         formateurCodeId: editContratForm.formateurCodeId ? Number(editContratForm.formateurCodeId) : undefined,
         permisId: Number(editContratForm.permisId),
         tarifSeanceConduite: Number(editContratForm.tarifConduite), tarifSeanceCode: Number(editContratForm.tarifCode),
-        conditions: editContratForm.conditions || undefined,
       });
       setShowEditContrat(false); toast.success('Contrat modifié !'); loadData();
     } catch (err: any) {
@@ -713,6 +712,15 @@ export function AdminDashboard() {
                         <Calendar className="w-4 h-4" />
                       </div>
                       <input type="date" value={inscForm.dateNaissance} onChange={e => setInscForm(p => ({ ...p, dateNaissance: e.target.value }))} className={`${inp} pl-11`} />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-xs font-bold text-gray-400 uppercase ml-1">Adresse</label>
+                    <div className="relative group">
+                      <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400 group-focus-within:text-blue-600 transition-colors">
+                        <MapPin className="w-4 h-4" />
+                      </div>
+                      <input type="text" value={inscForm.adresse} onChange={e => setInscForm(p => ({ ...p, adresse: e.target.value }))} className={`${inp} pl-11`} placeholder="Adresse" />
                     </div>
                   </div>
                 </div>
@@ -1205,7 +1213,6 @@ export function AdminDashboard() {
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="text-sm text-gray-600">Max {formateur.nbElevesParSeanceCode || '-'} élèves/séance</p>
                       </div>
                       <div className="flex items-center gap-1">
                         <button onClick={() => { setSelectedEmploye(formateur); setShowViewEmploye(true); }}

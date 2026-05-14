@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 import { Header } from '../shared/Header';
 import { Modal } from '../shared/Modal';
-import { Plus, Upload, DollarSign, Users, FileText, Edit, XCircle, CheckCircle, Eye, Printer, FileStack, ChevronDown, Trash2, RefreshCw, User, Mail, Phone, CreditCard, Calendar, Shield, Lock, Award, UserPlus, UserCheck, Download } from 'lucide-react';
+import { Plus, Upload, DollarSign, Users, FileText, Edit, XCircle, CheckCircle, Eye, Printer, FileStack, ChevronDown, Trash2, RefreshCw, User, Mail, Phone, CreditCard, Calendar, Shield, Lock, Award, UserPlus, UserCheck, Download, MapPin } from 'lucide-react';
 import { eleveService, EleveDTO, inscriptionService } from '../../services/eleveService';
 import { documentService, DocumentResponse } from '../../services/documentService';
 import { employeService, EmployeDTO } from '../../services/employeService';
@@ -33,18 +33,18 @@ export function SecretaireDashboard() {
   const [filterCin, setFilterCin] = useState('');
 
   // Inscription form
-  const [inscForm, setInscForm] = useState({ prenom: '', nom: '', cin: '', telephone: '', email: '', dateNaissance: '', login: '', motDePasse: '', moniteurId: '', formateurCodeId: '', permisId: '', tarifConduite: '50', tarifCode: '30', avance: '', dateObtentionPermisB: '', numeroPermisB: '' });
+  const [inscForm, setInscForm] = useState({ prenom: '', nom: '', cin: '', telephone: '', email: '', dateNaissance: '', adresse: '', login: '', motDePasse: '', moniteurId: '', formateurCodeId: '', permisId: '', tarifConduite: '50', tarifCode: '30', avance: '', dateObtentionPermisB: '', numeroPermisB: '' });
   const [inscLoading, setInscLoading] = useState(false);
 
   // Contrat form modal
   const [showAddContrat, setShowAddContrat] = useState(false);
-  const [contratForm, setContratForm] = useState({ eleveId: '', moniteurId: '', formateurCodeId: '', permisId: '', tarifConduite: '50', tarifCode: '30', conditions: '', dateObtentionPermisB: '', numeroPermisB: '' });
+  const [contratForm, setContratForm] = useState({ eleveId: '', moniteurId: '', formateurCodeId: '', permisId: '', tarifConduite: '50', tarifCode: '30', dateObtentionPermisB: '', numeroPermisB: '' });
   const [contratLoading, setContratLoading] = useState(false);
 
   // Edit contrat modal
   const [showEditContrat, setShowEditContrat] = useState(false);
   const [editingContrat, setEditingContrat] = useState<ContratDTO | null>(null);
-  const [editContratForm, setEditContratForm] = useState({ moniteurId: '', formateurCodeId: '', permisId: '', tarifConduite: '', tarifCode: '', conditions: '' });
+  const [editContratForm, setEditContratForm] = useState({ moniteurId: '', formateurCodeId: '', permisId: '', tarifConduite: '', tarifCode: '' });
 
   // Edit eleve modal
   const [showEditEleve, setShowEditEleve] = useState(false);
@@ -206,6 +206,7 @@ export function SecretaireDashboard() {
         prenom: inscForm.prenom, nom: inscForm.nom, cin: inscForm.cin,
         telephone: inscForm.telephone, email: inscForm.email,
         dateNaissance: inscForm.dateNaissance || undefined,
+        adresse: inscForm.adresse,
         login: inscForm.login, motDePasse: inscForm.motDePasse,
         moniteurId: Number(inscForm.moniteurId), 
         formateurCodeId: inscForm.formateurCodeId ? Number(inscForm.formateurCodeId) : undefined,
@@ -216,7 +217,7 @@ export function SecretaireDashboard() {
         dateObtentionPermisB: isPermisLourd && inscForm.dateObtentionPermisB ? inscForm.dateObtentionPermisB : undefined,
         numeroPermisB: isPermisLourd && inscForm.numeroPermisB ? inscForm.numeroPermisB : undefined,
       });
-      setInscForm({ prenom: '', nom: '', cin: '', telephone: '', email: '', dateNaissance: '', login: '', motDePasse: '', moniteurId: '', formateurCodeId: '', permisId: '', tarifConduite: '50', tarifCode: '30', avance: '', dateObtentionPermisB: '', numeroPermisB: '' });
+      setInscForm({ prenom: '', nom: '', cin: '', telephone: '', email: '', dateNaissance: '', adresse: '', login: '', motDePasse: '', moniteurId: '', formateurCodeId: '', permisId: '', tarifConduite: '50', tarifCode: '30', avance: '', dateObtentionPermisB: '', numeroPermisB: '' });
       toast.success('Candidat inscrit avec succès !'); loadData();
     } catch (err: any) { 
       toast.error(err.response?.data?.message || 'Erreur lors de l\'inscription');
@@ -253,12 +254,11 @@ export function SecretaireDashboard() {
         formateurCodeId: contratForm.formateurCodeId ? Number(contratForm.formateurCodeId) : undefined,
         permisId: Number(contratForm.permisId),
         tarifSeanceConduite: Number(contratForm.tarifConduite), tarifSeanceCode: Number(contratForm.tarifCode),
-        conditions: contratForm.conditions || undefined,
         dateObtentionPermisB: isPermisLourd && contratForm.dateObtentionPermisB ? contratForm.dateObtentionPermisB : undefined,
         numeroPermisB: isPermisLourd && contratForm.numeroPermisB ? contratForm.numeroPermisB : undefined,
       });
       setShowAddContrat(false);
-      setContratForm({ eleveId: '', moniteurId: '', formateurCodeId: '', permisId: '', tarifConduite: '50', tarifCode: '30', conditions: '', dateObtentionPermisB: '', numeroPermisB: '' });
+      setContratForm({ eleveId: '', moniteurId: '', formateurCodeId: '', permisId: '', tarifConduite: '50', tarifCode: '30', dateObtentionPermisB: '', numeroPermisB: '' });
       toast.success('Contrat créé avec succès !'); loadData();
     } catch (err: any) { 
       toast.error(err.response?.data?.message || 'Erreur lors de la création du contrat');
@@ -268,7 +268,7 @@ export function SecretaireDashboard() {
   // === Edit Contrat ===
   const openEditContrat = (c: ContratDTO) => {
     setEditingContrat(c);
-    setEditContratForm({ moniteurId: String(c.moniteurId || ''), formateurCodeId: String(c.formateurCodeId || ''), permisId: String(c.permisId || ''), tarifConduite: String(c.tarifSeanceConduite || '50'), tarifCode: String(c.tarifSeanceCode || '30'), conditions: c.conditions || '' });
+    setEditContratForm({ moniteurId: String(c.moniteurId || ''), formateurCodeId: String(c.formateurCodeId || ''), permisId: String(c.permisId || ''), tarifConduite: String(c.tarifSeanceConduite || '50'), tarifCode: String(c.tarifSeanceCode || '30') });
     setShowEditContrat(true);
   };
   const handleEditContrat = async (e: React.FormEvent) => {
@@ -279,7 +279,6 @@ export function SecretaireDashboard() {
         formateurCodeId: editContratForm.formateurCodeId ? Number(editContratForm.formateurCodeId) : undefined,
         permisId: Number(editContratForm.permisId),
         tarifSeanceConduite: Number(editContratForm.tarifConduite), tarifSeanceCode: Number(editContratForm.tarifCode),
-        conditions: editContratForm.conditions || undefined,
       });
       setShowEditContrat(false); toast.success('Contrat modifié !'); loadData();
     } catch (err: any) { toast.error(err.response?.data?.message || 'Erreur lors de la modification du contrat'); } finally { setContratLoading(false); }
@@ -529,6 +528,15 @@ export function SecretaireDashboard() {
                         <Calendar className="w-4 h-4" />
                       </div>
                       <input type="date" value={inscForm.dateNaissance} onChange={e => setInscForm(p => ({ ...p, dateNaissance: e.target.value }))} className={`${inp} pl-11`} />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-xs font-bold text-gray-400 uppercase ml-1">Adresse</label>
+                    <div className="relative group">
+                      <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400 group-focus-within:text-purple-600 transition-colors">
+                        <MapPin className="w-4 h-4" />
+                      </div>
+                      <input type="text" value={inscForm.adresse} onChange={e => setInscForm(p => ({ ...p, adresse: e.target.value }))} className={`${inp} pl-11`} placeholder="Adresse" />
                     </div>
                   </div>
                 </div>
@@ -1182,8 +1190,6 @@ export function SecretaireDashboard() {
             <div><label className="block text-sm font-medium text-gray-700 mb-1">Tarif Code (TND/séance) *</label>
               <input type="number" step="0.001" required value={contratForm.tarifCode} onChange={e => setContratForm(p => ({ ...p, tarifCode: e.target.value }))} className={inp} /></div>
           </div>
-          <div><label className="block text-sm font-medium text-gray-700 mb-1">Conditions</label>
-            <textarea rows={3} value={contratForm.conditions} onChange={e => setContratForm(p => ({ ...p, conditions: e.target.value }))} className={inp} placeholder="Conditions du contrat..." /></div>
           <div className="flex gap-3 pt-4">
             <button type="submit" disabled={contratLoading} className="flex-1 bg-purple-600 text-white py-2.5 rounded-lg hover:bg-purple-700 transition font-medium disabled:opacity-50">
               {contratLoading ? 'Création...' : 'Créer Contrat'}</button>
@@ -1221,8 +1227,6 @@ export function SecretaireDashboard() {
             <div><label className="block text-sm font-medium text-gray-700 mb-1">Tarif Code (TND/séance) *</label>
               <input type="number" step="0.001" required value={editContratForm.tarifCode} onChange={e => setEditContratForm(p => ({ ...p, tarifCode: e.target.value }))} className={inp} /></div>
           </div>
-          <div><label className="block text-sm font-medium text-gray-700 mb-1">Conditions</label>
-            <textarea rows={3} value={editContratForm.conditions} onChange={e => setEditContratForm(p => ({ ...p, conditions: e.target.value }))} className={inp} /></div>
           <div className="flex gap-3 pt-4">
             <button type="submit" disabled={contratLoading} className="flex-1 bg-purple-600 text-white py-2.5 rounded-lg hover:bg-purple-700 transition font-medium disabled:opacity-50">
               {contratLoading ? 'Enregistrement...' : 'Enregistrer'}</button>

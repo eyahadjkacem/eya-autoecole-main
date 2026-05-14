@@ -39,7 +39,7 @@ export function Header({ title, userName, role, tabs, activeTab, onTabSelect }: 
           <div className="flex items-center gap-2 sm:gap-4">
             <NotificationBell />
             {(displayRole === 'Administrateur' || user?.role === 'ADMIN') && (
-              <button 
+              <button
                 onClick={() => navigate('/admin/configuration')}
                 className="p-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition"
                 title="Configuration Planning"

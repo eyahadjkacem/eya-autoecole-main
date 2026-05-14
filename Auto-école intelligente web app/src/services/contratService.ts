@@ -11,10 +11,8 @@ export interface SeanceHistoriqueDTO {
 export interface ContratDTO {
   id: number;
   numeroContrat: string;
-  dateGeneration: string;
   statut: string;
   termine: boolean;
-  conditions: string | null;
   tarifSeanceConduite: number;
   tarifSeanceCode: number;
   nbSeancesConduite: number;
@@ -52,7 +50,6 @@ export interface ContratRequest {
   formateurCodeId?: number;
   tarifSeanceConduite: number;
   tarifSeanceCode: number;
-  conditions?: string;
   dateObtentionPermisB?: string;
   numeroPermisB?: string;
 }

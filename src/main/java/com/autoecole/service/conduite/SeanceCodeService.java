@@ -56,7 +56,7 @@ public class SeanceCodeService implements ISeanceCodeService {
                 .dateFin(request.getDateDebut().plusMinutes(dureeMinutes))
                 .statut(StatutSeance.PLANIFIEE)
                 .formateur(formateur)
-                .capaciteMax(formateur.getNbElevesParSeanceCode() != null ? formateur.getNbElevesParSeanceCode() : 10)
+                .capaciteMax(request.getCapaciteMax() != null ? request.getCapaciteMax() : 15)
                 .build();
 
         return SeanceCodeMapper.toResponse(seanceCodeRepository.save(seance), dureeMinutes);

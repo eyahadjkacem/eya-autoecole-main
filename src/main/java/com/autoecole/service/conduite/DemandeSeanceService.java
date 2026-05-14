@@ -17,6 +17,7 @@ import com.autoecole.repository.SeanceConduiteRepository;
 import com.autoecole.repository.ExamenConduiteRepository;
 import com.autoecole.service.statistique.IConfigurationService;
 import com.autoecole.service.utilisateur.INotificationService;
+import com.autoecole.service.inscription.IContratService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,6 +36,7 @@ public class DemandeSeanceService implements IDemandeSeanceService {
     private final IConfigurationService configurationService;
     private final INotificationService notificationService;
     private final ExamenConduiteRepository examenRepository;
+    private final IContratService contratService;
 
     // ────────────────────────────────────────────────────────────────────────────
     // ÉLÈVE: Consulter ses demandes
@@ -367,6 +369,18 @@ public class DemandeSeanceService implements IDemandeSeanceService {
     // ────────────────────────────────────────────────────────────────────────────
 
     private DemandeSeanceResponse toResponse(DemandeSeanceConduite d) {
+        java.math.BigDecimal solde = java.math.BigDecimal.ZERO;
+        if (d.getEleve() != null) {
+            // Chercher le contrat actif de l'élève pour le moniteur de la demande (ou le moniteur assigné par défaut)
+            var activeContrat = contratRepository.findByEleveId(d.getEleve().getId()).stream()
+                    .filter(c -> c.getStatut().isActif())
+                    .findFirst();
+            
+            if (activeContrat.isPresent()) {
+                solde = contratService.calculateSolde(activeContrat.get().getId());
+            }
+        }
+
         return DemandeSeanceResponse.builder()
                 .id(d.getId())
                 .dateDemande(d.getDateDemande())
@@ -376,6 +390,7 @@ public class DemandeSeanceService implements IDemandeSeanceService {
                 .lieuRendezVous(d.getLieuRendezVous())
                 .eleveId(d.getEleve() != null ? d.getEleve().getId() : null)
                 .eleveNom(d.getEleve() != null ? d.getEleve().getPrenom() + " " + d.getEleve().getNom() : null)
+                .solde(solde)
                 .build();
     }
 }

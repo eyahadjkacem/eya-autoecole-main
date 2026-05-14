@@ -3,25 +3,26 @@ import { toast } from 'sonner';
 import { Header } from '../shared/Header';
 import { WeeklySchedule } from '../shared/WeeklySchedule';
 import { Modal } from '../shared/Modal';
-import {
-  Calendar, Clock, FileText, Send, CheckCircle, XCircle, Loader2,
-  Plus, Car, MapPin, ChevronRight, ChevronDown, Trash2, Upload, Download, RefreshCw, AlertCircle, Eye
-} from 'lucide-react';
+import { Calendar, Clock, FileText, Send, CheckCircle, XCircle, Loader2, Plus, Car, MapPin, ChevronRight, ChevronDown, Trash2, Upload, Download, RefreshCw, AlertCircle, Eye, Printer, FileStack, TrendingDown, Users } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { contratService, ContratDTO } from '../../services/contratService';
 import { demandeSeanceService, DemandeSeanceDTO } from '../../services/demandeSeanceService';
 import { planningService, PlanningEvent } from '../../services/planningService';
 import { seanceCodeService, SeanceCodeResponse } from '../../services/seanceCodeService';
 import { documentService, DocumentResponse } from '../../services/documentService';
+import { eleveService, EleveDTO } from '../../services/eleveService';
+import { paiementService, PaiementDTO } from '../../services/paiementService';
+import { depenseService, DepenseDTO } from '../../services/depenseService';
 import { MobileWeeklySchedule } from '../mobile/MobileWeeklySchedule';
 import { MobileTab } from '../mobile/MobileNavigation';
 
-type TabType = 'mon-planning' | 'demander-seance' | 'seances-code' | 'mes-documents';
+type TabType = 'mon-planning' | 'demander-seance' | 'seances-code' | 'mes-documents' | 'mon-releve';
 
 export function EleveDashboard() {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<TabType>('mon-planning');
   const [loading, setLoading] = useState(true);
+  const [eleve, setEleve] = useState<EleveDTO | null>(null);
   const [contrat, setContrat] = useState<ContratDTO | null>(null);
   const [allContrats, setAllContrats] = useState<ContratDTO[]>([]);
   const [demandes, setDemandes] = useState<DemandeSeanceDTO[]>([]);
@@ -30,6 +31,10 @@ export function EleveDashboard() {
   const [activeSubTab, setActiveSubTab] = useState<'planning' | 'liste'>('planning');
   const [documents, setDocuments] = useState<DocumentResponse[]>([]);
   const [docUploading, setDocUploading] = useState<string | null>(null);
+  const [paiements, setPaiements] = useState<PaiementDTO[]>([]);
+  const [remboursements, setRemboursements] = useState<DepenseDTO[]>([]);
+  const [loadingReleve, setLoadingReleve] = useState(false);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   // Request modal
   const [showRequestModal, setShowRequestModal] = useState(false);
@@ -43,21 +48,44 @@ export function EleveDashboard() {
   // Code session modal
   const [selectedCodeSeance, setSelectedCodeSeance] = useState<PlanningEvent | null>(null);
   const [showCodeModal, setShowCodeModal] = useState(false);
-  const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   useEffect(() => { loadData(); }, []);
+
+  useEffect(() => {
+    if (contrat) {
+      loadContractDetails(contrat.id);
+    }
+  }, [contrat?.id, refreshTrigger]);
+
+  const loadContractDetails = async (contratId: number) => {
+    setLoadingReleve(true);
+    try {
+      const [paiementsData, remboursementsData] = await Promise.all([
+        paiementService.getByContrat(contratId),
+        depenseService.getByContrat(contratId)
+      ]);
+      setPaiements(paiementsData);
+      setRemboursements(remboursementsData.filter(d => d.type === 'REMBOURSEMENT'));
+    } catch (e) {
+      console.error('Erreur chargement détails contrat:', e);
+    } finally {
+      setLoadingReleve(false);
+    }
+  };
 
   const loadData = async () => {
     setLoading(true);
     try {
       if (!user) return;
-      const [contratsData, demandesData, seancesCodeData, mesInscriptionsData, docsData] = await Promise.all([
+      const [eleveData, contratsData, demandesData, seancesCodeData, mesInscriptionsData, docsData] = await Promise.all([
+        eleveService.getProfile(),
         contratService.getByEleve(user.userId),
         demandeSeanceService.getMesDemandes(),
         seanceCodeService.getSeancesDisponibles(),
         seanceCodeService.getMesInscriptions(),
         documentService.getByEleve(user.userId)
       ]);
+      setEleve(eleveData);
       setDocuments(docsData);
       const activeContrats = contratsData.filter((c: ContratDTO) => c.statut === 'ACTIF' || c.statut === 'INSCRIT' || c.statut === 'EN_FORMATION');
       setAllContrats(activeContrats);
@@ -98,8 +126,8 @@ export function EleveDashboard() {
     e.preventDefault();
     setRequestError(''); setRequestLoading(true);
     try {
-      await demandeSeanceService.create({ 
-        dateSeanceDemandee: `${requestDate}T${requestTime}:00`, 
+      await demandeSeanceService.create({
+        dateSeanceDemandee: `${requestDate}T${requestTime}:00`,
         commentaire: requestComment || undefined,
         lieuRendezVous: requestLieu || undefined
       });
@@ -188,7 +216,8 @@ export function EleveDashboard() {
     { id: 'mon-planning', label: 'Mon Planning', icon: Calendar },
     { id: 'demander-seance', label: 'Conduite', icon: Send },
     { id: 'seances-code', label: 'Code', icon: FileText },
-    { id: 'mes-documents', label: 'Documents', icon: FileText },
+    { id: 'mes-documents', label: 'Documents', icon: FileStack },
+    { id: 'mon-releve', label: 'Mon Relevé', icon: Printer },
   ];
 
   const handleInscrireCode = async (seanceId: number) => {
@@ -265,9 +294,9 @@ export function EleveDashboard() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Header 
-        title="Espace Élève" 
-        role="Élève" 
+      <Header
+        title="Espace Élève"
+        role="Élève"
         tabs={tabs}
         activeTab={activeTab}
         onTabSelect={(id) => setActiveTab(id as TabType)}
@@ -291,10 +320,14 @@ export function EleveDashboard() {
               })}
             </div>
 
-            {allContrats.length > 1 && (
-              <div className="flex items-center gap-3">
-                <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Contrat actif :</span>
-                <div className="relative">
+            {allContrats.length > 0 && (
+              <div className="flex items-center gap-4 py-3 print:hidden">
+                <div className="flex flex-col items-end">
+                  <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Contrat Actif</span>
+                  <p className="text-xs font-black text-gray-900">{contrat?.permisLibelle}</p>
+                </div>
+                <div className="relative group">
+                  <div className="absolute inset-0 bg-cyan-600 blur opacity-10 group-hover:opacity-20 transition-opacity rounded-xl"></div>
                   <select
                     value={contrat?.id || ''}
                     onChange={(e) => {
@@ -304,7 +337,7 @@ export function EleveDashboard() {
                         setRefreshTrigger(prev => prev + 1);
                       }
                     }}
-                    className="appearance-none bg-cyan-50 border border-cyan-100 text-cyan-700 py-1.5 pl-4 pr-10 rounded-lg text-sm font-bold focus:outline-none focus:ring-2 focus:ring-cyan-500 transition cursor-pointer"
+                    className="relative appearance-none bg-white border-2 border-cyan-100 text-cyan-700 py-2.5 pl-4 pr-10 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-all cursor-pointer shadow-sm hover:shadow-md"
                   >
                     {allContrats.map(c => (
                       <option key={c.id} value={c.id}>
@@ -312,10 +345,11 @@ export function EleveDashboard() {
                       </option>
                     ))}
                   </select>
-                  <ChevronDown className="w-4 h-4 text-cyan-600 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <ChevronDown className="w-5 h-5 text-cyan-600 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
               </div>
             )}
+
           </div>
         </div>
       </div>
@@ -368,15 +402,15 @@ export function EleveDashboard() {
                         </div>
                         <h2 className="text-base font-bold text-gray-900 leading-tight">Demander une séance</h2>
                       </div>
-                      
+
                       <div className="flex bg-gray-100/80 p-1 rounded-lg w-full sm:w-fit overflow-x-auto scrollbar-hide">
-                        <button 
+                        <button
                           onClick={() => setActiveSubTab('planning')}
                           className={`flex-1 sm:flex-none px-3 py-1.5 rounded-md text-[11px] font-bold transition whitespace-nowrap ${activeSubTab === 'planning' ? 'bg-white text-cyan-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
                         >
                           Planning & Demande
                         </button>
-                        <button 
+                        <button
                           onClick={() => setActiveSubTab('liste')}
                           className={`flex-1 sm:flex-none px-3 py-1.5 rounded-md text-[11px] font-bold transition flex items-center justify-center gap-1.5 whitespace-nowrap ${activeSubTab === 'liste' ? 'bg-white text-cyan-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
                         >
@@ -387,13 +421,13 @@ export function EleveDashboard() {
                         </button>
                       </div>
                     </div>
-                    
+
                     {activeSubTab === 'planning' && (
-                      <button 
+                      <button
                         onClick={() => { setRequestDate(''); setRequestTime(''); setRequestError(''); setShowRequestModal(true); }}
                         className="flex items-center justify-center gap-2 bg-cyan-600 text-white px-6 py-3 rounded-xl hover:bg-cyan-700 transition-all font-bold text-sm shadow-lg shadow-cyan-200/50 active:scale-95"
                       >
-                        <Plus className="w-5 h-5" /> 
+                        <Plus className="w-5 h-5" />
                         <span>Nouveau créneau</span>
                       </button>
                     )}
@@ -403,21 +437,21 @@ export function EleveDashboard() {
                 {activeSubTab === 'planning' ? (
                   <>
                     <div className="mb-2 px-1">
-                       <p className="text-xs text-gray-500 italic">Cliquez sur un créneau libre dans le planning de votre moniteur pour proposer une séance.</p>
+                      <p className="text-xs text-gray-500 italic">Cliquez sur un créneau libre dans le planning de votre moniteur pour proposer une séance.</p>
                     </div>
 
                     <div className="hidden md:block">
-                      <WeeklySchedule 
-                        fetchEvents={fetchCoachPlanning} 
-                        onSlotClick={handleSlotClick} 
+                      <WeeklySchedule
+                        fetchEvents={fetchCoachPlanning}
+                        onSlotClick={handleSlotClick}
                         refreshTrigger={refreshTrigger}
                         title={`Planning de ${contrat.moniteurNom}`}
                       />
                     </div>
                     <div className="md:hidden">
-                      <MobileWeeklySchedule 
-                        fetchEvents={fetchCoachPlanning} 
-                        onSlotClick={handleSlotClick} 
+                      <MobileWeeklySchedule
+                        fetchEvents={fetchCoachPlanning}
+                        onSlotClick={handleSlotClick}
                         refreshTrigger={refreshTrigger}
                         title={`Planning de ${contrat.moniteurNom}`}
                       />
@@ -452,13 +486,13 @@ export function EleveDashboard() {
                                   {statusLabel(d.statut)}
                                 </span>
                               </div>
-                              
+
                               {d.commentaire && (
                                 <div className="text-[11px] text-gray-600 bg-gray-50 p-2 rounded-lg mb-3 italic">
                                   "{d.commentaire}"
                                 </div>
                               )}
-                              
+
                               <div className="flex gap-2 border-t border-gray-100 pt-2 mt-auto">
                                 <button
                                   onClick={() => handleAccepterProposition(d.id)}
@@ -582,6 +616,278 @@ export function EleveDashboard() {
         )}
 
         {/* ===== MES DOCUMENTS ===== */}
+        {/* ===== MON RELEVÉ DE COMPTE ===== */}
+        {activeTab === 'mon-releve' && contrat && (
+          <div className="animate-in fade-in duration-500">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 print:hidden">
+              <div>
+                <h2 className="text-3xl font-black text-gray-900 tracking-tight mb-2">Mon Relevé de Compte</h2>
+                <div className="h-1.5 w-12 bg-cyan-600 rounded-full"></div>
+              </div>
+              <button 
+                onClick={() => window.print()} 
+                className="flex items-center gap-2 bg-gray-900 text-white px-6 py-3 rounded-xl hover:bg-gray-800 transition font-bold shadow-lg shadow-gray-200 active:scale-95"
+              >
+                <Printer className="w-5 h-5" />
+                Imprimer mon Relevé (PDF)
+              </button>
+            </div>
+
+            {/* Vue Impression Simplifiée (RELEVÉ FORMEL) */}
+            <div className="hidden print:block mb-8 text-black bg-white p-8 border-2 border-gray-100 rounded-xl">
+              <div className="flex justify-between items-start border-b-2 border-black pb-6 mb-8">
+                <div>
+                  <h1 className="text-3xl font-black uppercase tracking-tighter mb-2">Auto-École Intelligente</h1>
+                  <p className="text-xs text-gray-500 font-bold uppercase tracking-widest">Relevé de Compte & Historique de Formation</p>
+                </div>
+                <div className="text-right text-sm">
+                  <p className="font-bold">Date d'édition : {new Date().toLocaleDateString('fr-FR')}</p>
+                  <p className="text-gray-500">Document généré par l'élève</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-12 mb-10">
+                <div className="space-y-1">
+                  <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Informations Candidat</p>
+                  <p className="text-lg font-black text-gray-900">{eleve?.prenom} {eleve?.nom}</p>
+                  <p className="text-sm font-medium text-gray-600">CIN: {eleve?.cin || '-'}</p>
+                </div>
+                <div className="text-right space-y-1">
+                  <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Référence Dossier</p>
+                  <p className="text-lg font-black text-gray-900">Contrat {contrat.numeroContrat}</p>
+                  <p className="text-sm font-medium text-gray-600">Permis: {contrat.permisLibelle}</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-8 mb-10">
+                <div className="bg-gray-50 p-6 rounded-2xl border border-gray-100">
+                  <h4 className="font-black text-xs uppercase tracking-widest text-gray-400 mb-4">Résumé de Formation</h4>
+                  <ul className="space-y-3 text-sm">
+                    <li className="flex justify-between">
+                      <span className="font-medium text-gray-600">Séances de conduite :</span>
+                      <span className="font-black text-gray-900">{contrat.nbSeancesConduite} {contrat.nbSeancesConduiteAbsent ? <span className="text-red-500 text-[10px]">({contrat.nbSeancesConduiteAbsent} abs.)</span> : ''}</span>
+                    </li>
+                    <li className="flex justify-between">
+                      <span className="font-medium text-gray-600">Séances de code :</span>
+                      <span className="font-black text-gray-900">{contrat.nbSeancesCode} {contrat.nbSeancesCodeAbsent ? <span className="text-red-500 text-[10px]">({contrat.nbSeancesCodeAbsent} abs.)</span> : ''}</span>
+                    </li>
+                  </ul>
+                </div>
+                <div className="bg-gray-900 text-white p-6 rounded-2xl shadow-xl">
+                  <h4 className="font-black text-xs uppercase tracking-widest opacity-50 mb-4">Situation Financière</h4>
+                  <ul className="space-y-3 text-sm">
+                    <li className="flex justify-between opacity-80">
+                      <span>Total Consommé :</span>
+                      <span>{contrat.montantTotal?.toLocaleString()} TND</span>
+                    </li>
+                    <li className="flex justify-between border-t border-white/10 pt-3">
+                      <span className="font-bold">Solde Actuel :</span>
+                      <span className={`font-black text-lg ${contrat.solde >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+                        {contrat.solde >= 0 ? '+' : ''}{contrat.solde?.toLocaleString()} TND
+                      </span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <div className="space-y-8">
+                <div>
+                  <h4 className="font-black text-xs uppercase tracking-widest text-gray-400 mb-4 border-b border-gray-100 pb-2">Historique des Règlements</h4>
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="text-left text-[10px] font-black uppercase text-gray-400">
+                        <th className="py-2">Date</th>
+                        <th className="py-2">Libellé</th>
+                        <th className="py-2 text-right">Montant</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                      {[
+                        ...paiements.map(p => ({ date: p.datePaiement, label: `Paiement ${p.modePaiement} ${p.numeroRecu ? '(Recu N°'+p.numeroRecu+')' : ''}`, montant: p.montant, color: 'text-green-600' })),
+                        ...remboursements.map(r => ({ date: r.dateDepense, label: `Remboursement ${r.modePaiement}`, montant: -r.montant, color: 'text-red-600' }))
+                      ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+                       .map((item, idx) => (
+                        <tr key={idx}>
+                          <td className="py-3 font-medium">{new Date(item.date).toLocaleDateString()}</td>
+                          <td className="py-3 text-gray-600">{item.label}</td>
+                          <td className={`py-3 text-right font-black ${item.color}`}>{item.montant.toLocaleString()} TND</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div>
+                  <h4 className="font-black text-xs uppercase tracking-widest text-gray-400 mb-4 border-b border-gray-100 pb-2">Historique des Séances</h4>
+                  <table className="w-full text-[11px]">
+                    <thead>
+                      <tr className="text-left font-black uppercase text-gray-400">
+                        <th className="py-2">Date</th>
+                        <th className="py-2">Type</th>
+                        <th className="py-2">Présence</th>
+                        <th className="py-2">Observations</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                      {contrat.historiqueSeances?.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).map((s, idx) => (
+                        <tr key={idx}>
+                          <td className="py-2 font-bold">{new Date(s.date).toLocaleDateString()}</td>
+                          <td className="py-2">{s.type}</td>
+                          <td className={`py-2 font-black ${s.statutPresence === 'PRESENT' ? 'text-green-600' : 'text-red-600'}`}>{s.statutPresence}</td>
+                          <td className="py-2 text-gray-500 italic">{s.statutSeance}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className="mt-12 pt-8 border-t border-gray-100 text-center">
+                <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mb-1">Cachet et Signature de l'établissement</p>
+                <div className="h-20"></div>
+                <p className="text-[9px] text-gray-300">Ce document est un relevé de compte informatif destiné à l'usage exclusif de l'élève.</p>
+              </div>
+            </div>
+
+            {loadingReleve ? (
+              <div className="flex items-center justify-center py-20">
+                <Loader2 className="w-10 h-10 animate-spin text-cyan-600" />
+              </div>
+            ) : (
+              <div className="space-y-8">
+                {/* Résumé Pédagogique & Financier */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                  <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                    <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Séances Conduite</p>
+                    <div className="flex justify-between items-end">
+                      <p className="text-3xl font-black text-gray-900">{contrat.nbSeancesConduite}</p>
+                      <p className="text-sm font-medium text-red-500 mb-1">{contrat.nbSeancesConduiteAbsent || 0} abs.</p>
+                    </div>
+                  </div>
+
+                  <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                    <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Séances Code</p>
+                    <div className="flex justify-between items-end">
+                      <p className="text-3xl font-black text-gray-900">{contrat.nbSeancesCode}</p>
+                      <p className="text-sm font-medium text-red-500 mb-1">{contrat.nbSeancesCodeAbsent || 0} abs.</p>
+                    </div>
+                  </div>
+
+                  <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                    <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Total Consommé</p>
+                    <p className="text-3xl font-black text-gray-900">{contrat.montantTotal?.toLocaleString()} <span className="text-sm font-normal text-gray-500">TND</span></p>
+                  </div>
+
+                  <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                    <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Solde Actuel</p>
+                    <p className={`text-3xl font-black ${contrat.solde >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                      {Math.abs(contrat.solde || 0).toLocaleString()} <span className="text-sm font-normal">TND</span>
+                    </p>
+                    <p className="text-[10px] font-bold text-gray-400 mt-1 uppercase">
+                      {contrat.solde >= 0 ? 'Avance disponible' : 'Reste à payer'}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                  {/* Historique des Règlements */}
+                  <div className="lg:col-span-1 space-y-6">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-green-100 text-green-700 rounded-lg">
+                        <TrendingDown className="w-5 h-5" />
+                      </div>
+                      <h3 className="font-bold text-gray-900 uppercase text-xs tracking-widest">Historique des Règlements</h3>
+                    </div>
+
+                    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                      <div className="divide-y divide-gray-50 max-h-[500px] overflow-y-auto">
+                        {[
+                          ...paiements.map(p => ({ ...p, dateSort: p.datePaiement, typeGlobal: 'PAIEMENT' })),
+                          ...remboursements.map(r => ({ ...r, dateSort: r.dateDepense, typeGlobal: 'REMBOURSEMENT' }))
+                        ].sort((a, b) => new Date(b.dateSort).getTime() - new Date(a.dateSort).getTime())
+                         .map((item: any, idx) => (
+                          <div key={idx} className="p-4 hover:bg-gray-50 transition-colors">
+                            <div className="flex justify-between items-start mb-1">
+                              <span className="text-xs font-bold text-gray-400">
+                                {new Date(item.dateSort).toLocaleDateString()}
+                              </span>
+                              <span className={`text-sm font-black ${item.typeGlobal === 'REMBOURSEMENT' ? 'text-red-500' : 'text-green-600'}`}>
+                                {item.typeGlobal === 'REMBOURSEMENT' ? '-' : '+'}{item.montant} TND
+                              </span>
+                            </div>
+                            <p className="text-xs font-bold text-gray-800 uppercase tracking-tight">
+                              {item.typeGlobal === 'REMBOURSEMENT' ? 'Remboursement' : `Paiement ${item.modePaiement}`}
+                            </p>
+                            {item.numeroRecu && (
+                              <p className="text-[10px] text-gray-500 mt-1">Reçu N°{item.numeroRecu}</p>
+                            )}
+                          </div>
+                        ))}
+                        {paiements.length === 0 && remboursements.length === 0 && (
+                          <div className="p-10 text-center text-gray-400 italic text-sm">
+                            Aucun règlement enregistré
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Historique des Séances */}
+                  <div className="lg:col-span-2 space-y-6">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-blue-100 text-blue-700 rounded-lg">
+                        <Calendar className="w-5 h-5" />
+                      </div>
+                      <h3 className="font-bold text-gray-900 uppercase text-xs tracking-widest">Historique des Séances</h3>
+                    </div>
+
+                    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                      <table className="w-full text-left">
+                        <thead>
+                          <tr className="bg-gray-50 text-gray-400 text-[10px] font-black uppercase tracking-widest border-b border-gray-100">
+                            <th className="px-6 py-4">Date</th>
+                            <th className="px-6 py-4">Type</th>
+                            <th className="px-6 py-4">Présence</th>
+                            <th className="px-6 py-4">État</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-50">
+                          {contrat.historiqueSeances?.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).map((seance, idx) => (
+                            <tr key={idx} className="hover:bg-gray-50 transition-colors">
+                              <td className="px-6 py-4">
+                                <span className="text-xs font-bold text-gray-900">{new Date(seance.date).toLocaleDateString()}</span>
+                              </td>
+                              <td className="px-6 py-4">
+                                <span className={`px-2 py-1 rounded text-[9px] font-black uppercase ${seance.type === 'CONDUITE' ? 'bg-blue-50 text-blue-600' : 'bg-orange-50 text-orange-600'}`}>
+                                  {seance.type}
+                                </span>
+                              </td>
+                              <td className="px-6 py-4">
+                                <span className={`text-[10px] font-bold ${seance.statutPresence === 'PRESENT' ? 'text-green-600' : seance.statutPresence === 'ABSENT' ? 'text-red-600' : 'text-gray-500'}`}>
+                                  {seance.statutPresence}
+                                </span>
+                              </td>
+                              <td className="px-6 py-4 text-xs text-gray-500 truncate max-w-[150px]">
+                                {seance.statutSeance}
+                              </td>
+                            </tr>
+                          ))}
+                          {(!contrat.historiqueSeances || contrat.historiqueSeances.length === 0) && (
+                            <tr>
+                              <td colSpan={4} className="p-10 text-center text-gray-400 italic text-sm">
+                                Aucune séance enregistrée
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
         {activeTab === 'mes-documents' && (
           <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
             <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
@@ -595,16 +901,16 @@ export function EleveDashboard() {
                     <p className="text-gray-500 mt-1">Gérez vos documents officiels pour votre formation</p>
                   </div>
                 </div>
-                
+
                 <div className="flex flex-col items-end gap-2">
                   <div className="flex items-center gap-3">
                     <span className="text-sm font-bold text-gray-400 uppercase tracking-widest">Progression</span>
                     <span className="text-lg font-black text-blue-600">{validatedDocsCount} / {totalRequired}</span>
                   </div>
                   <div className="w-64 h-3 bg-gray-100 rounded-full overflow-hidden border border-gray-50 p-0.5">
-                    <div 
-                      className="h-full bg-blue-600 rounded-full transition-all duration-1000 ease-out shadow-[0_0_10px_rgba(37,99,235,0.3)]" 
-                      style={{ width: `${progressPercent}%` }} 
+                    <div
+                      className="h-full bg-blue-600 rounded-full transition-all duration-1000 ease-out shadow-[0_0_10px_rgba(37,99,235,0.3)]"
+                      style={{ width: `${progressPercent}%` }}
                     />
                   </div>
                 </div>
@@ -614,30 +920,28 @@ export function EleveDashboard() {
                 {documentTypes.map(docType => {
                   const existingDoc = documents.find(d => d.type === docType.id);
                   const isUploading = docUploading === docType.id;
-                  
+
                   return (
-                    <div 
-                      key={docType.id} 
-                      className={`relative group rounded-2xl border-2 border-dashed p-6 transition-all duration-300 ${
-                        existingDoc?.statut === 'VALIDATED' 
-                          ? 'border-green-200 bg-green-50/30' 
+                    <div
+                      key={docType.id}
+                      className={`relative group rounded-2xl border-2 border-dashed p-6 transition-all duration-300 ${existingDoc?.statut === 'VALIDATED'
+                          ? 'border-green-200 bg-green-50/30'
                           : existingDoc?.statut === 'REJECTED'
-                          ? 'border-red-200 bg-red-50/30'
-                          : existingDoc 
-                          ? 'border-blue-200 bg-blue-50/30'
-                          : 'border-gray-200 bg-gray-50/50 hover:border-blue-300 hover:bg-blue-50/10'
-                      }`}
+                            ? 'border-red-200 bg-red-50/30'
+                            : existingDoc
+                              ? 'border-blue-200 bg-blue-50/30'
+                              : 'border-gray-200 bg-gray-50/50 hover:border-blue-300 hover:bg-blue-50/10'
+                        }`}
                     >
                       <div className="flex flex-col items-center text-center space-y-4">
-                        <div className={`w-16 h-16 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-110 duration-300 ${
-                          existingDoc?.statut === 'VALIDATED' ? 'bg-green-100 text-green-600' :
-                          existingDoc?.statut === 'REJECTED' ? 'bg-red-100 text-red-600' :
-                          existingDoc ? 'bg-blue-100 text-blue-600' : 'bg-gray-100 text-gray-400'
-                        }`}>
+                        <div className={`w-16 h-16 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-110 duration-300 ${existingDoc?.statut === 'VALIDATED' ? 'bg-green-100 text-green-600' :
+                            existingDoc?.statut === 'REJECTED' ? 'bg-red-100 text-red-600' :
+                              existingDoc ? 'bg-blue-100 text-blue-600' : 'bg-gray-100 text-gray-400'
+                          }`}>
                           {existingDoc?.statut === 'VALIDATED' ? <CheckCircle className="w-8 h-8" /> :
-                           existingDoc?.statut === 'REJECTED' ? <XCircle className="w-8 h-8" /> :
-                           isUploading ? <RefreshCw className="w-8 h-8 animate-spin" /> :
-                           <Upload className="w-8 h-8" />}
+                            existingDoc?.statut === 'REJECTED' ? <XCircle className="w-8 h-8" /> :
+                              isUploading ? <RefreshCw className="w-8 h-8 animate-spin" /> :
+                                <Upload className="w-8 h-8" />}
                         </div>
 
                         <div>
@@ -652,13 +956,12 @@ export function EleveDashboard() {
                         {existingDoc ? (
                           <div className="w-full space-y-3">
                             <div className="flex items-center justify-center gap-2">
-                              <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${
-                                existingDoc.statut === 'VALIDATED' ? 'bg-green-500 text-white' :
-                                existingDoc.statut === 'REJECTED' ? 'bg-red-500 text-white' :
-                                'bg-blue-500 text-white'
-                              }`}>
+                              <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${existingDoc.statut === 'VALIDATED' ? 'bg-green-500 text-white' :
+                                  existingDoc.statut === 'REJECTED' ? 'bg-red-500 text-white' :
+                                    'bg-blue-500 text-white'
+                                }`}>
                                 {existingDoc.statut === 'VALIDATED' ? 'Validé' :
-                                 existingDoc.statut === 'REJECTED' ? 'À refaire' : 'En attente'}
+                                  existingDoc.statut === 'REJECTED' ? 'À refaire' : 'En attente'}
                               </span>
                             </div>
 
@@ -672,9 +975,9 @@ export function EleveDashboard() {
                             )}
 
                             <div className="flex items-center justify-center gap-2 pt-1">
-                              <button 
+                              <button
                                 onClick={() => {
-                                   documentService.view(existingDoc.id).catch(() => {});
+                                  documentService.view(existingDoc.id).catch(() => { });
                                 }}
                                 className="p-2 text-purple-600 hover:bg-white rounded-xl transition-all shadow-sm border border-transparent hover:border-purple-100"
                                 title="Voir"
@@ -682,14 +985,14 @@ export function EleveDashboard() {
                                 <Eye className="w-4 h-4" />
                               </button>
 
-                              <button 
+                              <button
                                 onClick={() => handleDownload(existingDoc.id, existingDoc.nomDoc)}
                                 className="p-2 text-blue-600 hover:bg-white rounded-xl transition-all shadow-sm border border-transparent hover:border-blue-100"
                                 title="Télécharger"
                               >
                                 <Download className="w-4 h-4" />
                               </button>
-                              
+
                               {existingDoc.statut !== 'VALIDATED' && (
                                 <label className="p-2 text-orange-600 hover:bg-white rounded-xl transition-all shadow-sm border border-transparent hover:border-orange-100 cursor-pointer" title="Remplacer">
                                   <RefreshCw className="w-4 h-4" />
@@ -719,8 +1022,8 @@ export function EleveDashboard() {
                 <div className="text-sm">
                   <h4 className="font-bold text-blue-900 mb-1">Note importante</h4>
                   <p className="text-blue-700 leading-relaxed opacity-80">
-                    Vos documents doivent être scannés de manière lisible (format PDF, JPG ou PNG). 
-                    Une fois téléversés, ils seront vérifiés par le secrétariat. Vous recevrez une notification 
+                    Vos documents doivent être scannés de manière lisible (format PDF, JPG ou PNG).
+                    Une fois téléversés, ils seront vérifiés par le secrétariat. Vous recevrez une notification
                     sur cette plateforme dès qu'un document sera validé ou s'il doit être remplacé.
                   </p>
                 </div>
@@ -824,12 +1127,12 @@ export function EleveDashboard() {
             <label className="block text-sm font-medium text-gray-700 mb-1">Lieu de rendez-vous (optionnel)</label>
             <div className="relative">
               <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-              <input 
-                type="text" 
-                value={requestLieu} 
+              <input
+                type="text"
+                value={requestLieu}
                 onChange={e => setRequestLieu(e.target.value)}
                 placeholder="Ex: Agence, Devant le lycée..."
-                className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-600 focus:border-transparent" 
+                className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-600 focus:border-transparent"
               />
             </div>
           </div>

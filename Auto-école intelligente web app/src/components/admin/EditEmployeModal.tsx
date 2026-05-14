@@ -21,7 +21,6 @@ export function EditEmployeModal({ isOpen, onClose, onSuccess, employe, moniteur
   const [form, setForm] = useState({
     cin: '', prenom: '', nom: '', telephone: '', email: '',
     dateNaissance: '', adresse: '', dateEmbauche: '',
-    nbElevesParSeanceCode: '',
     vehiculeId: '',
   });
 
@@ -36,7 +35,6 @@ export function EditEmployeModal({ isOpen, onClose, onSuccess, employe, moniteur
         dateNaissance: employe.dateNaissance || '',
         adresse: employe.adresse || '',
         dateEmbauche: employe.dateEmbauche || '',
-        nbElevesParSeanceCode: employe.nbElevesParSeanceCode?.toString() || '',
         vehiculeId: employe.vehiculeId?.toString() || '',
       });
       setError('');
@@ -72,8 +70,6 @@ export function EditEmployeModal({ isOpen, onClose, onSuccess, employe, moniteur
         role: employe.role,
         login: 'unchanged',
         motDePasse: 'unchanged',
-        nbElevesParSeanceCode: employe.role === 'FORMATEUR_CODE' && form.nbElevesParSeanceCode
-          ? Number(form.nbElevesParSeanceCode) : undefined,
         vehiculeId: employe.role === 'MONITEUR' ? newVehiculeId : undefined,
       });
 

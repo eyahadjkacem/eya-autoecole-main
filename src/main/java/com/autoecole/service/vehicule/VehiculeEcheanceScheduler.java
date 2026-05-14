@@ -2,7 +2,7 @@ package com.autoecole.service.vehicule;
 
 import com.autoecole.entity.Vehicule;
 import com.autoecole.repository.VehiculeRepository;
-import com.autoecole.service.utilisateur.NotificationService;
+import com.autoecole.service.utilisateur.INotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -17,7 +17,7 @@ import java.util.List;
 public class VehiculeEcheanceScheduler {
 
     private final VehiculeRepository vehiculeRepository;
-    private final NotificationService notificationService;
+    private final INotificationService notificationService;
 
     /**
      * Exécute une vérification quotidienne des échéances (Vignette et Visite Technique)

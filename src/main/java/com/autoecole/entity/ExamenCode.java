@@ -27,6 +27,10 @@ public class ExamenCode {
     @Column(length = 1000)
     private String commentaires;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "formateur_id")
+    private FormateurCode formateur;
+
     @JsonIgnore
     @OneToMany(mappedBy = "examenCode", fetch = FetchType.LAZY)
     @Builder.Default

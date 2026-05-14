@@ -10,4 +10,5 @@ import java.util.List;
 @Repository
 public interface DepenseRepository extends JpaRepository<Depense, Long> {
     List<Depense> findByContratIdAndType(Long contratId, TypeDepense type);
+    List<Depense> findByContratId(Long contratId);
 }

@@ -13,4 +13,5 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class SeanceCodeRequest {
     private LocalDateTime dateDebut;
+    private Integer capaciteMax;
 }

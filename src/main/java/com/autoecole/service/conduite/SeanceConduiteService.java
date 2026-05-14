@@ -41,6 +41,10 @@ public class SeanceConduiteService implements ISeanceConduiteService {
             throw new BusinessRuleException("Vous n'êtes pas autorisé à marquer la présence pour cette séance");
         }
 
+        if (seance.getDateDebut().isAfter(LocalDateTime.now())) {
+            throw new BusinessRuleException("Impossible de marquer la présence pour une séance future.");
+        }
+
         seance.setStatutPresenceEleve(statut);
         seance.setStatut(StatutSeance.TERMINEE);
         seanceRepository.save(seance);

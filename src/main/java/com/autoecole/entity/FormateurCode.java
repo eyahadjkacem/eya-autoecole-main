@@ -14,8 +14,6 @@ import java.util.List;
 @NoArgsConstructor
 public class FormateurCode extends Employe {
 
-    @Column(name = "nb_eleves_par_seance_code")
-    private Integer nbElevesParSeanceCode;
 
     @JsonIgnore
     @OneToMany(mappedBy = "formateur", fetch = FetchType.LAZY)

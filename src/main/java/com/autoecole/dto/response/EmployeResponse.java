@@ -28,6 +28,4 @@ public class EmployeResponse {
     private Long vehiculeId;
     private String vehiculeImmatriculation;
 
-    // FormateurCode specific
-    private Integer nbElevesParSeanceCode;
 }

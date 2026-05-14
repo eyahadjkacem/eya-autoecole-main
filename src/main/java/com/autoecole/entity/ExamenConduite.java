@@ -42,4 +42,8 @@ public class ExamenConduite {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "contrat_id", nullable = false)
     private Contrat contrat;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "moniteur_id")
+    private Moniteur moniteur;
 }

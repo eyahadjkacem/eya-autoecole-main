@@ -17,4 +17,6 @@ public class ExamenResponse {
     private String centreExamen;
     private String type;
     private String statut;
+    private String formateurNom;
+    private String moniteurNom;
 }

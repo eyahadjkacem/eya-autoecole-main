@@ -40,7 +40,8 @@ public class SecurityConfig {
                 // Employee management - Read for Secretaire (needs moniteur lists), write for Admin only
                 .requestMatchers(HttpMethod.GET, "/api/employes/**").hasAnyRole("ADMIN", "SECRETAIRE")
                 .requestMatchers("/api/employes/**").hasRole("ADMIN")
-                // Student management - Admin and Secretary
+                // Student management - Profile for Eleve, all for Admin/Secretary
+                .requestMatchers(HttpMethod.GET, "/api/eleves/me").hasRole("ELEVE")
                 .requestMatchers(HttpMethod.GET, "/api/eleves/**").hasAnyRole("ADMIN", "SECRETAIRE", "MONITEUR")
                 .requestMatchers("/api/eleves/**").hasAnyRole("ADMIN", "SECRETAIRE")
                 // Vehicles - Admin

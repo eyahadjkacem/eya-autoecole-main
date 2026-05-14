@@ -79,12 +79,6 @@ export function ViewEmployeModal({ isOpen, onClose, employe }: Props) {
               <span>Spécialités: <strong className="text-gray-900">{employe.specialites.join(', ')}</strong></span>
             </div>
           )}
-          {employe.nbElevesParSeanceCode != null && (
-            <div className="flex items-center gap-2 text-gray-600">
-              <Award className="w-4 h-4" />
-              <span>Max élèves/séance: <strong className="text-gray-900">{employe.nbElevesParSeanceCode}</strong></span>
-            </div>
-          )}
         </div>
 
         <button onClick={onClose}

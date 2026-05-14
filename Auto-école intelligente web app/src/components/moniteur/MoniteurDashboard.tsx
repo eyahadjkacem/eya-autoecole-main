@@ -349,7 +349,7 @@ export function MoniteurDashboard() {
       setShowPresenceModal(false);
       loadData();
     } catch (err: any) {
-      toast.error("Erreur lors de l'enregistrement de la présence");
+      toast.error(err.response?.data?.message || "Erreur lors de l'enregistrement de la présence");
     }
   };
 
@@ -609,7 +609,7 @@ export function MoniteurDashboard() {
                       </div>
                     </div>
 
-                    <div className="bg-gray-50 rounded-lg p-4 mb-6">
+                    <div className="bg-gray-50 rounded-lg p-4 mb-4">
                       <div className="flex items-center gap-2 text-sm text-gray-700 mb-2">
                         <Calendar className="w-4 h-4 text-green-600" />
                         <span className="font-medium">{new Date(demande.dateSeanceDemandee).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
@@ -622,6 +622,16 @@ export function MoniteurDashboard() {
                         <p className="mt-3 text-xs text-gray-500 italic">"{demande.commentaire}"</p>
                       )}
                     </div>
+
+                    {demande.solde < 0 && (
+                      <div className="mb-4 p-3 bg-red-50 border border-red-100 rounded-lg flex items-center gap-2 text-red-700 animate-pulse">
+                        <AlertCircle className="w-5 h-5 shrink-0" />
+                        <div className="text-xs">
+                          <p className="font-bold uppercase tracking-wider">Attention : Élève en dette</p>
+                          <p className="font-medium">Solde actuel : {demande.solde} TND</p>
+                        </div>
+                      </div>
+                    )}
 
                     <div className="flex flex-col gap-2">
                       <button
@@ -1239,23 +1249,34 @@ export function MoniteurDashboard() {
             </div>
 
             <div className="space-y-6">
-              <div>
-                <p className="text-sm font-bold text-gray-700 mb-3">Marquer la présence :</p>
-                <div className="grid grid-cols-2 gap-3">
-                  <button
-                    onClick={() => handleMarquerPresence('PRESENT')}
-                    className="w-full bg-green-600 text-white py-3 rounded-xl font-bold hover:bg-green-700 transition shadow-sm flex items-center justify-center gap-2"
-                  >
-                    <CheckCircle className="w-5 h-5" /> Présent
-                  </button>
-                  <button
-                    onClick={() => handleMarquerPresence('ABSENT')}
-                    className="w-full bg-red-600 text-white py-3 rounded-xl font-bold hover:bg-red-700 transition shadow-sm flex items-center justify-center gap-2"
-                  >
-                    <XCircle className="w-5 h-5" /> Absent
-                  </button>
+              {selectedSeance && new Date(`${selectedSeance.date}T${selectedSeance.heure}`) > new Date() ? (
+                <div className="bg-blue-50 border-l-4 border-blue-500 p-4 mb-4">
+                  <div className="flex items-center gap-3">
+                    <AlertCircle className="w-5 h-5 text-blue-600" />
+                    <p className="text-sm text-blue-700">
+                      Cette séance est planifiée dans le futur. Vous pourrez marquer la présence une fois l'heure de début atteinte.
+                    </p>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div>
+                  <p className="text-sm font-bold text-gray-700 mb-3">Marquer la présence :</p>
+                  <div className="grid grid-cols-2 gap-3">
+                    <button
+                      onClick={() => handleMarquerPresence('PRESENT')}
+                      className="w-full bg-green-600 text-white py-3 rounded-xl font-bold hover:bg-green-700 transition shadow-sm flex items-center justify-center gap-2"
+                    >
+                      <CheckCircle className="w-5 h-5" /> Présent
+                    </button>
+                    <button
+                      onClick={() => handleMarquerPresence('ABSENT')}
+                      className="w-full bg-red-600 text-white py-3 rounded-xl font-bold hover:bg-red-700 transition shadow-sm flex items-center justify-center gap-2"
+                    >
+                      <XCircle className="w-5 h-5" /> Absent
+                    </button>
+                  </div>
+                </div>
+              )}
 
               <div className="border-t border-gray-100 pt-4">
                 <p className="text-sm font-bold text-gray-700 mb-3">Autres actions :</p>
@@ -1287,6 +1308,16 @@ export function MoniteurDashboard() {
           <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md animate-in fade-in zoom-in duration-200">
             <h3 className="text-xl font-bold text-gray-900 mb-2">Proposer une nouvelle date</h3>
             <p className="text-sm text-gray-500 mb-6">L'élève <strong>{selectedDemande.eleveNom}</strong> sera notifié et devra accepter ou refuser votre proposition.</p>
+
+            {selectedDemande.solde < 0 && (
+              <div className="mb-6 p-3 bg-red-50 border border-red-100 rounded-xl flex items-center gap-2 text-red-700 animate-pulse">
+                <AlertCircle className="w-5 h-5 shrink-0" />
+                <div className="text-xs">
+                  <p className="font-bold uppercase tracking-wider text-[10px]">Dette détectée</p>
+                  <p className="font-medium">Cet élève doit {Math.abs(selectedDemande.solde)} TND</p>
+                </div>
+              </div>
+            )}
             
             {modalError && (
               <div className="mb-4 p-4 bg-red-50 border-l-4 border-red-500 text-red-700 text-sm animate-in fade-in slide-in-from-top-1">
@@ -1389,10 +1420,18 @@ export function MoniteurDashboard() {
                   <option value="">Sélectionner un contrat actif</option>
                   {mesContrats.map(contrat => (
                     <option key={contrat.id} value={contrat.id}>
-                      {contrat.eleveNom} - {contrat.permisLibelle} ({contrat.statut})
+                      {contrat.eleveNom} - {contrat.permisLibelle}
                     </option>
                   ))}
                 </select>
+                {newSeance.contratId && mesContrats.find(c => c.id === parseInt(newSeance.contratId))?.solde! < 0 && (
+                  <div className="mt-2 p-3 bg-red-50 border border-red-100 rounded-xl flex items-center gap-2 text-red-700 animate-in slide-in-from-top-1">
+                    <AlertCircle className="w-5 h-5 shrink-0" />
+                    <p className="text-xs font-bold uppercase tracking-wider">
+                      Dette détectée : {mesContrats.find(c => c.id === parseInt(newSeance.contratId))?.solde} TND
+                    </p>
+                  </div>
+                )}
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>

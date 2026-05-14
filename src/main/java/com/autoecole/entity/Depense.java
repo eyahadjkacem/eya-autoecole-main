@@ -36,14 +36,6 @@ public class Depense {
     private ModePaiement modePaiement;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "eleve_id")
-    private Eleve eleve;
-
-    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "contrat_id")
     private Contrat contrat;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "auto_ecole_id")
-    private AutoEcole autoEcole;
 }

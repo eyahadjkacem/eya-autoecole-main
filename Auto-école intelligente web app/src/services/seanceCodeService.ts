@@ -2,6 +2,7 @@ import api from './api';
 
 export interface SeanceCodeRequest {
   dateDebut: string;
+  capaciteMax: number;
 }
 
 export interface EleveResponse {
@@ -73,34 +74,34 @@ export const seanceCodeService = {
     await api.post('/seances-code/presences', data);
   },
 
-  async creerExamen(data: { contratId: number, dateExamen: string, centreExamen?: string }): Promise<void> {
-    await api.post('/examens/creer', data);
+  async creerExamen(data: { contratId: number, dateExamen: string, heureExamen: string, centreExamen?: string }): Promise<void> {
+    await api.post('/examens-code/creer', data);
   },
 
   async annulerExamen(contratId: number): Promise<void> {
-    await api.delete(`/examens/annuler/${contratId}`);
+    await api.delete(`/examens-code/annuler/${contratId}`);
   },
 
   async enregistrerResultat(data: { contratId: number, resultat: string }): Promise<void> {
-    await api.post('/examens/resultat', data);
+    await api.post('/examens-code/resultat', data);
   },
 
-  async modifierExamen(data: { contratId: number, dateExamen: string }): Promise<void> {
-    await api.put('/examens/modifier', data);
+  async modifierExamen(data: { contratId: number, dateExamen: string, heureExamen: string }): Promise<void> {
+    await api.put('/examens-code/modifier', data);
   },
 
   async getDernierExamen(contratId: number): Promise<any | null> {
-    const response = await api.get<any>(`/examens/dernier/${contratId}`);
+    const response = await api.get<any>(`/examens-code/dernier/${contratId}`);
     return response.data;
   },
 
   async getHistoriqueExamens(contratId: number): Promise<any[]> {
-    const response = await api.get<any[]>(`/examens/historique/${contratId}`);
+    const response = await api.get<any[]>(`/examens-code/historique/${contratId}`);
     return response.data;
   },
 
   async getMesExamensPlanifies(): Promise<any[]> {
-    const response = await api.get<any[]>(`/examens/mes-examens-planifies`);
+    const response = await api.get<any[]>(`/examens-code/mes-examens-planifies`);
     return response.data;
   },
 

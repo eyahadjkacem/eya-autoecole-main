@@ -92,7 +92,6 @@ public class EmployeService implements IEmployeService {
             }
             case FORMATEUR_CODE -> {
                 FormateurCode formateur = new FormateurCode();
-                formateur.setNbElevesParSeanceCode(request.getNbElevesParSeanceCode());
                 employe = formateur;
             }
             case SECRETAIRE -> {
@@ -135,8 +134,8 @@ public class EmployeService implements IEmployeService {
             if (request.getVehiculeId() != null) {
                 assignVehiculeToMoniteur(moniteur, request.getVehiculeId());
             }
-        } else if (employe instanceof FormateurCode formateur && request.getNbElevesParSeanceCode() != null) {
-            formateur.setNbElevesParSeanceCode(request.getNbElevesParSeanceCode());
+        } else if (employe instanceof FormateurCode) {
+            // No specific fields to update for FormateurCode currently
         }
 
         Employe saved = saveEmploye(employe, request.getRole());

@@ -25,6 +25,11 @@ export const depenseService = {
     await api.delete(`/depenses/${id}`);
   },
 
+  async getByContrat(contratId: number): Promise<DepenseDTO[]> {
+    const response = await api.get(`/depenses/contrat/${contratId}`);
+    return response.data;
+  },
+
   async rembourser(data: {
     eleveId: number;
     contratId: number;

@@ -8,7 +8,12 @@ import java.util.List;
 
 public interface IDepenseService {
     List<DepenseResponse> getAll();
+
     DepenseResponse create(DepenseRequest request);
+
     DepenseResponse rembourser(RemboursementRequest request);
+
+    List<DepenseResponse> getByContrat(Long contratId);
+
     void delete(Long id);
 }

@@ -21,11 +21,12 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class ExamenService implements IExamenService {
+public class ExamenCodeService implements IExamenCodeService {
 
     private final ExamenCodeRepository examenCodeRepository;
     private final InscriptionExamenCodeRepository inscriptionExamenCodeRepository;
     private final ContratRepository contratRepository;
+    private final FormateurCodeRepository formateurCodeRepository;
 
     @Transactional
     public void creerExamen(ExamenRequest request) {
@@ -38,14 +39,20 @@ public class ExamenService implements IExamenService {
             throw new BusinessRuleException("Un examen est déjà planifié pour ce contrat. Veuillez le modifier ou l'annuler d'abord.");
         }
 
-        LocalDateTime examDateTime = request.getDateExamen();
-        if (examDateTime == null || examDateTime.isBefore(LocalDateTime.now())) {
+        if (request.getDateExamen() == null || request.getHeureExamen() == null) {
+            throw new BusinessRuleException("La date et l'heure de l'examen sont obligatoires.");
+        }
+        LocalDateTime examDateTime = LocalDateTime.of(request.getDateExamen(), request.getHeureExamen());
+        if (examDateTime.isBefore(LocalDateTime.now())) {
             throw new BusinessRuleException("L'examen de code doit être planifié dans le futur (date et heure).");
         }
+
+        FormateurCode currentFormateur = formateurCodeRepository.findById(getCurrentUserId()).orElse(null);
 
         ExamenCode examen = ExamenCode.builder()
                 .dateDebut(examDateTime)
                 .centreExamen(request.getCentreExamen() != null ? request.getCentreExamen() : "Centre Principal")
+                .formateur(currentFormateur)
                 .build();
         examen = examenCodeRepository.save(examen);
 
@@ -100,8 +107,11 @@ public class ExamenService implements IExamenService {
                 .orElseThrow(() -> new ResourceNotFoundException("Inscription Examen", "contratId", request.getContratId()));
 
         if (lastInscription.getStatut() == StatutExamenCode.PLANIFIE) {
-            LocalDateTime examDateTime = request.getDateExamen();
-            if (examDateTime == null || examDateTime.isBefore(LocalDateTime.now())) {
+            if (request.getDateExamen() == null || request.getHeureExamen() == null) {
+                throw new BusinessRuleException("La date et l'heure de l'examen sont obligatoires.");
+            }
+            LocalDateTime examDateTime = LocalDateTime.of(request.getDateExamen(), request.getHeureExamen());
+            if (examDateTime.isBefore(LocalDateTime.now())) {
                 throw new BusinessRuleException("La nouvelle date de l'examen doit être dans le futur.");
             }
             ExamenCode examen = lastInscription.getExamenCode();
@@ -125,6 +135,7 @@ public class ExamenService implements IExamenService {
                         .statut(ins.getStatut().name())
                         .type("CODE")
                         .contratId(contratId)
+                        .formateurNom(ins.getExamenCode().getFormateur() != null ? ins.getExamenCode().getFormateur().getPrenom() + " " + ins.getExamenCode().getFormateur().getNom() : null)
                         .build())
                 .orElse(null);
     }
@@ -139,6 +150,7 @@ public class ExamenService implements IExamenService {
                         .statut(ins.getStatut().name())
                         .type("CODE")
                         .contratId(contratId)
+                        .formateurNom(ins.getExamenCode().getFormateur() != null ? ins.getExamenCode().getFormateur().getPrenom() + " " + ins.getExamenCode().getFormateur().getNom() : null)
                         .build())
                 .collect(java.util.stream.Collectors.toList());
     }
@@ -155,6 +167,7 @@ public class ExamenService implements IExamenService {
                         .type("CODE")
                         .contratId(ins.getContrat().getId())
                         .eleveNom(ins.getContrat().getEleve().getPrenom() + " " + ins.getContrat().getEleve().getNom())
+                        .formateurNom(ins.getExamenCode().getFormateur() != null ? ins.getExamenCode().getFormateur().getPrenom() + " " + ins.getExamenCode().getFormateur().getNom() : null)
                         .build())
                 .collect(java.util.stream.Collectors.toList());
     }

@@ -6,7 +6,7 @@ import com.autoecole.dto.response.ExamenResponse;
 
 import java.util.List;
 
-public interface IExamenService {
+public interface IExamenCodeService {
     void creerExamen(ExamenRequest request);
     void annulerExamen(Long contratId);
     void enregistrerResultat(ExamenResultRequest request);

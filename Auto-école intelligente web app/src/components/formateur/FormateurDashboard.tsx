@@ -51,13 +51,15 @@ export function FormateurDashboard() {
   const [newSeance, setNewSeance] = useState({
     date: '',
     heure: '',
+    capaciteMax: 15,
   });
 
   const [examState, setExamState] = useState({
     eleveId: 0,
     contratId: 0,
     dateExamen: '',
-    centreExamen: '',
+    heureExamen: '10:00',
+    centreExamen: 'Centre Principal',
   });
 
   const [examResultState, setExamResultState] = useState({
@@ -140,11 +142,13 @@ export function FormateurDashboard() {
       const dateDebut = `${newSeance.date}T${newSeance.heure}:00`;
       await seanceCodeService.create({
         dateDebut,
+        capaciteMax: newSeance.capaciteMax
       });
       setShowCreateSeanceModal(false);
       setNewSeance({
         date: '',
         heure: '',
+        capaciteMax: 15,
       });
       fetchData();
     } catch (error) {
@@ -152,11 +156,16 @@ export function FormateurDashboard() {
     }
   };
 
-  const tabs: MobileTab[] = [
+  const tabs = [
     { id: 'planning', label: 'Planning', icon: Calendar },
     { id: 'presence', label: 'Présence', icon: CheckSquare },
     { id: 'mes-eleves', label: 'Contrats', icon: Users },
-    { id: 'exams', label: 'Examens', icon: FileText },
+    { id: 'exams', label: 'Examens', icon: FileText, subSections: [
+      { id: 'global', label: 'Calendrier des Examens', icon: Calendar },
+      { id: 'planifier', label: 'Planifier un Examen', icon: Plus },
+      { id: 'resultats', label: 'Enregistrer Résultats', icon: FileCheck },
+      { id: 'historique', label: 'Historique Complet', icon: Clock }
+    ] },
   ];
 
   const handleEleveSelection = async (eleveId: number, type: 'creation' | 'resultat') => {
@@ -217,11 +226,12 @@ export function FormateurDashboard() {
   };
 
   const handleUpdateExamen = async () => {
-    if (!editingExam || !editingExam.dateExamen) return;
+    if (!editingExam || !editingExam.dateExamen || !editingExam.heureExamen) return;
     try {
       await seanceCodeService.modifierExamen({
         contratId: editingExam.contratId,
-        dateExamen: editingExam.dateExamen
+        dateExamen: editingExam.dateExamen,
+        heureExamen: editingExam.heureExamen
       });
       toast.success('Examen mis à jour avec succès');
       setShowEditModal(false);
@@ -276,9 +286,9 @@ export function FormateurDashboard() {
         presences: presenceData
       });
       toast.success('Présences enregistrées avec succès !');
-    } catch (error) {
+    } catch (error: any) {
       console.error('Erreur enregistrement présences:', error);
-      toast.error('Erreur lors de l\'enregistrement des présences');
+      toast.error(error.response?.data?.message || 'Erreur lors de l\'enregistrement des présences');
     }
   };
 
@@ -436,6 +446,16 @@ export function FormateurDashboard() {
                         onChange={(e) => setNewSeance({ ...newSeance, heure: e.target.value })}
                       />
                     </div>
+                    <div className="space-y-2">
+                      <label className="text-sm font-bold text-gray-400 uppercase tracking-wider ml-1">Capacité maximale</label>
+                      <input
+                        type="number"
+                        min="1"
+                        className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-orange-600 transition-all font-medium text-gray-900 shadow-inner"
+                        value={newSeance.capaciteMax}
+                        onChange={(e) => setNewSeance({ ...newSeance, capaciteMax: parseInt(e.target.value) || 15 })}
+                      />
+                    </div>
                     <div className="bg-orange-50/50 p-4 rounded-2xl border border-orange-100/50">
                       <div className="flex gap-3">
                         <Clock className="w-5 h-5 text-orange-600 shrink-0" />
@@ -530,16 +550,33 @@ export function FormateurDashboard() {
                 <div className="p-8 text-center text-gray-500 italic">Veuillez sélectionner une séance pour voir la liste d'appel.</div>
               )}
 
-              <div className="mt-6 flex gap-4">
-                <button
-                  onClick={handleSavePresences}
-                  className="bg-orange-600 text-white px-6 py-3 rounded-lg hover:bg-orange-700 transition font-medium"
-                >
-                  Enregistrer Présences
-                </button>
-                <button className="bg-gray-200 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-300 transition font-medium">
-                  Annuler
-                </button>
+              <div className="mt-6 flex flex-col gap-4">
+                {selectedSeanceId && seances.find(s => s.id === selectedSeanceId) && new Date(seances.find(s => s.id === selectedSeanceId)!.dateDebut) > new Date() ? (
+                  <div className="bg-orange-50 border-l-4 border-orange-500 p-4 rounded-r-lg">
+                    <div className="flex items-center gap-3">
+                      <Calendar className="w-5 h-5 text-orange-600" />
+                      <p className="text-sm text-orange-700">
+                        Cette séance est planifiée dans le futur. Le marquage des présences sera possible une fois la séance commencée.
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex gap-4">
+                    <button
+                      onClick={handleSavePresences}
+                      disabled={!selectedSeanceId || inscrits.length === 0}
+                      className="bg-orange-600 text-white px-6 py-3 rounded-lg hover:bg-orange-700 transition font-medium disabled:opacity-50"
+                    >
+                      Enregistrer Présences
+                    </button>
+                    <button 
+                      onClick={() => setSelectedSeanceId(null)}
+                      className="bg-gray-200 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-300 transition font-medium"
+                    >
+                      Annuler
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -821,14 +858,25 @@ export function FormateurDashboard() {
                       </select>
                     </div>
 
-                    <div className="space-y-3">
-                      <label className="text-sm font-bold text-gray-400 uppercase tracking-wider ml-1">3. Date de l'Examen</label>
-                      <input
-                        type="datetime-local"
-                        value={examState.dateExamen}
-                        onChange={(e) => setExamState({ ...examState, dateExamen: e.target.value })}
-                        className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-orange-500 transition-all font-medium text-gray-900 shadow-inner"
-                      />
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-3">
+                        <label className="text-sm font-bold text-gray-400 uppercase tracking-wider ml-1">3. Date</label>
+                        <input
+                          type="date"
+                          value={examState.dateExamen}
+                          onChange={(e) => setExamState({ ...examState, dateExamen: e.target.value })}
+                          className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-orange-500 transition-all font-medium text-gray-900 shadow-inner"
+                        />
+                      </div>
+                      <div className="space-y-3">
+                        <label className="text-sm font-bold text-gray-400 uppercase tracking-wider ml-1">4. Heure</label>
+                        <input
+                          type="time"
+                          value={examState.heureExamen}
+                          onChange={(e) => setExamState({ ...examState, heureExamen: e.target.value })}
+                          className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-orange-500 transition-all font-medium text-gray-900 shadow-inner"
+                        />
+                      </div>
                     </div>
                   </div>
 
@@ -840,11 +888,16 @@ export function FormateurDashboard() {
                     ) : (
                       <button
                         onClick={async () => {
-                          if (!examState.contratId || !examState.dateExamen) return toast.warning('Saisie incomplète');
+                          if (!examState.contratId || !examState.dateExamen || !examState.heureExamen) return toast.warning('Saisie incomplète');
                           try {
-                            await seanceCodeService.creerExamen({ contratId: examState.contratId, dateExamen: examState.dateExamen });
+                            await seanceCodeService.creerExamen({ 
+                              contratId: examState.contratId, 
+                              dateExamen: examState.dateExamen,
+                              heureExamen: examState.heureExamen,
+                              centreExamen: examState.centreExamen
+                            });
                             toast.success('Succès ! Examen planifié.');
-                            setExamState({ ...examState, dateExamen: '' });
+                            setExamState({ ...examState, dateExamen: '', heureExamen: '10:00' });
                             fetchData();
                             setLastExam(null);
                           } catch (e: any) { 
@@ -1154,14 +1207,25 @@ export function FormateurDashboard() {
               </div>
 
               <div className="p-10 space-y-8">
-                <div className="space-y-3">
-                  <label className="text-sm font-bold text-gray-400 uppercase tracking-wider ml-1">Nouvelle Date & Heure</label>
-                  <input
-                    type="datetime-local"
-                    value={editingExam.dateExamen.substring(0, 16)}
-                    onChange={(e) => setEditingExam({ ...editingExam, dateExamen: e.target.value })}
-                    className="w-full px-8 py-5 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 transition-all font-bold text-gray-900 shadow-inner text-lg"
-                  />
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-3">
+                    <label className="text-sm font-bold text-gray-400 uppercase tracking-wider ml-1">Date</label>
+                    <input
+                      type="date"
+                      value={editingExam.dateExamen}
+                      onChange={(e) => setEditingExam({ ...editingExam, dateExamen: e.target.value })}
+                      className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 transition-all font-bold text-gray-900 shadow-inner"
+                    />
+                  </div>
+                  <div className="space-y-3">
+                    <label className="text-sm font-bold text-gray-400 uppercase tracking-wider ml-1">Heure</label>
+                    <input
+                      type="time"
+                      value={editingExam.heureExamen}
+                      onChange={(e) => setEditingExam({ ...editingExam, heureExamen: e.target.value })}
+                      className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 transition-all font-bold text-gray-900 shadow-inner"
+                    />
+                  </div>
                 </div>
 
                 <div className="pt-4 flex gap-4">

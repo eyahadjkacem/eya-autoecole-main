@@ -13,7 +13,6 @@ import com.autoecole.exception.BusinessRuleException;
 import com.autoecole.exception.ResourceNotFoundException;
 import com.autoecole.repository.ContratRepository;
 import com.autoecole.repository.DepenseRepository;
-import com.autoecole.repository.EleveRepository;
 import com.autoecole.repository.PaiementRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -29,7 +28,6 @@ public class DepenseService implements IDepenseService {
 
     private final DepenseRepository depenseRepository;
     private final PaiementRepository paiementRepository;
-    private final EleveRepository eleveRepository;
     private final ContratRepository contratRepository;
 
     @Override
@@ -54,11 +52,10 @@ public class DepenseService implements IDepenseService {
     @Override
     @Transactional
     public DepenseResponse rembourser(RemboursementRequest request) {
-        Eleve eleve = eleveRepository.findById(request.getEleveId())
-                .orElseThrow(() -> new ResourceNotFoundException("Élève", "id", request.getEleveId()));
-        
         Contrat contrat = contratRepository.findById(request.getContratId())
                 .orElseThrow(() -> new ResourceNotFoundException("Contrat", "id", request.getContratId()));
+
+        Eleve eleve = contrat.getEleve();
 
         // Vérifier le solde disponible
         BigDecimal totalPaye = calculerTotalPaye(contrat);
@@ -69,9 +66,8 @@ public class DepenseService implements IDepenseService {
 
         if (montantRemboursement.compareTo(solde) > 0) {
             throw new BusinessRuleException(
-                String.format("Le montant du remboursement (%s TND) dépasse le solde disponible (%s TND)",
-                    montantRemboursement, solde)
-            );
+                    String.format("Le montant du remboursement (%s TND) dépasse le solde disponible (%s TND)",
+                            montantRemboursement, solde));
         }
 
         Depense remboursement = Depense.builder()
@@ -81,7 +77,6 @@ public class DepenseService implements IDepenseService {
                 .description(buildDescription(eleve, contrat, request.getMotif()))
                 .modePaiement(request.getModePaiement())
                 .contrat(contrat)
-                .eleve(eleve)
                 .build();
 
         return toResponse(depenseRepository.save(remboursement));
@@ -91,6 +86,14 @@ public class DepenseService implements IDepenseService {
     @Transactional
     public void delete(Long id) {
         depenseRepository.deleteById(id);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<DepenseResponse> getByContrat(Long contratId) {
+        return depenseRepository.findByContratId(contratId).stream()
+                .map(this::toResponse)
+                .toList();
     }
 
     private BigDecimal calculerTotalPaye(Contrat contrat) {
@@ -123,8 +126,10 @@ public class DepenseService implements IDepenseService {
                 .dateDepense(d.getDateDepense())
                 .description(d.getDescription())
                 .modePaiement(d.getModePaiement())
-                .eleveId(d.getEleve() != null ? d.getEleve().getId() : null)
-                .eleveNom(d.getEleve() != null ? d.getEleve().getPrenom() + " " + d.getEleve().getNom() : null)
+                .eleveId(d.getContrat() != null ? d.getContrat().getEleve().getId() : null)
+                .eleveNom(d.getContrat() != null
+                        ? d.getContrat().getEleve().getPrenom() + " " + d.getContrat().getEleve().getNom()
+                        : null)
                 .contratId(d.getContrat() != null ? d.getContrat().getId() : null)
                 .contratNumero(d.getContrat() != null ? d.getContrat().getNumeroContrat() : null)
                 .build();

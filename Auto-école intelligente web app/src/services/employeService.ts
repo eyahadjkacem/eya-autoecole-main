@@ -14,7 +14,6 @@ export interface EmployeDTO {
   anciennete: number;
   actif: boolean;
   specialites?: string[];
-  nbElevesParSeanceCode?: number;
   vehiculeId?: number;
   vehiculeImmatriculation?: string;
 }

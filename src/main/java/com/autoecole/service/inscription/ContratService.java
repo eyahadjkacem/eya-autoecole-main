@@ -102,7 +102,6 @@ public class ContratService implements IContratService {
                 .permis(permis)
                 .tarifSeanceConduite(request.getTarifSeanceConduite())
                 .tarifSeanceCode(request.getTarifSeanceCode())
-                .conditions(request.getConditions())
                 .statut(StatutContrat.INSCRIT)
                 .dateObtentionPermisB(request.getDateObtentionPermisB())
                 .numeroPermisB(request.getNumeroPermisB())
@@ -159,7 +158,7 @@ public class ContratService implements IContratService {
         contrat.setPermis(permis);
         contrat.setTarifSeanceConduite(request.getTarifSeanceConduite());
         contrat.setTarifSeanceCode(request.getTarifSeanceCode());
-        contrat.setConditions(request.getConditions());
+        contrat.setStatut(StatutContrat.INSCRIT);
 
         return toResponse(contratRepository.save(contrat));
     }
@@ -207,7 +206,7 @@ public class ContratService implements IContratService {
             Contrat contrat = permisBContrat.get();
             if (contrat.getDateObtentionPermisB() != null) return contrat.getDateObtentionPermisB();
             if (contrat.getUpdatedAt() != null) return contrat.getUpdatedAt().toLocalDate();
-            return contrat.getDateGeneration();
+            return null;
         }
 
         // Sinon, chercher un contrat de permis lourd qui aurait la date saisie manuellement
@@ -274,6 +273,60 @@ public class ContratService implements IContratService {
         }
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public BigDecimal calculateSolde(Long contratId) {
+        Contrat contrat = findById(contratId);
+        BigDecimal montantTotal = calculateMontantTotal(contrat);
+        
+        var paiementsContrat = paiementRepository.findByContratId(contratId);
+        BigDecimal totalPaye = paiementsContrat.stream()
+                .filter(p -> p.getStatut() == StatutPaiement.VALIDE)
+                .map(Paiement::getMontant)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal totalRembourse = depenseRepository.findByContratIdAndType(contratId, TypeDepense.REMBOURSEMENT).stream()
+                .map(Depense::getMontant)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        
+        return totalPaye.subtract(totalRembourse).subtract(montantTotal);
+    }
+
+    private BigDecimal calculateMontantTotal(Contrat c) {
+        BigDecimal tarifConduite = c.getTarifSeanceConduite() != null ? c.getTarifSeanceConduite() : BigDecimal.ZERO;
+        BigDecimal tarifCode = c.getTarifSeanceCode() != null ? c.getTarifSeanceCode() : BigDecimal.ZERO;
+
+        int nbConduite = (int) seanceConduiteRepository.findByContratId(c.getId()).stream()
+                .filter(s -> s.getStatutPresenceEleve() == StatutPresence.PRESENT)
+                .count();
+
+        int nbCode = (int) inscriptionSeanceRepository.findByContratId(c.getId()).stream()
+                .filter(i -> i.getStatutPresence() == StatutPresence.PRESENT)
+                .count();
+
+        BigDecimal totalConduite = tarifConduite.multiply(BigDecimal.valueOf(nbConduite));
+        BigDecimal totalCode = tarifCode.multiply(BigDecimal.valueOf(nbCode));
+
+        BigDecimal totalExamens = BigDecimal.ZERO;
+        ConfigurationSeance config = configurationSeanceRepository.findAll().stream().findFirst().orElse(null);
+        if (config != null) {
+            long nbExamensConduite = examenConduiteRepository.findByContratId(c.getId()).stream()
+                    .filter(e -> e.getStatut() != StatutExamenConduite.PLANIFIE)
+                    .count();
+            long nbExamensCode = inscriptionExamenCodeRepository.findByContratId(c.getId()).stream()
+                    .filter(e -> e.getStatut() != StatutExamenCode.PLANIFIE)
+                    .count();
+
+            if (nbExamensConduite > 0 && config.getTarifExamenCirculation() != null) {
+                totalExamens = totalExamens.add(config.getTarifExamenCirculation().multiply(BigDecimal.valueOf(nbExamensConduite)));
+            }
+            if (nbExamensCode > 0 && config.getTarifExamenCode() != null) {
+                totalExamens = totalExamens.add(config.getTarifExamenCode().multiply(BigDecimal.valueOf(nbExamensCode)));
+            }
+        }
+
+        return totalConduite.add(totalCode).add(totalExamens);
+    }
+
     private Contrat findById(Long id) {
         return contratRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Contrat", "id", id));
@@ -337,27 +390,8 @@ public class ContratService implements IContratService {
 
         BigDecimal totalConduite = tarifConduite.multiply(BigDecimal.valueOf(nbConduite));
         BigDecimal totalCode = tarifCode.multiply(BigDecimal.valueOf(nbCode));
-
-        // Exam fees from global config
-        BigDecimal totalExamens = BigDecimal.ZERO;
-        ConfigurationSeance config = configurationSeanceRepository.findAll().stream().findFirst().orElse(null);
-        if (config != null) {
-            long nbExamensConduite = examenConduiteRepository.findByContratId(c.getId()).stream()
-                    .filter(e -> e.getStatut() != StatutExamenConduite.PLANIFIE)
-                    .count();
-            long nbExamensCode = inscriptionExamenCodeRepository.findByContratId(c.getId()).stream()
-                    .filter(e -> e.getStatut() != StatutExamenCode.PLANIFIE)
-                    .count();
-
-            if (nbExamensConduite > 0 && config.getTarifExamenCirculation() != null) {
-                totalExamens = totalExamens.add(config.getTarifExamenCirculation().multiply(BigDecimal.valueOf(nbExamensConduite)));
-            }
-            if (nbExamensCode > 0 && config.getTarifExamenCode() != null) {
-                totalExamens = totalExamens.add(config.getTarifExamenCode().multiply(BigDecimal.valueOf(nbExamensCode)));
-            }
-        }
-
-        BigDecimal montantTotal = totalConduite.add(totalCode).add(totalExamens);
+        BigDecimal montantTotal = calculateMontantTotal(c);
+        BigDecimal solde = calculateSolde(c.getId());
 
         var paiementsContrat = paiementRepository.findByContratId(c.getId());
         BigDecimal totalPaye = paiementsContrat.stream()
@@ -367,14 +401,11 @@ public class ContratService implements IContratService {
         BigDecimal totalRembourse = depenseRepository.findByContratIdAndType(c.getId(), TypeDepense.REMBOURSEMENT).stream()
                 .map(Depense::getMontant)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-        BigDecimal solde = totalPaye.subtract(totalRembourse).subtract(montantTotal);
 
         return ContratResponse.builder()
                 .id(c.getId())
                 .numeroContrat(c.getNumeroContrat())
-                .dateGeneration(c.getDateGeneration())
                 .statut(c.getStatut())
-                .conditions(c.getConditions())
                 .termine(c.getStatut().isTermine())
                 .tarifSeanceConduite(tarifConduite)
                 .tarifSeanceCode(tarifCode)
@@ -387,7 +418,7 @@ public class ContratService implements IContratService {
                 .historiqueSeances(historiqueSeances)
                 .totalConduite(totalConduite)
                 .totalCode(totalCode)
-                .totalExamens(totalExamens)
+                .totalExamens(montantTotal.subtract(totalConduite).subtract(totalCode))
                 .montantTotal(montantTotal)
                 .totalPaye(totalPaye)
                 .totalRembourse(totalRembourse)

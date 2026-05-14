@@ -13,9 +13,7 @@ import java.util.List;
 public class ContratResponse {
     private Long id;
     private String numeroContrat;
-    private LocalDate dateGeneration;
     private StatutContrat statut;
-    private String conditions;
     private boolean termine;
 
     // Per-contract tariffs

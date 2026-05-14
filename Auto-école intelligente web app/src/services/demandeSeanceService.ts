@@ -9,6 +9,7 @@ export interface DemandeSeanceDTO {
   lieuRendezVous: string | null;
   eleveId: number;
   eleveNom: string;
+  solde: number;
 }
 
 export const demandeSeanceService = {

@@ -21,4 +21,5 @@ public interface IContratService {
     ContratResponse updateStatut(Long id, StatutContrat nouveauStatut);
     LocalDate getDateObtentionPermisB(Eleve eleve);
     void validateNouveauContrat(Eleve eleve, Permis permis, LocalDate dateSaisiePermisB);
+    java.math.BigDecimal calculateSolde(Long contratId);
 }

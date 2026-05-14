@@ -36,10 +36,6 @@ export function MobileContratCard({ contrat, onView, onEdit, onTerminate }: Mobi
           <span className="font-medium truncate">{contrat.moniteurNom || 'N/A'}</span>
         </div>
         <div className="flex flex-col">
-          <span className="text-xs text-gray-400">Date création</span>
-          <span className="font-medium">{new Date(contrat.dateGeneration).toLocaleDateString()}</span>
-        </div>
-        <div className="flex flex-col">
           <span className="text-xs text-gray-400">Montant total</span>
           <span className="font-bold text-blue-600">{contrat.montantTotal} TND</span>
         </div>
