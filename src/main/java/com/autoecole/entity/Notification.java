@@ -33,6 +33,15 @@ public class Notification {
     @Column(updatable = false)
     private LocalDateTime dateCreation;
 
+    @Builder.Default
+    @Column(nullable = false)
+    private boolean emailEnvoye = false;
+
+    @Builder.Default
+    private Integer tentativesEmail = 0;
+
+    private LocalDateTime derniereTentativeEmail;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "compte_id", nullable = false)
     private Compte compte;

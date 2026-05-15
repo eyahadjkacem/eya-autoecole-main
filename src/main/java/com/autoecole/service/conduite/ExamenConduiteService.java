@@ -8,6 +8,7 @@ import com.autoecole.entity.ExamenConduite;
 import com.autoecole.entity.Moniteur;
 import com.autoecole.entity.enums.StatutExamenConduite;
 import com.autoecole.entity.enums.TypeExamenConduite;
+import com.autoecole.entity.enums.StatutContrat;
 import com.autoecole.exception.ResourceNotFoundException;
 import com.autoecole.repository.ContratRepository;
 import com.autoecole.repository.ExamenConduiteRepository;
@@ -58,6 +59,22 @@ public class ExamenConduiteService implements IExamenConduiteService {
         }
         if (contrat.getEleve() != null && !seanceRepository.findOverlappingSessionsForEleve(contrat.getEleve().getId(), examStart, examEnd).isEmpty()) {
             throw new BusinessRuleException("Attention: L'élève a déjà une séance planifiée sur ce créneau d'examen.");
+        }
+
+        // Vérification des règles métiers demandées
+        TypeExamenConduite type = TypeExamenConduite.valueOf(request.getType());
+        StatutContrat statutActuel = contrat.getStatut();
+
+        if (type == TypeExamenConduite.CONDUITE) {
+            // Pour planifier une Circulation, il faut avoir réussi le Code
+            if (statutActuel == StatutContrat.INSCRIT || statutActuel == StatutContrat.EN_FORMATION) {
+                throw new BusinessRuleException("Impossible de planifier un examen de circulation : l'élève n'a pas encore réussi son examen de code.");
+            }
+        } else if (type == TypeExamenConduite.PARC) {
+            // Pour planifier un Park, il faut avoir réussi la Circulation (règle demandée)
+            if (statutActuel != StatutContrat.CIRCULATION_REUSSIE && statutActuel != StatutContrat.PARK_REUSSI && statutActuel != StatutContrat.PERMIS_OBTENU) {
+                throw new BusinessRuleException("Impossible de planifier un examen de park : l'élève n'a pas encore réussi son examen de circulation.");
+            }
         }
 
         Moniteur currentMoniteur = moniteurRepository.findById(getCurrentUserId()).orElse(null);
@@ -145,6 +162,26 @@ public class ExamenConduiteService implements IExamenConduiteService {
         examen.setStatut(StatutExamenConduite.valueOf(request.getResultat()));
         examen.setCommentaires(request.getCommentaires());
         examenConduiteRepository.save(examen);
+
+        Contrat contrat = examen.getContrat();
+        if (contrat != null) {
+            if ("REUSSI".equalsIgnoreCase(request.getResultat())) {
+                if (examen.getType() == TypeExamenConduite.CONDUITE) {
+                    contrat.setStatut(StatutContrat.CIRCULATION_REUSSIE);
+                } else if (examen.getType() == TypeExamenConduite.PARC) {
+                    contrat.setStatut(StatutContrat.PARK_REUSSI);
+                }
+            } else if ("ECHOUE".equalsIgnoreCase(request.getResultat())) {
+                // Si échoué, on revient au statut précédent ou on garde EN_FORMATION
+                // Mais ici, on reste en formation pour pouvoir repasser
+                if (examen.getType() == TypeExamenConduite.CONDUITE) {
+                    contrat.setStatut(StatutContrat.CODE_REUSSI); // Retour après échec circulation
+                } else if (examen.getType() == TypeExamenConduite.PARC) {
+                    contrat.setStatut(StatutContrat.CIRCULATION_REUSSIE); // Retour après échec park
+                }
+            }
+            contratRepository.save(contrat);
+        }
 
         if (examen.getContrat() != null && examen.getContrat().getEleve() != null) {
             notificationService.notifierEleveExamenResultat(examen.getContrat().getEleve(), request.getResultat());

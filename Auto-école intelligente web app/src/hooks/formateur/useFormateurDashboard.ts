@@ -155,23 +155,34 @@ export function useFormateurDashboard() {
   };
 
   const handleEleveSelection = async (eleveId: number, type: 'creation' | 'resultat') => {
+    if (!eleveId) return;
+
+    // 1. Mettre à jour l'élève immédiatement pour que l'UI réagisse
+    if (type === 'creation') {
+      setExamState(prev => ({ ...prev, eleveId, contratId: 0 }));
+    } else {
+      setExamResultState(prev => ({ ...prev, eleveId, contratId: 0 }));
+    }
+
     try {
+      // 2. Charger les contrats en arrière-plan
       const contrats = await seanceCodeService.getContratsByEleve(eleveId);
-      const filtered = contrats.filter(c => c.formateurCodeId === user?.userId);
+      const filtered = contrats.filter(c => c.formateurCodeId === user?.userId || !c.formateurCodeId);
 
       if (type === 'creation') {
         const selectedContratId = filtered[0]?.id || 0;
-        setExamState({ ...examState, eleveId, contratId: selectedContratId });
+        setExamState(prev => ({ ...prev, eleveId, contratId: selectedContratId }));
         setCreationContrats(filtered);
         if (selectedContratId) fetchLastExam(selectedContratId, 'creation');
       } else {
         const selectedContratId = filtered[0]?.id || 0;
-        setExamResultState({ ...examResultState, eleveId, contratId: selectedContratId });
+        setExamResultState(prev => ({ ...prev, eleveId, contratId: selectedContratId }));
         setResultatContrats(filtered);
         if (selectedContratId) fetchLastExam(selectedContratId, 'resultat');
       }
     } catch (error) {
       console.error('Erreur chargement contrats:', error);
+      toast.error('Impossible de charger les contrats de cet élève');
     }
   };
 

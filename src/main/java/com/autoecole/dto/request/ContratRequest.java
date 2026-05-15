@@ -33,4 +33,8 @@ public class ContratRequest {
     
     @Size(max = 50, message = "Le numéro de permis ne peut pas dépasser 50 caractères")
     private String numeroPermisB;
+
+    private BigDecimal soldeInitial;
+    private LocalDate dateDebutContrat;
+    private com.autoecole.entity.enums.StatutContrat statut;
 }

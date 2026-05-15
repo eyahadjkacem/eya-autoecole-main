@@ -94,6 +94,13 @@ public class Contrat {
     @Column(name = "numero_permis_b")
     private String numeroPermisB;
 
+    @Column(name = "solde_initial", precision = 10, scale = 3)
+    @Builder.Default
+    private BigDecimal soldeInitial = BigDecimal.ZERO;
+
+    @Column(name = "date_debut_contrat")
+    private LocalDate dateDebutContrat;
+
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;

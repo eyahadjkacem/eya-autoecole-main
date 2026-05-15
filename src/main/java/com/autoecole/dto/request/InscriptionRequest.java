@@ -46,4 +46,13 @@ public class InscriptionRequest {
 
     private LocalDate dateObtentionPermisB;
     private String numeroPermisB;
+
+    // Champs pour historique (Déjà inscrit)
+    private boolean dejaInscrit;
+    private BigDecimal soldeInitial;
+    private LocalDate dateInscriptionReelle;
+    private LocalDate dateDebutContrat;
+    private com.autoecole.entity.enums.StatutContrat statutInitial;
+    private boolean examenCodeReussi;
+    private boolean examenConduiteReussi;
 }

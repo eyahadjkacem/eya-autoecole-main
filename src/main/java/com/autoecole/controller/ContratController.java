@@ -34,7 +34,7 @@ public class ContratController {
     }
 
     @GetMapping("/eleve/{eleveId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'SECRETAIRE', 'MONITEUR') or (hasRole('ELEVE') and #eleveId == principal.userId)")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SECRETAIRE', 'MONITEUR', 'FORMATEUR_CODE') or (hasRole('ELEVE') and #eleveId == principal.userId)")
     public ResponseEntity<List<ContratResponse>> getByEleve(@PathVariable Long eleveId) {
         return ResponseEntity.ok(contratService.getByEleve(eleveId));
     }

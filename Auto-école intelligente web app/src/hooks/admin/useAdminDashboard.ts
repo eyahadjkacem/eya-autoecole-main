@@ -37,7 +37,19 @@ export function useAdminDashboard() {
   const [activeFinanceTab, setActiveFinanceTab] = useState<'revenus' | 'depenses'>('revenus');
 
   // Inscription
-  const [inscForm, setInscForm] = useState({ prenom: '', nom: '', cin: '', telephone: '', email: '', dateNaissance: '', adresse: '', login: '', motDePasse: '', moniteurId: '', formateurCodeId: '', permisId: '', tarifConduite: '50', tarifCode: '30', avance: '', dateObtentionPermisB: '', numeroPermisB: '' });
+  const [inscForm, setInscForm] = useState({
+    prenom: '', nom: '', cin: '', telephone: '', email: '',
+    dateNaissance: '', adresse: '', login: '', motDePasse: '',
+    moniteurId: '', formateurCodeId: '', permisId: '',
+    tarifConduite: '50', tarifCode: '30', avance: '',
+    dateObtentionPermisB: '', numeroPermisB: '',
+    // Historique
+    dejaInscrit: false,
+    soldeInitial: '0',
+    dateInscriptionReelle: '',
+    dateDebutContrat: '',
+    statutInitial: 'EN_FORMATION'
+  });
   const [inscLoading, setInscLoading] = useState(false);
 
   // Contracts
@@ -155,8 +167,17 @@ export function useAdminDashboard() {
         avance: Number(inscForm.avance),
         dateObtentionPermisB: isPermisLourd ? inscForm.dateObtentionPermisB : undefined,
         numeroPermisB: isPermisLourd ? inscForm.numeroPermisB : undefined,
+        // Champs historiques
+        dejaInscrit: inscForm.dejaInscrit,
+        soldeInitial: Number(inscForm.soldeInitial),
+        dateInscriptionReelle: inscForm.dateInscriptionReelle || undefined,
+        dateDebutContrat: inscForm.dateDebutContrat || undefined,
+        statutInitial: inscForm.statutInitial
       });
-      setInscForm({ prenom: '', nom: '', cin: '', telephone: '', email: '', dateNaissance: '', adresse: '', login: '', motDePasse: '', moniteurId: '', formateurCodeId: '', permisId: '', tarifConduite: '50', tarifCode: '30', avance: '', dateObtentionPermisB: '', numeroPermisB: '' });
+      setInscForm({
+        prenom: '', nom: '', cin: '', telephone: '', email: '', dateNaissance: '', adresse: '', login: '', motDePasse: '', moniteurId: '', formateurCodeId: '', permisId: '', tarifConduite: '50', tarifCode: '30', avance: '', dateObtentionPermisB: '', numeroPermisB: '',
+        dejaInscrit: false, soldeInitial: '0', dateInscriptionReelle: '', dateDebutContrat: '', statutInitial: 'EN_FORMATION'
+      });
       toast.success('Candidat inscrit avec succès !'); loadData();
       setActiveTab('liste-eleves');
     } catch (err: any) { toast.error(err.response?.data?.message || 'Erreur lors de l\'inscription'); } finally { setInscLoading(false); }

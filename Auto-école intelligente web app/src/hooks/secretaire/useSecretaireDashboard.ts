@@ -31,7 +31,13 @@ export function useSecretaireDashboard() {
     dateNaissance: '', adresse: '', login: '', motDePasse: '', 
     moniteurId: '', formateurCodeId: '', permisId: '', 
     tarifConduite: '50', tarifCode: '30', avance: '', 
-    dateObtentionPermisB: '', numeroPermisB: '' 
+    dateObtentionPermisB: '', numeroPermisB: '',
+    // Historique
+    dejaInscrit: false,
+    soldeInitial: '0',
+    dateInscriptionReelle: '',
+    dateDebutContrat: '',
+    statutInitial: 'EN_FORMATION'
   });
   const [inscLoading, setInscLoading] = useState(false);
 
@@ -209,26 +215,29 @@ export function useSecretaireDashboard() {
     setInscLoading(true);
     try {
       await inscriptionService.inscrire({
-        prenom: inscForm.prenom, nom: inscForm.nom, cin: inscForm.cin,
-        telephone: inscForm.telephone, email: inscForm.email,
-        dateNaissance: inscForm.dateNaissance || undefined,
-        adresse: inscForm.adresse,
-        login: inscForm.login, motDePasse: inscForm.motDePasse,
+        ...inscForm,
         moniteurId: Number(inscForm.moniteurId), 
         formateurCodeId: inscForm.formateurCodeId ? Number(inscForm.formateurCodeId) : undefined,
         permisId: Number(inscForm.permisId),
-        tarifSeanceConduite: inscForm.tarifConduite ? Number(inscForm.tarifConduite) : undefined,
-        tarifSeanceCode: inscForm.tarifCode ? Number(inscForm.tarifCode) : undefined,
-        avance: inscForm.avance ? Number(inscForm.avance) : undefined,
-        dateObtentionPermisB: isPermisLourd && inscForm.dateObtentionPermisB ? inscForm.dateObtentionPermisB : undefined,
-        numeroPermisB: isPermisLourd && inscForm.numeroPermisB ? inscForm.numeroPermisB : undefined,
+        tarifSeanceConduite: Number(inscForm.tarifConduite),
+        tarifSeanceCode: Number(inscForm.tarifCode),
+        avance: Number(inscForm.avance),
+        dateObtentionPermisB: isPermisLourd ? inscForm.dateObtentionPermisB : undefined,
+        numeroPermisB: isPermisLourd ? inscForm.numeroPermisB : undefined,
+        // Champs historiques
+        dejaInscrit: inscForm.dejaInscrit,
+        soldeInitial: Number(inscForm.soldeInitial),
+        dateInscriptionReelle: inscForm.dateInscriptionReelle || undefined,
+        dateDebutContrat: inscForm.dateDebutContrat || undefined,
+        statutInitial: inscForm.statutInitial
       });
       setInscForm({ 
         prenom: '', nom: '', cin: '', telephone: '', email: '', 
         dateNaissance: '', adresse: '', login: '', motDePasse: '', 
         moniteurId: '', formateurCodeId: '', permisId: '', 
         tarifConduite: '50', tarifCode: '30', avance: '', 
-        dateObtentionPermisB: '', numeroPermisB: '' 
+        dateObtentionPermisB: '', numeroPermisB: '',
+        dejaInscrit: false, soldeInitial: '0', dateInscriptionReelle: '', dateDebutContrat: '', statutInitial: 'EN_FORMATION'
       });
       toast.success('Candidat inscrit avec succès !'); 
       loadData();

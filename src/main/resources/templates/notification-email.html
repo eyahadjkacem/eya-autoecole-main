@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; margin: 0; padding: 0; }
+        .container { max-width: 600px; margin: 20px auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .header { background-color: #2c3e50; color: #ffffff; padding: 30px; text-align: center; }
+        .header h1 { margin: 0; font-size: 24px; letter-spacing: 1px; }
+        .content { padding: 40px; color: #333333; line-height: 1.6; }
+        .content h2 { color: #2c3e50; margin-top: 0; }
+        .notification-box { background-color: #f9f9f9; border-left: 4px solid #3498db; padding: 20px; margin: 25px 0; border-radius: 0 4px 4px 0; }
+        .footer { background-color: #f4f7f6; color: #7f8c8d; padding: 20px; text-align: center; font-size: 12px; }
+        .btn { display: inline-block; padding: 12px 25px; background-color: #3498db; color: #ffffff; text-decoration: none; border-radius: 5px; font-weight: bold; margin-top: 20px; }
+        .date { color: #95a5a6; font-size: 14px; margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚗 GESTION AUTO-ÉCOLE</h1>
+        </div>
+        <div class="content">
+            <p>Bonjour <strong th:text="${nomClient}">Utilisateur</strong>,</p>
+            <p>Vous avez reçu une nouvelle notification concernant votre compte :</p>
+            
+            <div class="notification-box">
+                <div class="date" th:text="${date}">15/05/2026 à 14:00</div>
+                <h2 th:text="${titre}">Titre de la notification</h2>
+                <p th:text="${message}">Message de la notification détaillée ici...</p>
+            </div>
+
+            <p>Pour plus de détails, connectez-vous à votre espace personnel :</p>
+            <div style="text-align: center;">
+                <a th:href="${appLink}" class="btn">Accéder à mon espace</a>
+            </div>
+            
+            <p style="margin-top: 30px;">Cordialement,<br>L'équipe de votre Auto-École.</p>
+        </div>
+        <div class="footer">
+            &copy; 2026 Gestion Auto-École Inteligente. Tous droits réservés.<br>
+            Ceci est un message automatique, merci de ne pas y répondre.
+        </div>
+    </div>
+</body>
+</html>

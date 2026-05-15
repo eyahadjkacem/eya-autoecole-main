@@ -1,5 +1,5 @@
 import React from 'react';
-import { UserCheck, User, CreditCard, Phone, Mail, Calendar, MapPin, Shield, Lock, Award, Users, ChevronDown, DollarSign, UserPlus, RefreshCw, CheckCircle, Eye, Download, XCircle, Trash2, Upload } from 'lucide-react';
+import { UserCheck, User, CreditCard, Phone, Mail, Calendar, MapPin, Shield, Lock, Award, Users, ChevronDown, DollarSign, UserPlus, RefreshCw, CheckCircle, Eye, Download, XCircle, Trash2, Upload, Clock } from 'lucide-react';
 import { PermisDTO } from '../../../services/permisService';
 import { EmployeDTO } from '../../../services/employeService';
 import { EleveDTO } from '../../../services/eleveService';
@@ -49,6 +49,29 @@ export function CandidatsTab({
           <h2 className="text-3xl font-black text-gray-900">Nouvelle Inscription</h2>
           <p className="text-gray-500">Enregistrez un nouveau candidat dans le système</p>
         </div>
+      </div>
+
+      <div className="flex bg-gray-100 p-1 rounded-2xl mb-8 max-w-md mx-auto shadow-inner">
+        <button 
+          type="button"
+          onClick={() => setInscForm((p: any) => ({ ...p, dejaInscrit: false }))}
+          className={`flex-1 py-3 text-sm font-bold rounded-xl transition-all duration-300 ${!inscForm.dejaInscrit ? 'bg-white shadow-md text-purple-600 scale-[1.02]' : 'text-gray-500 hover:text-gray-700'}`}
+        >
+          <div className="flex items-center justify-center gap-2">
+            <UserPlus className="w-4 h-4" />
+            Nouvel Élève
+          </div>
+        </button>
+        <button 
+          type="button"
+          onClick={() => setInscForm((p: any) => ({ ...p, dejaInscrit: true }))}
+          className={`flex-1 py-3 text-sm font-bold rounded-xl transition-all duration-300 ${inscForm.dejaInscrit ? 'bg-white shadow-md text-purple-600 scale-[1.02]' : 'text-gray-500 hover:text-gray-700'}`}
+        >
+          <div className="flex items-center justify-center gap-2">
+            <Clock className="w-4 h-4" />
+            Déjà Inscrit (Historique)
+          </div>
+        </button>
       </div>
 
       <form onSubmit={handleInscription} className="space-y-6">
@@ -113,7 +136,7 @@ export function CandidatsTab({
                 <input type="date" value={inscForm.dateNaissance} onChange={e => setInscForm((p: any) => ({ ...p, dateNaissance: e.target.value }))} className={`${inp} pl-11`} />
               </div>
             </div>
-            <div className="space-y-2">
+            <div className="space-y-2 md:col-span-3">
               <label className="text-xs font-bold text-gray-400 uppercase ml-1">Adresse</label>
               <div className="relative group">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400 group-focus-within:text-purple-600 transition-colors">
@@ -232,13 +255,81 @@ export function CandidatsTab({
           </div>
         </div>
 
+        {/* SECTION HISTORIQUE */}
+        {inscForm.dejaInscrit && (
+          <div className="bg-white rounded-3xl shadow-sm border border-indigo-100 overflow-hidden transition-all hover:shadow-md animate-in slide-in-from-top-4 duration-500">
+            <div className="px-8 py-5 bg-indigo-50/50 border-b border-indigo-100 flex items-center gap-3">
+              <div className="p-2 bg-indigo-100 rounded-lg">
+                <Clock className="w-5 h-5 text-indigo-600" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-gray-900 uppercase tracking-widest">Historique de Formation</h3>
+                <p className="text-indigo-600/60 text-[10px] font-bold uppercase tracking-tighter">Données antérieures au logiciel</p>
+              </div>
+            </div>
+            <div className="p-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-gray-400 uppercase ml-1">Date d'inscription réelle</label>
+                <div className="relative group">
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400 group-focus-within:text-indigo-600 transition-colors">
+                    <Calendar className="w-4 h-4" />
+                  </div>
+                  <input type="date" value={inscForm.dateInscriptionReelle} onChange={e => setInscForm((p: any) => ({ ...p, dateInscriptionReelle: e.target.value }))}
+                    className={`${inp} pl-11`} />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-gray-400 uppercase ml-1">Date début contrat</label>
+                <div className="relative group">
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400 group-focus-within:text-indigo-600 transition-colors">
+                    <Calendar className="w-4 h-4" />
+                  </div>
+                  <input type="date" value={inscForm.dateDebutContrat} onChange={e => setInscForm((p: any) => ({ ...p, dateDebutContrat: e.target.value }))}
+                    className={`${inp} pl-11`} />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-gray-400 uppercase ml-1">Solde Initial (TND)</label>
+                <div className="relative group">
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400 group-focus-within:text-indigo-600 transition-colors">
+                    <DollarSign className="w-4 h-4" />
+                  </div>
+                  <input type="number" value={inscForm.soldeInitial} onChange={e => setInscForm((p: any) => ({ ...p, soldeInitial: e.target.value }))}
+                    className={`${inp} pl-11`} placeholder="0" />
+                </div>
+                <p className="text-[10px] text-gray-400 font-medium italic">Négatif = Dette | Positif = Crédit</p>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-gray-400 uppercase ml-1">Statut Actuel</label>
+                <div className="relative group">
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400 group-focus-within:text-indigo-600 transition-colors">
+                    <Shield className="w-4 h-4" />
+                  </div>
+                  <select value={inscForm.statutInitial} onChange={e => setInscForm((p: any) => ({ ...p, statutInitial: e.target.value }))}
+                    className={`${inp} pl-11 appearance-none`}>
+                    <option value="EN_FORMATION">En formation</option>
+                    <option value="CODE_REUSSI">Code Réussi</option>
+                    <option value="CIRCULATION_REUSSIE">Circulation Réussie</option>
+                    <option value="PARK_REUSSI">Park Réussi</option>
+                    <option value="PERMIS_OBTENU">Permis Obtenu</option>
+                  </select>
+                  <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-gray-400">
+                    <ChevronDown className="w-4 h-4" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Section 3: Finance */}
         <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden transition-all hover:shadow-md">
           <div className="px-8 py-4 bg-gray-50/50 border-b border-gray-100 flex items-center gap-2">
             <DollarSign className="w-4 h-4 text-purple-600" />
             <h3 className="text-sm font-bold text-gray-900 uppercase tracking-widest">Conditions Financières</h3>
           </div>
-          <div className="p-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="p-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <div className="space-y-2">
               <label className="text-xs font-bold text-gray-400 uppercase ml-1">Tarif Conduite (TND)</label>
               <div className="relative group">
@@ -257,15 +348,17 @@ export function CandidatsTab({
                 <input type="number" step="0.001" value={inscForm.tarifCode} onChange={e => setInscForm((p: any) => ({ ...p, tarifCode: e.target.value }))} className={`${inp} pl-11`} />
               </div>
             </div>
-            <div className="space-y-2">
-              <label className="text-xs font-bold text-gray-400 uppercase ml-1">Montant Avancé (TND)</label>
-              <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400 group-focus-within:text-purple-600 transition-colors">
-                  <CreditCard className="w-4 h-4" />
+            {!inscForm.dejaInscrit && (
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-gray-400 uppercase ml-1">Montant Avancé (TND)</label>
+                <div className="relative group">
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400 group-focus-within:text-purple-600 transition-colors">
+                    <CreditCard className="w-4 h-4" />
+                  </div>
+                  <input type="number" value={inscForm.avance} onChange={e => setInscForm((p: any) => ({ ...p, avance: e.target.value }))} className={`${inp} pl-11`} placeholder="0" />
                 </div>
-                <input type="number" value={inscForm.avance} onChange={e => setInscForm((p: any) => ({ ...p, avance: e.target.value }))} className={`${inp} pl-11`} placeholder="0" />
               </div>
-            </div>
+            )}
           </div>
         </div>
 
@@ -274,9 +367,9 @@ export function CandidatsTab({
             {inscLoading ? (
               <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
             ) : (
-              <UserPlus className="w-5 h-5 group-hover:scale-110 transition-transform" />
+              inscForm.dejaInscrit ? <Clock className="w-5 h-5 group-hover:scale-110 transition-transform" /> : <UserPlus className="w-5 h-5 group-hover:scale-110 transition-transform" />
             )}
-            {inscLoading ? 'Inscription en cours...' : 'Inscrire le Candidat'}
+            {inscLoading ? 'Inscription en cours...' : (inscForm.dejaInscrit ? 'Enregistrer l\'Historique' : 'Inscrire le Candidat')}
           </button>
         </div>
       </form>
@@ -333,6 +426,7 @@ export function CandidatsTab({
 
                        <div className="flex items-center justify-center gap-1 pt-2">
                          <button 
+                           type="button"
                            onClick={() => handleViewDoc(existingDoc.id)}
                            className="p-1.5 text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
                            title="Voir le document"
@@ -341,6 +435,7 @@ export function CandidatsTab({
                          </button>
 
                          <button 
+                           type="button"
                            onClick={() => handleDownload(existingDoc.id, existingDoc.nomDoc)}
                            className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                            title="Télécharger"
@@ -350,6 +445,7 @@ export function CandidatsTab({
                          
                          {existingDoc.statut !== 'VALIDATED' && (
                            <button 
+                             type="button"
                              onClick={() => handleValiderDoc(existingDoc.id)}
                              className="p-1.5 text-green-600 hover:bg-green-50 rounded-lg transition-colors"
                              title="Valider"
@@ -360,6 +456,7 @@ export function CandidatsTab({
 
                          {existingDoc.statut !== 'REJECTED' && (
                            <button 
+                             type="button"
                              onClick={() => {
                                setSelectedDocToReject(existingDoc.id);
                                setShowRejectModal(true);
@@ -372,6 +469,7 @@ export function CandidatsTab({
                          )}
 
                          <button 
+                           type="button"
                            onClick={() => handleDeleteDocument(existingDoc.id)}
                            className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                            title="Supprimer"

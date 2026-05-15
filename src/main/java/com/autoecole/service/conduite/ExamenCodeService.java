@@ -39,6 +39,10 @@ public class ExamenCodeService implements IExamenCodeService {
             throw new BusinessRuleException("Un examen est déjà planifié pour ce contrat. Veuillez le modifier ou l'annuler d'abord.");
         }
 
+        if (contrat.getStatut() == StatutContrat.CODE_REUSSI || contrat.getStatut() == StatutContrat.CIRCULATION_REUSSIE || contrat.getStatut() == StatutContrat.PARK_REUSSI || contrat.getStatut() == StatutContrat.PERMIS_OBTENU) {
+            throw new BusinessRuleException("Cet élève a déjà réussi son examen de code pour ce contrat.");
+        }
+
         if (request.getDateExamen() == null || request.getHeureExamen() == null) {
             throw new BusinessRuleException("La date et l'heure de l'examen sont obligatoires.");
         }

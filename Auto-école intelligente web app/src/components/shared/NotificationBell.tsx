@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Bell, Check, Clock } from 'lucide-react';
+import { Bell, Check, Clock, Mail } from 'lucide-react';
 import { notificationService, NotificationDTO } from '../../services/notificationService';
 
 export function NotificationBell() {
@@ -111,9 +111,17 @@ export function NotificationBell() {
                   <p className="text-xs text-gray-600 leading-relaxed mb-2">
                     {notif.message}
                   </p>
-                  <div className="flex items-center gap-1.5 text-[10px] text-gray-400 font-medium">
-                    <Clock className="w-3 h-3" />
-                    {formatDate(notif.dateCreation)}
+                  <div className="flex items-center justify-between mt-2">
+                    <div className="flex items-center gap-1.5 text-[10px] text-gray-400 font-medium">
+                      <Clock className="w-3 h-3" />
+                      {formatDate(notif.dateCreation)}
+                    </div>
+                    {notif.emailEnvoye && (
+                      <div className="flex items-center gap-1 text-[10px] text-green-600 font-bold bg-green-50 px-1.5 py-0.5 rounded border border-green-100" title="Email de notification envoyé">
+                        <Mail className="w-2.5 h-2.5" />
+                        <span>Email envoyé</span>
+                      </div>
+                    )}
                   </div>
                 </div>
               ))

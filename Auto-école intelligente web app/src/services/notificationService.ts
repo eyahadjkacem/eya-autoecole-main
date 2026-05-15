@@ -5,6 +5,7 @@ export interface NotificationDTO {
   titre: string;
   message: string;
   lu: boolean;
+  emailEnvoye: boolean;
   dateCreation: string;
 }
 

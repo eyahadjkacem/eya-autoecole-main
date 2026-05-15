@@ -33,6 +33,7 @@ public class EmployeService implements IEmployeService {
     private final SeanceCodeRepository seanceCodeRepository;
     private final VehiculeRepository vehiculeRepository;
     private final AffectationVehiculeRepository affectationVehiculeRepository;
+    private final UtilisateurRepository utilisateurRepository;
     private final PasswordEncoder passwordEncoder;
     private final INotificationService notificationService;
 
@@ -69,6 +70,12 @@ public class EmployeService implements IEmployeService {
     public EmployeResponse createEmploye(EmployeRequest request) {
         if (compteRepository.existsByLogin(request.getLogin())) {
             throw new BusinessRuleException("Un compte avec ce login existe déjà");
+        }
+        if (utilisateurRepository.existsByCin(request.getCin())) {
+            throw new BusinessRuleException("Un utilisateur avec ce CIN existe déjà");
+        }
+        if (request.getEmail() != null && !request.getEmail().isBlank() && utilisateurRepository.existsByEmail(request.getEmail())) {
+            throw new BusinessRuleException("Cet email est déjà utilisé par un autre utilisateur");
         }
 
         Compte compte = Compte.builder()
@@ -111,6 +118,18 @@ public class EmployeService implements IEmployeService {
         employe.setCompte(compte);
 
         Employe saved = saveEmploye(employe, request.getRole());
+
+        // Envoyer la notification de bienvenue avec les identifiants
+        String message = String.format(
+            "Bienvenue %s %s ! Votre compte %s a été créé avec succès.\n\n" +
+            "Voici vos identifiants pour accéder à votre espace :\n" +
+            "Login : %s\n" +
+            "Mot de passe : %s\n\n" +
+            "Vous pouvez vous connecter à l'adresse : http://localhost:5173",
+            saved.getPrenom(), saved.getNom(), request.getRole().name(), request.getLogin(), request.getMotDePasse()
+        );
+        notificationService.saveAndNotify(compte, "Activation de votre compte 🔑", message);
+
         return EmployeMapper.toResponse(saved);
     }
 

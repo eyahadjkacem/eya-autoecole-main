@@ -73,6 +73,13 @@ export interface InscriptionRequest {
   avance?: number;
   dateObtentionPermisB?: string;
   numeroPermisB?: string;
+  dejaInscrit?: boolean;
+  soldeInitial?: number;
+  dateInscriptionReelle?: string;
+  dateDebutContrat?: string;
+  statutInitial?: string;
+  examenCodeReussi?: boolean;
+  examenConduiteReussi?: boolean;
 }
 
 export const inscriptionService = {

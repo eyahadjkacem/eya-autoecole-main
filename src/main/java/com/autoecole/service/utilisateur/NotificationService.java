@@ -25,6 +25,7 @@ public class NotificationService implements INotificationService {
     private final NotificationRepository notificationRepository;
     private final com.autoecole.repository.CompteRepository compteRepository;
     private final com.autoecole.repository.SecretaireRepository secretaireRepository;
+    private final org.springframework.context.ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public void saveAndNotify(Compte compte, String titre, String message) {
@@ -35,8 +36,12 @@ public class NotificationService implements INotificationService {
                 .message(message)
                 .lu(false)
                 .build();
-        notificationRepository.save(notification);
+        
+        Notification savedNotification = notificationRepository.save(notification);
         log.info("🔔 [NOTIFICATION] À: {} | Titre: {} | Message: {}", compte.getLogin(), titre, message);
+        
+        // Publier l'événement pour l'envoi d'email asynchrone
+        eventPublisher.publishEvent(new com.autoecole.event.NotificationCreatedEvent(this, savedNotification));
     }
 
     @Transactional(readOnly = true)
@@ -47,6 +52,7 @@ public class NotificationService implements INotificationService {
                         .titre(n.getTitre())
                         .message(n.getMessage())
                         .lu(n.isLu())
+                        .emailEnvoye(n.isEmailEnvoye())
                         .dateCreation(n.getDateCreation())
                         .build())
                 .collect(Collectors.toList());

@@ -54,4 +54,6 @@ public class ContratResponse {
 
     private LocalDate dateObtentionPermisB;
     private String numeroPermisB;
+    private BigDecimal soldeInitial;
+    private LocalDate dateDebutContrat;
 }

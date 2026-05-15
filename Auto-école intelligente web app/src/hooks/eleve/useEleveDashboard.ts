@@ -74,7 +74,9 @@ export function useEleveDashboard() {
       ]);
       setEleve(eleveData);
       setDocuments(docsData);
-      const activeContrats = contratsData.filter((c: ContratDTO) => c.statut === 'ACTIF' || c.statut === 'INSCRIT' || c.statut === 'EN_FORMATION');
+      const activeContrats = contratsData.filter((c: ContratDTO) => 
+        ['ACTIF', 'INSCRIT', 'EN_FORMATION', 'CODE_REUSSI', 'CIRCULATION_REUSSIE', 'PARK_REUSSI', 'PERMIS_OBTENU'].includes(c.statut)
+      );
       setAllContrats(activeContrats);
 
       // Si un contrat est déjà sélectionné, on essaie de le garder, sinon on prend le premier actif

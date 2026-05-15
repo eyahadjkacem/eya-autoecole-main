@@ -12,5 +12,6 @@ public class NotificationResponse {
     private String titre;
     private String message;
     private boolean lu;
+    private boolean emailEnvoye;
     private LocalDateTime dateCreation;
 }

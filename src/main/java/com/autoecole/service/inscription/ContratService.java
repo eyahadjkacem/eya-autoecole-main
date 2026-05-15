@@ -102,7 +102,9 @@ public class ContratService implements IContratService {
                 .permis(permis)
                 .tarifSeanceConduite(request.getTarifSeanceConduite())
                 .tarifSeanceCode(request.getTarifSeanceCode())
-                .statut(StatutContrat.INSCRIT)
+                .statut(request.getStatut() != null ? request.getStatut() : StatutContrat.INSCRIT)
+                .soldeInitial(request.getSoldeInitial() != null ? request.getSoldeInitial() : BigDecimal.ZERO)
+                .dateDebutContrat(request.getDateDebutContrat() != null ? request.getDateDebutContrat() : LocalDate.now())
                 .dateObtentionPermisB(request.getDateObtentionPermisB())
                 .numeroPermisB(request.getNumeroPermisB())
                 .build();
@@ -158,7 +160,15 @@ public class ContratService implements IContratService {
         contrat.setPermis(permis);
         contrat.setTarifSeanceConduite(request.getTarifSeanceConduite());
         contrat.setTarifSeanceCode(request.getTarifSeanceCode());
-        contrat.setStatut(StatutContrat.INSCRIT);
+        if (request.getStatut() != null) {
+            contrat.setStatut(request.getStatut());
+        }
+        if (request.getSoldeInitial() != null) {
+            contrat.setSoldeInitial(request.getSoldeInitial());
+        }
+        if (request.getDateDebutContrat() != null) {
+            contrat.setDateDebutContrat(request.getDateDebutContrat());
+        }
 
         return toResponse(contratRepository.save(contrat));
     }
@@ -288,7 +298,9 @@ public class ContratService implements IContratService {
                 .map(Depense::getMontant)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         
-        return totalPaye.subtract(totalRembourse).subtract(montantTotal);
+        BigDecimal soldeInitial = contrat.getSoldeInitial() != null ? contrat.getSoldeInitial() : BigDecimal.ZERO;
+        
+        return soldeInitial.add(totalPaye).subtract(totalRembourse).subtract(montantTotal);
     }
 
     private BigDecimal calculateMontantTotal(Contrat c) {
@@ -435,6 +447,8 @@ public class ContratService implements IContratService {
                 .formateurCodeNom(c.getFormateurCode() != null ? c.getFormateurCode().getPrenom() + " " + c.getFormateurCode().getNom() : null)
                 .dateObtentionPermisB(c.getDateObtentionPermisB())
                 .numeroPermisB(c.getNumeroPermisB())
+                .soldeInitial(c.getSoldeInitial())
+                .dateDebutContrat(c.getDateDebutContrat())
                 .build();
     }
 }
