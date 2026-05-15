@@ -1,0 +1,54 @@
+import React from 'react';
+import { XCircle, AlertCircle } from 'lucide-react';
+import { Modal } from '../../shared/Modal';
+
+interface RefusalModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  reason: string;
+  setReason: (reason: string) => void;
+  onConfirm: () => void;
+}
+
+export function RefusalModal({ isOpen, onClose, reason, setReason, onConfirm }: RefusalModalProps) {
+  return (
+    <Modal isOpen={isOpen} onClose={onClose} title="Refuser la demande">
+      <div className="space-y-6">
+        <div className="bg-red-50 p-4 rounded-xl flex items-center gap-3 border border-red-100">
+          <XCircle className="w-6 h-6 text-red-600" />
+          <p className="text-sm text-red-700 font-medium">
+            Voulez-vous vraiment refuser cette demande ? L'élève pourra proposer un autre créneau.
+          </p>
+        </div>
+
+        <div>
+          <label className="block text-sm font-bold text-gray-700 mb-2">
+            Raison du refus (optionnel)
+          </label>
+          <textarea
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            className="w-full px-4 py-3 bg-gray-50 border border-transparent rounded-xl focus:bg-white focus:ring-2 focus:ring-red-500 outline-none transition resize-none"
+            rows={3}
+            placeholder="Ex: Véhicule indisponible, Contre-temps..."
+          ></textarea>
+        </div>
+
+        <div className="flex gap-3">
+          <button
+            onClick={onConfirm}
+            className="flex-1 bg-red-600 text-white py-3 rounded-xl font-bold hover:bg-red-700 transition shadow-lg"
+          >
+            Confirmer le refus
+          </button>
+          <button
+            onClick={onClose}
+            className="flex-1 bg-gray-100 text-gray-600 py-3 rounded-xl font-bold hover:bg-gray-200 transition"
+          >
+            Annuler
+          </button>
+        </div>
+      </div>
+    </Modal>
+  );
+}

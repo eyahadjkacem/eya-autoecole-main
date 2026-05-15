@@ -46,7 +46,7 @@ Notre système permet au moniteur de :
 *   **S'authentifier** via un token JWT.
 *   **Gérer son emploi du temps** : consulter son planning hebdomadaire avec l'ensemble des séances de conduite confirmées.
 *   **Suivre sa cohorte d'élèves** : visualiser la liste de ses élèves assignés, leur progression (heures effectuées) et leur statut de contrat.
-*   **Visualiser le solde financier** : le dossier de l'élève affiche son solde dynamique (dette potentielle) pour aider le moniteur à la prise de décision.
+*   **Être alerté sur le solde financier** : lors de la création ou planification d'une séance, le moniteur est informé automatiquement si l'élève est en situation de dette.
 *   **Traiter les demandes de séances (Workflow de négociation)** avec 3 actions possibles :
     1.  *Approuver* : la séance est confirmée et verrouillée dans le calendrier.
     2.  *Refuser* : la demande est rejetée (avec saisie obligatoire d'une raison).
