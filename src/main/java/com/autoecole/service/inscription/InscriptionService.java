@@ -98,7 +98,6 @@ public class InscriptionService implements IInscriptionService {
         contratRequest.setTarifSeanceCode(request.getTarifSeanceCode());
         contratRequest.setFormateurCodeId(request.getFormateurCodeId());
         contratRequest.setDateObtentionPermisB(request.getDateObtentionPermisB());
-        contratRequest.setNumeroPermisB(request.getNumeroPermisB());
         
         // Paramètres historiques
         if (request.isDejaInscrit()) {

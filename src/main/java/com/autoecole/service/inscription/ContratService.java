@@ -89,9 +89,17 @@ public class ContratService implements IContratService {
                     .orElseThrow(() -> new ResourceNotFoundException("FormateurCode", "id", request.getFormateurCodeId()));
         }
 
-        // Vérification des règles métier (âge et permis B préalable)
+        // 1. Enregistrement de la date de permis B sur l'élève (si fournie)
+        // On le fait AVANT la validation pour que l'info soit mémorisée
+        if (request.getDateObtentionPermisB() != null) {
+            eleve.setDateObtentionPermisB(request.getDateObtentionPermisB());
+            eleveRepository.save(eleve); 
+        }
+
+        // 2. Vérification rigoureuse des règles métier (âge et permis B préalable)
         validateNouveauContrat(eleve, permis, request.getDateObtentionPermisB());
 
+        // 3. Création du contrat
         String numero = "C-" + LocalDate.now().getYear() + "-" + String.format("%03d", contratRepository.count() + 1);
 
         Contrat contrat = Contrat.builder()
@@ -102,11 +110,9 @@ public class ContratService implements IContratService {
                 .permis(permis)
                 .tarifSeanceConduite(request.getTarifSeanceConduite())
                 .tarifSeanceCode(request.getTarifSeanceCode())
-                .statut(request.getStatut() != null ? request.getStatut() : StatutContrat.INSCRIT)
+                .statut(request.getStatut() != null ? request.getStatut() : StatutContrat.EN_FORMATION)
                 .soldeInitial(request.getSoldeInitial() != null ? request.getSoldeInitial() : BigDecimal.ZERO)
                 .dateDebutContrat(request.getDateDebutContrat() != null ? request.getDateDebutContrat() : LocalDate.now())
-                .dateObtentionPermisB(request.getDateObtentionPermisB())
-                .numeroPermisB(request.getNumeroPermisB())
                 .build();
 
         return toResponse(contratRepository.save(contrat));
@@ -170,6 +176,10 @@ public class ContratService implements IContratService {
             contrat.setDateDebutContrat(request.getDateDebutContrat());
         }
 
+        if (request.getDateObtentionPermisB() != null) {
+            contrat.getEleve().setDateObtentionPermisB(request.getDateObtentionPermisB());
+        }
+
         return toResponse(contratRepository.save(contrat));
     }
 
@@ -184,6 +194,13 @@ public class ContratService implements IContratService {
     }
 
     @Transactional
+    public void archive(Long id) {
+        Contrat contrat = findById(id);
+        contrat.setStatut(StatutContrat.ARCHIVE);
+        contratRepository.save(contrat);
+    }
+
+    @Transactional
     public ContratResponse updateStatut(Long id, StatutContrat nouveauStatut) {
         Contrat contrat = findById(id);
         if (contrat.getStatut().isTermine()) {
@@ -194,7 +211,7 @@ public class ContratService implements IContratService {
         if (nouveauStatut == StatutContrat.PARK_REUSSI) {
             contrat.setStatut(StatutContrat.PERMIS_OBTENU);
             if ("B".equalsIgnoreCase(contrat.getPermis().getCode())) {
-                contrat.setDateObtentionPermisB(LocalDate.now());
+                contrat.getEleve().setDateObtentionPermisB(LocalDate.now());
             }
             notificationService.notifierPermisObtenu(contrat.getEleve(), contrat.getPermis().getLibelle());
         } else {
@@ -208,23 +225,21 @@ public class ContratService implements IContratService {
      * Récupère la date d'obtention du permis B pour un élève
      */
     public LocalDate getDateObtentionPermisB(Eleve eleve) {
+        if (eleve.getDateObtentionPermisB() != null) {
+            return eleve.getDateObtentionPermisB();
+        }
+
         // Chercher un contrat PERMIS_OBTENU pour permis B dans l'auto-école
         var permisBContrat = contratRepository.findFirstByEleveIdAndPermisCodeAndStatut(
                 eleve.getId(), "B", StatutContrat.PERMIS_OBTENU);
 
         if (permisBContrat.isPresent()) {
             Contrat contrat = permisBContrat.get();
-            if (contrat.getDateObtentionPermisB() != null) return contrat.getDateObtentionPermisB();
             if (contrat.getUpdatedAt() != null) return contrat.getUpdatedAt().toLocalDate();
             return null;
         }
 
-        // Sinon, chercher un contrat de permis lourd qui aurait la date saisie manuellement
-        return contratRepository.findByEleveId(eleve.getId()).stream()
-                .filter(c -> c.getDateObtentionPermisB() != null)
-                .map(Contrat::getDateObtentionPermisB)
-                .findFirst()
-                .orElse(null);
+        return null;
     }
 
     /**
@@ -243,17 +258,22 @@ public class ContratService implements IContratService {
         // 2. Vérifier la règle des "2 ans de Permis B préalable" pour les permis lourds
         List<String> permisLourds = List.of("C", "C+E", "D", "D+E", "B+E");
         if (permisLourds.contains(permis.getCode().toUpperCase())) {
-            LocalDate datePermisB = dateSaisiePermisB != null ? dateSaisiePermisB : getDateObtentionPermisB(eleve);
+            LocalDate datePermisB = dateSaisiePermisB != null ? dateSaisiePermisB : eleve.getDateObtentionPermisB();
+            
             if (datePermisB == null) {
                 throw new BusinessRuleException(
-                    "Aucun permis B n'a été trouvé dans l'historique de l'élève. " +
-                    "Veuillez saisir la date d'obtention manuellement lors de l'inscription pour les permis lourds."
+                    "L'obtention du permis B est obligatoire pour s'inscrire à un permis lourd (" + permis.getLibelle() + ")."
                 );
             }
-            if (datePermisB.isAfter(LocalDate.now().minusYears(2))) {
+
+            // Calcul précis de l'ancienneté (doit être >= 2 ans)
+            long anneesAnciennete = java.time.Period.between(datePermisB, LocalDate.now()).getYears();
+            
+            if (anneesAnciennete < 2) {
                 throw new BusinessRuleException(
-                    String.format("Le permis B doit être obtenu depuis au moins 2 ans pour postuler au permis %s. " +
-                                  "Obtenu le %s (délai insuffisant).", permis.getLibelle(), datePermisB)
+                    String.format("L'élève n'a que %d an(s) d'ancienneté de permis B. " +
+                    "Il faut minimum 2 ans pour s'inscrire au permis %s.", 
+                    anneesAnciennete, permis.getLibelle())
                 );
             }
         }
@@ -445,8 +465,7 @@ public class ContratService implements IContratService {
                 .permisLibelle(c.getPermis() != null ? c.getPermis().getLibelle() : null)
                 .formateurCodeId(c.getFormateurCode() != null ? c.getFormateurCode().getId() : null)
                 .formateurCodeNom(c.getFormateurCode() != null ? c.getFormateurCode().getPrenom() + " " + c.getFormateurCode().getNom() : null)
-                .dateObtentionPermisB(c.getDateObtentionPermisB())
-                .numeroPermisB(c.getNumeroPermisB())
+                .dateObtentionPermisB(c.getEleve() != null ? c.getEleve().getDateObtentionPermisB() : null)
                 .soldeInitial(c.getSoldeInitial())
                 .dateDebutContrat(c.getDateDebutContrat())
                 .build();

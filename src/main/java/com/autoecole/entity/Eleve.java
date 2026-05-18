@@ -23,6 +23,8 @@ public class Eleve extends Utilisateur {
     @Column(nullable = false)
     private StatutEleve statut = StatutEleve.ACTIF;
 
+    private LocalDate dateObtentionPermisB;
+
     @JsonIgnore
     @OneToMany(mappedBy = "eleve", fetch = FetchType.LAZY)
     private List<Contrat> contrats = new ArrayList<>();

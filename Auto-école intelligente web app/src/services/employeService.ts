@@ -14,8 +14,10 @@ export interface EmployeDTO {
   anciennete: number;
   actif: boolean;
   specialites?: string[];
+  specialitePermisIds?: number[];
   vehiculeId?: number;
   vehiculeImmatriculation?: string;
+  login?: string;
 }
 
 export const employeService = {

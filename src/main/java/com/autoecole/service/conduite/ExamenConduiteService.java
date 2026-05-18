@@ -15,6 +15,7 @@ import com.autoecole.repository.ExamenConduiteRepository;
 import com.autoecole.repository.SeanceConduiteRepository;
 import com.autoecole.exception.BusinessRuleException;
 import java.time.LocalDateTime;
+import java.time.LocalDate;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -67,7 +68,7 @@ public class ExamenConduiteService implements IExamenConduiteService {
 
         if (type == TypeExamenConduite.CONDUITE) {
             // Pour planifier une Circulation, il faut avoir réussi le Code
-            if (statutActuel == StatutContrat.INSCRIT || statutActuel == StatutContrat.EN_FORMATION) {
+            if (statutActuel == StatutContrat.EN_FORMATION) {
                 throw new BusinessRuleException("Impossible de planifier un examen de circulation : l'élève n'a pas encore réussi son examen de code.");
             }
         } else if (type == TypeExamenConduite.PARC) {
@@ -169,7 +170,11 @@ public class ExamenConduiteService implements IExamenConduiteService {
                 if (examen.getType() == TypeExamenConduite.CONDUITE) {
                     contrat.setStatut(StatutContrat.CIRCULATION_REUSSIE);
                 } else if (examen.getType() == TypeExamenConduite.PARC) {
-                    contrat.setStatut(StatutContrat.PARK_REUSSI);
+                    contrat.setStatut(StatutContrat.PERMIS_OBTENU);
+                    if (contrat.getPermis() != null && "B".equalsIgnoreCase(contrat.getPermis().getCode())) {
+                        contrat.getEleve().setDateObtentionPermisB(LocalDate.now());
+                    }
+                    notificationService.notifierPermisObtenu(contrat.getEleve(), contrat.getPermis().getLibelle());
                 }
             } else if ("ECHOUE".equalsIgnoreCase(request.getResultat())) {
                 // Si échoué, on revient au statut précédent ou on garde EN_FORMATION

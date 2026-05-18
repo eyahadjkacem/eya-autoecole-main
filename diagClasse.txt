@@ -18,7 +18,6 @@ title Diagramme de Classes - Architecture Entreprise Complète\nSystème de Gest
 ' ==================== ENUMERATIONS ====================
 
 enum StatutEleve {
-    INSCRIT
     EN_FORMATION
     CODE_REUSSI
     CIRCULATION_REUSSIE

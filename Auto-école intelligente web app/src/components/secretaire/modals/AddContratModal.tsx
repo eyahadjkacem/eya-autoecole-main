@@ -28,7 +28,15 @@ export function AddContratModal({
       <form onSubmit={onSubmit} className="space-y-4">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">Élève *</label>
-          <select required value={contratForm.eleveId} onChange={e => setContratForm((p: any) => ({ ...p, eleveId: e.target.value }))} className={inp}>
+          <select required value={contratForm.eleveId} onChange={e => {
+            const selectedId = e.target.value;
+            const eleve = eleves.find(el => String(el.id) === selectedId);
+            setContratForm((p: any) => ({ 
+              ...p, 
+              eleveId: selectedId,
+              dateObtentionPermisB: eleve?.dateObtentionPermisB ? eleve.dateObtentionPermisB.split('T')[0] : ''
+            }));
+          }} className={inp}>
             <option value="">Sélectionner...</option>
             {eleves.map(el => <option key={el.id} value={el.id}>{el.prenom} {el.nom} (CIN: {el.cin})</option>)}
           </select>
@@ -63,6 +71,10 @@ export function AddContratModal({
           const selectedP = permisList.find(p => String(p.id) === String(contratForm.permisId));
           const isHeavy = selectedP && selectedP.code && ['C', 'C+E', 'D', 'D+E', 'B+E'].includes(selectedP.code.toUpperCase());
           if (!isHeavy) return null;
+          
+          const selectedEleve = eleves.find(el => String(el.id) === String(contratForm.eleveId));
+          const isDatePrefilled = !!(selectedEleve && selectedEleve.dateObtentionPermisB);
+
           return (
             <div className="bg-yellow-50 p-4 rounded-xl border border-yellow-200 mt-4">
               <h4 className="text-sm font-bold text-yellow-800 mb-3 flex items-center gap-2">
@@ -71,16 +83,12 @@ export function AddContratModal({
                 </svg>
                 Permis B préalable obligatoire
               </h4>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-yellow-800 mb-1">Date d'obtention *</label>
                   <input type="date" value={contratForm.dateObtentionPermisB} onChange={e => setContratForm((p: any) => ({ ...p, dateObtentionPermisB: e.target.value }))} required
-                    className="w-full px-4 py-2 border border-yellow-300 rounded-lg focus:ring-2 focus:ring-yellow-600 focus:border-transparent bg-white" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-yellow-800 mb-1">Numéro du Permis B</label>
-                  <input type="text" value={contratForm.numeroPermisB} onChange={e => setContratForm((p: any) => ({ ...p, numeroPermisB: e.target.value }))}
-                    className="w-full px-4 py-2 border border-yellow-300 rounded-lg focus:ring-2 focus:ring-yellow-600 focus:border-transparent bg-white" />
+                    disabled={isDatePrefilled}
+                    className={`w-full px-4 py-2 border border-yellow-300 rounded-lg focus:ring-2 focus:ring-yellow-600 focus:border-transparent outline-none transition-all ${isDatePrefilled ? 'bg-yellow-100/50 cursor-not-allowed text-yellow-900/60' : 'bg-white'}`} />
                 </div>
               </div>
               <p className="text-sm text-yellow-700 mt-3 font-medium">Le candidat doit détenir le permis B depuis au moins 2 ans.</p>

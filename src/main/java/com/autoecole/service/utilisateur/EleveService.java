@@ -12,6 +12,7 @@ import com.autoecole.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +25,8 @@ import java.util.stream.Collectors;
 public class EleveService implements IEleveService {
 
     private final EleveRepository eleveRepository;
+    private final CompteRepository compteRepository;
+    private final PasswordEncoder passwordEncoder;
     private final SeanceConduiteRepository seanceConduiteRepository;
     private final InscriptionSeanceRepository inscriptionSeanceRepository;
     private final NotificationService notificationService;
@@ -83,6 +86,19 @@ public class EleveService implements IEleveService {
         eleve.setTelephone(request.getTelephone());
         eleve.setDateNaissance(request.getDateNaissance());
         eleve.setAdresse(request.getAdresse());
+        eleve.setDateObtentionPermisB(request.getDateObtentionPermisB());
+
+        if (eleve.getCompte() != null) {
+            if (request.getLogin() != null && !request.getLogin().equals("unchanged") && !eleve.getCompte().getLogin().equals(request.getLogin())) {
+                if (compteRepository.existsByLogin(request.getLogin())) {
+                    throw new BusinessRuleException("Ce login est déjà utilisé par un autre compte");
+                }
+                eleve.getCompte().setLogin(request.getLogin());
+            }
+            if (request.getMotDePasse() != null && !request.getMotDePasse().equals("unchanged") && !request.getMotDePasse().isBlank()) {
+                eleve.getCompte().setMotDePasse(passwordEncoder.encode(request.getMotDePasse()));
+            }
+        }
 
         return EleveMapper.toResponse(eleveRepository.save(eleve));
     }

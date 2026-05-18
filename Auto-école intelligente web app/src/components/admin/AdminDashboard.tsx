@@ -53,7 +53,7 @@ export function AdminDashboard() {
     showEditContrat, setShowEditContrat, 
     editingContrat, openEditContrat, 
     editContratForm, setEditContratForm, 
-    handleUpdateContrat, handleTerminateContrat,
+    handleUpdateContrat, handleTerminateContrat, handleArchiveContrat,
     showAddEleve, setShowAddEleve,
     selectedEleve, setSelectedEleve, 
     showViewEleve, setShowViewEleve, 
@@ -112,7 +112,7 @@ export function AdminDashboard() {
   const totalDepense = depenses.reduce((sum, d) => sum + d.montant, 0);
 
   const tabs: MobileTab[] = [
-    { id: 'dashboard', label: 'Dashboard', icon: TrendingUp },
+    { id: 'dashboard', label: 'Tableau de bord', icon: TrendingUp },
     { id: 'planning', label: 'Planning', icon: Calendar },
     { id: 'employes', label: 'Employés', icon: UserCheck },
     { id: 'vehicules', label: 'Véhicules', icon: Car },
@@ -125,7 +125,7 @@ export function AdminDashboard() {
 
   if (loading) return (
     <div className="min-h-screen bg-gray-50">
-      <Header title="Tableau de Bord Admin" role="Administrateur" />
+      <Header title="Espace Admin" role="Administrateur" />
       <div className="flex items-center justify-center h-96">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
@@ -139,7 +139,7 @@ export function AdminDashboard() {
     <div className="min-h-screen bg-gray-50">
       <div className="print:hidden">
         <Header 
-          title="Tableau de Bord Admin" 
+          title="Espace Admin" 
           userName="Admin" 
           role="Administrateur" 
           tabs={tabs}
@@ -206,7 +206,7 @@ export function AdminDashboard() {
             />
           )}
           {activeTab === 'contrats' && (
-            <ContratsTab contrats={contrats} setShowAddContrat={setShowAddContrat} openEditContrat={openEditContrat} handleTerminate={handleTerminateContrat} />
+            <ContratsTab contrats={contrats} setShowAddContrat={setShowAddContrat} openEditContrat={openEditContrat} handleTerminate={handleTerminateContrat} handleArchive={handleArchiveContrat} />
           )}
           {activeTab === 'employes' && (
             <EmployesTab 

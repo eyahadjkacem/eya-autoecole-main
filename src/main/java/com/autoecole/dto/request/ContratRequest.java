@@ -2,7 +2,6 @@ package com.autoecole.dto.request;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
-import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -30,9 +29,6 @@ public class ContratRequest {
     private Long formateurCodeId;
 
     private LocalDate dateObtentionPermisB;
-    
-    @Size(max = 50, message = "Le numéro de permis ne peut pas dépasser 50 caractères")
-    private String numeroPermisB;
 
     private BigDecimal soldeInitial;
     private LocalDate dateDebutContrat;

@@ -32,4 +32,9 @@ public class EleveRequest {
 
     @Size(max = 255, message = "L'adresse ne peut pas dépasser 255 caractères")
     private String adresse;
+
+    private LocalDate dateObtentionPermisB;
+
+    private String login;
+    private String motDePasse;
 }

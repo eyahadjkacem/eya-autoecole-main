@@ -18,6 +18,7 @@ public interface IContratService {
     ContratResponse create(ContratRequest request);
     ContratResponse update(Long id, ContratRequest request);
     void terminate(Long id);
+    void archive(Long id);
     ContratResponse updateStatut(Long id, StatutContrat nouveauStatut);
     LocalDate getDateObtentionPermisB(Eleve eleve);
     void validateNouveauContrat(Eleve eleve, Permis permis, LocalDate dateSaisiePermisB);

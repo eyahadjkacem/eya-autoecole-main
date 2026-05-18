@@ -37,7 +37,6 @@ export function ViewEleveModal({ isOpen, onClose, eleve }: Props) {
       case 'EN_FORMATION': return 'bg-green-100 text-green-700';
       case 'CODE_REUSSI': return 'bg-blue-100 text-blue-700';
       case 'PERMIS_OBTENU': return 'bg-purple-100 text-purple-700';
-      case 'INSCRIT': return 'bg-yellow-100 text-yellow-700';
       case 'ARCHIVE': return 'bg-gray-100 text-gray-700';
       default: return 'bg-gray-100 text-gray-700';
     }
@@ -87,6 +86,12 @@ export function ViewEleveModal({ isOpen, onClose, eleve }: Props) {
               <Calendar className="w-4 h-4" />
               <span>Inscrit le: <strong className="text-gray-900">{eleve.dateInscription || '-'}</strong></span>
             </div>
+            {eleve.dateObtentionPermisB && (
+              <div className="flex items-center gap-2 text-gray-600 col-span-2 pt-2 border-t">
+                <FileText className="w-4 h-4" />
+                <span>Permis B obtenu le <strong className="text-gray-900">{eleve.dateObtentionPermisB}</strong></span>
+              </div>
+            )}
           </div>
         </div>
 

@@ -25,7 +25,7 @@ public class VehiculeRequest {
     @PositiveOrZero(message = "Le kilométrage doit être positif ou nul")
     private Integer kilometrage;
 
-    private Long permisId;
+
     private LocalDate prochaineVignette;
     private LocalDate prochaineVisite;
 }

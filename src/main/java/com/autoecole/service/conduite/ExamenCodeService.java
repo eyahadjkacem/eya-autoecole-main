@@ -83,9 +83,18 @@ public class ExamenCodeService implements IExamenCodeService {
 
     @Transactional
     public void enregistrerResultat(ExamenResultRequest request) {
-        InscriptionExamenCode lastInscription = inscriptionExamenCodeRepository
-                .findById(request.getExamenId())
-                .orElseThrow(() -> new ResourceNotFoundException("Inscription Examen", "id", request.getExamenId()));
+        InscriptionExamenCode lastInscription;
+        if (request.getExamenId() != null) {
+            lastInscription = inscriptionExamenCodeRepository
+                    .findById(request.getExamenId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Inscription Examen", "id", request.getExamenId()));
+        } else if (request.getContratId() != null) {
+            lastInscription = inscriptionExamenCodeRepository
+                    .findFirstByContratIdOrderByDateInscriptionDesc(request.getContratId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Inscription Examen", "contratId", request.getContratId()));
+        } else {
+            throw new BusinessRuleException("L'ID de l'examen ou l'ID du contrat est requis.");
+        }
 
         if (lastInscription.getExamenCode().getDateDebut().isAfter(LocalDateTime.now())) {
             throw new BusinessRuleException("Impossible d'enregistrer un résultat pour un examen qui n'a pas encore eu lieu.");

@@ -56,8 +56,8 @@ export function Login() {
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex items-center justify-center">
       <div className="w-full max-w-md mx-4">
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-white mb-2">Auto-École Intelligente</h1>
-          <p className="text-blue-200">Plateforme de gestion complète - Tunisie</p>
+          <h1 className="text-4xl font-bold text-white mb-2">Gestion AutoÉcole 360</h1>
+          <p className="text-blue-200">SOLUTION DE GESTION AUTOECOLE-TUNISIE</p>
         </div>
 
         <div className="bg-white rounded-2xl shadow-2xl p-8">
@@ -120,7 +120,7 @@ export function Login() {
         </div>
 
         <p className="mt-6 text-center text-blue-200 text-sm">
-          © 2026 Auto-École Intelligente - Tous droits réservés
+          © 2026 Gestion AutoÉcole 360 - Tous droits réservés
         </p>
       </div>
     </div>

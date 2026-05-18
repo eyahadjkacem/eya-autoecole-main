@@ -42,7 +42,7 @@ export function useAdminDashboard() {
     dateNaissance: '', adresse: '', login: '', motDePasse: '',
     moniteurId: '', formateurCodeId: '', permisId: '',
     tarifConduite: '50', tarifCode: '30', avance: '',
-    dateObtentionPermisB: '', numeroPermisB: '',
+    dateObtentionPermisB: '',
     // Historique
     dejaInscrit: false,
     soldeInitial: '0',
@@ -54,7 +54,7 @@ export function useAdminDashboard() {
 
   // Contracts
   const [showAddContrat, setShowAddContrat] = useState(false);
-  const [contratForm, setContratForm] = useState({ eleveId: '', moniteurId: '', formateurCodeId: '', permisId: '', tarifConduite: '50', tarifCode: '30', dateObtentionPermisB: '', numeroPermisB: '' });
+  const [contratForm, setContratForm] = useState({ eleveId: '', moniteurId: '', formateurCodeId: '', permisId: '', tarifConduite: '50', tarifCode: '30', dateObtentionPermisB: '' });
   const [contratLoading, setContratLoading] = useState(false);
   const [showEditContrat, setShowEditContrat] = useState(false);
   const [editingContrat, setEditingContrat] = useState<ContratDTO | null>(null);
@@ -166,7 +166,7 @@ export function useAdminDashboard() {
         tarifSeanceCode: Number(inscForm.tarifCode),
         avance: Number(inscForm.avance),
         dateObtentionPermisB: isPermisLourd ? inscForm.dateObtentionPermisB : undefined,
-        numeroPermisB: isPermisLourd ? inscForm.numeroPermisB : undefined,
+
         // Champs historiques
         dejaInscrit: inscForm.dejaInscrit,
         soldeInitial: Number(inscForm.soldeInitial),
@@ -175,7 +175,7 @@ export function useAdminDashboard() {
         statutInitial: inscForm.statutInitial
       });
       setInscForm({
-        prenom: '', nom: '', cin: '', telephone: '', email: '', dateNaissance: '', adresse: '', login: '', motDePasse: '', moniteurId: '', formateurCodeId: '', permisId: '', tarifConduite: '50', tarifCode: '30', avance: '', dateObtentionPermisB: '', numeroPermisB: '',
+        prenom: '', nom: '', cin: '', telephone: '', email: '', dateNaissance: '', adresse: '', login: '', motDePasse: '', moniteurId: '', formateurCodeId: '', permisId: '', tarifConduite: '50', tarifCode: '30', avance: '', dateObtentionPermisB: '',
         dejaInscrit: false, soldeInitial: '0', dateInscriptionReelle: '', dateDebutContrat: '', statutInitial: 'EN_FORMATION'
       });
       toast.success('Candidat inscrit avec succès !'); loadData();
@@ -216,10 +216,10 @@ export function useAdminDashboard() {
         permisId: Number(contratForm.permisId),
         tarifSeanceConduite: Number(contratForm.tarifConduite), tarifSeanceCode: Number(contratForm.tarifCode),
         dateObtentionPermisB: isPermisLourd ? contratForm.dateObtentionPermisB : undefined,
-        numeroPermisB: isPermisLourd ? contratForm.numeroPermisB : undefined,
+
       });
       setShowAddContrat(false);
-      setContratForm({ eleveId: '', moniteurId: '', formateurCodeId: '', permisId: '', tarifConduite: '50', tarifCode: '30', dateObtentionPermisB: '', numeroPermisB: '' });
+      setContratForm({ eleveId: '', moniteurId: '', formateurCodeId: '', permisId: '', tarifConduite: '50', tarifCode: '30', dateObtentionPermisB: '' });
       toast.success('Contrat créé avec succès !'); loadData();
     } catch (err: any) { toast.error(err.response?.data?.message || 'Erreur'); } finally { setContratLoading(false); }
   };
@@ -254,6 +254,12 @@ export function useAdminDashboard() {
   const handleTerminateContrat = async (id: number) => {
     if (!confirm('Terminer ce contrat ?')) return;
     try { await contratService.terminate(id); toast.success('Contrat terminé'); loadData(); }
+    catch (err: any) { toast.error(err.response?.data?.message || 'Erreur'); }
+  };
+
+  const handleArchiveContrat = async (id: number) => {
+    if (!confirm('Archiver ce contrat ?')) return;
+    try { await contratService.archive(id); toast.success('Contrat archivé'); loadData(); }
     catch (err: any) { toast.error(err.response?.data?.message || 'Erreur'); }
   };
 
@@ -315,7 +321,7 @@ export function useAdminDashboard() {
     showArchived, setShowArchived, showCandidatsDropdown, setShowCandidatsDropdown, showArchivedEleves, setShowArchivedEleves, filterName, setFilterName, filterCin, setFilterCin,
     activeFinanceTab, setActiveFinanceTab,
     inscForm, setInscForm, inscLoading, handleInscription,
-    showAddContrat, setShowAddContrat, contratForm, setContratForm, contratLoading, handleCreateContrat, showEditContrat, setShowEditContrat, editingContrat, openEditContrat, editContratForm, setEditContratForm, handleUpdateContrat, handleTerminateContrat,
+    showAddContrat, setShowAddContrat, contratForm, setContratForm, contratLoading, handleCreateContrat, showEditContrat, setShowEditContrat, editingContrat, openEditContrat, editContratForm, setEditContratForm, handleUpdateContrat, handleTerminateContrat, handleArchiveContrat,
     showAddEleve, setShowAddEleve,
     selectedEleve, setSelectedEleve, showViewEleve, setShowViewEleve, showEditEleve, setShowEditEleve, showArchiveEleve, setShowArchiveEleve, editEleveForm, setEditEleveForm, eleveLoading, handleUpdateEleve, openEditEleve, handleArchiveEleve, handleReactivateEleve,
     showAddEmploye, setShowAddEmploye, selectedEmploye, setSelectedEmploye, showViewEmploye, setShowViewEmploye, showEditEmploye, setShowEditEmploye, showDeactivateEmploye, setShowDeactivateEmploye, handleReactivateEmploye,

@@ -76,7 +76,7 @@ export function ElevesTab({ mesContrats }: ElevesTabProps) {
                 </td>
                 <td className="px-8 py-5">
                   <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${contrat.statut === 'ACTIF' ? 'bg-green-50 text-green-700 border-green-200' :
-                      contrat.statut === 'INSCRIT' ? 'bg-blue-50 text-blue-700 border-blue-200' :
+                      contrat.statut === 'EN_FORMATION' ? 'bg-blue-50 text-blue-700 border-blue-200' :
                         'bg-gray-50 text-gray-500 border-gray-200'
                     }`}>
                     {contrat.statut}

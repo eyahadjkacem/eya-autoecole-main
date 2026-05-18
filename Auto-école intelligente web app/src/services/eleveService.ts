@@ -13,6 +13,8 @@ export interface EleveDTO {
   statut: string;
   age: number;
   actif: boolean;
+  dateObtentionPermisB?: string;
+  login?: string;
 }
 
 export const eleveService = {
@@ -72,7 +74,6 @@ export interface InscriptionRequest {
   tarifSeanceCode?: number;
   avance?: number;
   dateObtentionPermisB?: string;
-  numeroPermisB?: string;
   dejaInscrit?: boolean;
   soldeInitial?: number;
   dateInscriptionReelle?: string;

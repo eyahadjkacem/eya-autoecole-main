@@ -172,7 +172,7 @@ public class PlanningService implements IPlanningService {
             if (contrat.getEleve() != null) eleveName = contrat.getEleve().getPrenom() + " " + contrat.getEleve().getNom();
             if (contrat.getMoniteur() != null) moniteurName = contrat.getMoniteur().getPrenom() + " " + contrat.getMoniteur().getNom();
         }
-        String vehicleInfo = sc.getVehicule() != null ? sc.getVehicule().getMarque() + " " + sc.getVehicule().getModele() : "";
+        String vehicleInfo = "";
         LocalDateTime endTime = sc.getDateFin() != null ? sc.getDateFin() : sc.getDateDebut().plusMinutes(configurationService.getEntity().getDureeSeanceConduite());
 
         Map<String, Object> event = new LinkedHashMap<>();

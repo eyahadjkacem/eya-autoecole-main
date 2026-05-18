@@ -4,7 +4,6 @@ import com.autoecole.dto.request.VehiculeRequest;
 import com.autoecole.entity.Vehicule;
 import com.autoecole.entity.enums.StatutVehicule;
 import com.autoecole.exception.ResourceNotFoundException;
-import com.autoecole.repository.PermisRepository;
 import com.autoecole.repository.VehiculeRepository;
 import com.autoecole.repository.MoniteurRepository;
 import com.autoecole.service.utilisateur.INotificationService;
@@ -21,7 +20,6 @@ import java.util.List;
 public class VehiculeService implements IVehiculeService {
 
     private final VehiculeRepository vehiculeRepository;
-    private final PermisRepository permisRepository;
     private final MoniteurRepository moniteurRepository;
     private final com.autoecole.repository.AffectationVehiculeRepository affectationVehiculeRepository;
     private final INotificationService notificationService;
@@ -60,11 +58,6 @@ public class VehiculeService implements IVehiculeService {
                 .statut(StatutVehicule.DISPONIBLE)
                 .build();
 
-        if (request.getPermisId() != null) {
-            vehicule.setPermis(permisRepository.findById(request.getPermisId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Permis", "id", request.getPermisId())));
-        }
-
         return vehiculeRepository.save(vehicule);
     }
 
@@ -79,11 +72,6 @@ public class VehiculeService implements IVehiculeService {
         vehicule.setKilometrage(request.getKilometrage());
         vehicule.setProchaineVignette(request.getProchaineVignette());
         vehicule.setProchaineVisite(request.getProchaineVisite());
-
-        if (request.getPermisId() != null) {
-            vehicule.setPermis(permisRepository.findById(request.getPermisId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Permis", "id", request.getPermisId())));
-        }
 
         return vehiculeRepository.save(vehicule);
     }

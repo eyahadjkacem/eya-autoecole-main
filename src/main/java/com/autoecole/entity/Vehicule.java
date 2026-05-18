@@ -34,9 +34,6 @@ public class Vehicule {
 
     private Integer kilometrage;
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "permis_id")
-    private Permis permis;
 
     private LocalDate prochaineVignette;
 

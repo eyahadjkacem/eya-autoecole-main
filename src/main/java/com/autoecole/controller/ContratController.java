@@ -69,4 +69,11 @@ public class ContratController {
         contratService.terminate(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PutMapping("/{id}/archiver")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SECRETAIRE')")
+    public ResponseEntity<Void> archive(@PathVariable Long id) {
+        contratService.archive(id);
+        return ResponseEntity.noContent().build();
+    }
 }

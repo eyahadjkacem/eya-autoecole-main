@@ -216,16 +216,11 @@ export function InscriptionsTab({
                   <Shield className="w-5 h-5" />
                   Vérification Préalable (Permis B)
                 </h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 gap-6">
                   <div className="space-y-2">
                     <label className="text-xs font-bold text-blue-800 uppercase ml-1">Date d'obtention *</label>
                     <input type="date" value={inscForm.dateObtentionPermisB} onChange={e => setInscForm((p: any) => ({ ...p, dateObtentionPermisB: e.target.value }))} required
                       className="w-full px-4 py-2 bg-white border border-blue-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all" />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold text-blue-800 uppercase ml-1">Numéro du Permis B</label>
-                    <input type="text" value={inscForm.numeroPermisB} onChange={e => setInscForm((p: any) => ({ ...p, numeroPermisB: e.target.value }))}
-                      className="w-full px-4 py-2 bg-white border border-blue-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all" placeholder="N° Permis" />
                   </div>
                 </div>
                 <p className="text-xs text-blue-600 mt-4 font-medium italic">Le candidat doit obligatoirement détenir le permis B depuis au moins 2 ans.</p>

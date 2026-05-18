@@ -146,6 +146,18 @@ public class EmployeService implements IEmployeService {
         employe.setAdresse(request.getAdresse());
         employe.setDateEmbauche(request.getDateEmbauche());
 
+        if (employe.getCompte() != null) {
+            if (request.getLogin() != null && !request.getLogin().equals("unchanged") && !employe.getCompte().getLogin().equals(request.getLogin())) {
+                if (compteRepository.existsByLogin(request.getLogin())) {
+                    throw new BusinessRuleException("Ce login est déjà utilisé par un autre compte");
+                }
+                employe.getCompte().setLogin(request.getLogin());
+            }
+            if (request.getMotDePasse() != null && !request.getMotDePasse().equals("unchanged") && !request.getMotDePasse().isBlank()) {
+                employe.getCompte().setMotDePasse(passwordEncoder.encode(request.getMotDePasse()));
+            }
+        }
+
         if (employe instanceof Moniteur moniteur) {
             if (request.getSpecialitePermisIds() != null) {
                 moniteur.setSpecialites(permisRepository.findAllById(request.getSpecialitePermisIds()));

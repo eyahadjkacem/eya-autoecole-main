@@ -22,6 +22,9 @@ export function EditEmployeModal({ isOpen, onClose, onSuccess, employe, moniteur
     cin: '', prenom: '', nom: '', telephone: '', email: '',
     dateNaissance: '', adresse: '', dateEmbauche: '',
     vehiculeId: '',
+    login: '',
+    nouveauMotDePasse: '',
+    specialitePermisIds: [] as number[],
   });
 
   useEffect(() => {
@@ -36,10 +39,22 @@ export function EditEmployeModal({ isOpen, onClose, onSuccess, employe, moniteur
         adresse: employe.adresse || '',
         dateEmbauche: employe.dateEmbauche || '',
         vehiculeId: employe.vehiculeId?.toString() || '',
+        login: '',
+        nouveauMotDePasse: '',
+        specialitePermisIds: employe.specialitePermisIds || [],
       });
       setError('');
       if (employe.role === 'MONITEUR') {
-        permisService.getAll().then(setPermisList).catch(console.error);
+        permisService.getAll().then(list => {
+          setPermisList(list);
+          if ((!employe.specialitePermisIds || employe.specialitePermisIds.length === 0) && employe.specialites && employe.specialites.length > 0) {
+            const mappedIds = employe.specialites.map(s => {
+              const found = list.find(p => p.libelle === s || p.code === s);
+              return found ? found.id : null;
+            }).filter(id => id !== null) as number[];
+            setForm(prev => ({ ...prev, specialitePermisIds: mappedIds }));
+          }
+        }).catch(console.error);
         vehiculeService.getAll().then(setVehicules).catch(console.error);
       }
     }
@@ -68,8 +83,8 @@ export function EditEmployeModal({ isOpen, onClose, onSuccess, employe, moniteur
       await employeService.update(employe.id, {
         ...form,
         role: employe.role,
-        login: 'unchanged',
-        motDePasse: 'unchanged',
+        login: form.login || 'unchanged',
+        motDePasse: form.nouveauMotDePasse || 'unchanged',
         vehiculeId: employe.role === 'MONITEUR' ? newVehiculeId : undefined,
       });
 
@@ -109,6 +124,16 @@ export function EditEmployeModal({ isOpen, onClose, onSuccess, employe, moniteur
 
   const setSelect = (field: string) => (e: React.ChangeEvent<HTMLSelectElement>) =>
     setForm(prev => ({ ...prev, [field]: e.target.value }));
+
+  const toggleSpecialite = (id: number) => {
+    setForm(prev => {
+      const current = prev.specialitePermisIds || [];
+      const next = current.includes(id)
+        ? current.filter(s => s !== id)
+        : [...current, id];
+      return { ...prev, specialitePermisIds: next };
+    });
+  };
 
   // Filter vehicles: must be DISPONIBLE OR be the current vehicle of this monitor
   // AND must not be assigned to any OTHER monitor
@@ -158,9 +183,24 @@ export function EditEmployeModal({ isOpen, onClose, onSuccess, employe, moniteur
             </div>
           </div>
 
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-bold text-gray-700 mb-1">Email</label>
+              <input type="email" value={form.email} onChange={set('email')}
+                className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all outline-none" />
+            </div>
+            <div>
+              <label className="block text-sm font-bold text-gray-700 mb-1">Identifiant (Login)</label>
+              <input type="text" value={form.login} onChange={set('login')}
+                placeholder="Inchangé si vide"
+                className="w-full px-4 py-2.5 bg-white border-2 border-blue-100 rounded-xl focus:ring-4 focus:ring-blue-600/10 focus:border-blue-600 transition-all outline-none font-bold text-blue-700" />
+            </div>
+          </div>
+
           <div>
-            <label className="block text-sm font-bold text-gray-700 mb-1">Email</label>
-            <input type="email" value={form.email} onChange={set('email')}
+            <label className="block text-sm font-bold text-gray-700 mb-1">Nouveau mot de passe</label>
+            <input type="password" value={form.nouveauMotDePasse} onChange={set('nouveauMotDePasse')}
+              placeholder="Inchangé si vide"
               className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all outline-none" />
           </div>
 
@@ -195,6 +235,40 @@ export function EditEmployeModal({ isOpen, onClose, onSuccess, employe, moniteur
                   </option>
                 ))}
               </select>
+            </div>
+          )}
+
+          {employe.role === 'MONITEUR' && permisList.length > 0 && (
+            <div className="bg-blue-50/50 p-4 rounded-2xl border border-blue-100">
+              <label className="block text-sm font-bold text-blue-800 mb-3 uppercase tracking-wider">
+                Spécialités (Permis enseignés)
+              </label>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                {permisList.map(p => (
+                  <label key={p.id} 
+                    className={`flex items-center gap-3 p-3 rounded-xl border transition-all cursor-pointer ${
+                      form.specialitePermisIds.includes(p.id) 
+                      ? 'bg-white border-blue-500 shadow-sm ring-2 ring-blue-500/10' 
+                      : 'bg-gray-50 border-transparent hover:border-gray-200'
+                    }`}>
+                    <input type="checkbox" className="hidden"
+                      checked={form.specialitePermisIds.includes(p.id)}
+                      onChange={() => toggleSpecialite(p.id)} />
+                    <div className={`w-5 h-5 rounded flex items-center justify-center border transition-colors ${
+                      form.specialitePermisIds.includes(p.id) ? 'bg-blue-600 border-blue-600' : 'bg-white border-gray-300'
+                    }`}>
+                      {form.specialitePermisIds.includes(p.id) && (
+                        <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={4} d="M5 13l4 4L19 7" />
+                        </svg>
+                      )}
+                    </div>
+                    <span className={`text-sm font-bold ${form.specialitePermisIds.includes(p.id) ? 'text-blue-700' : 'text-gray-600'}`}>
+                      {p.code}
+                    </span>
+                  </label>
+                ))}
+              </div>
             </div>
           )}
 

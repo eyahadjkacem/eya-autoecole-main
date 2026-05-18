@@ -21,7 +21,7 @@ export function AddEleveModal({ isOpen, onClose, onSuccess }: Props) {
     dateNaissance: '', adresse: '', login: '', motDePasse: '',
     moniteurId: '', formateurCodeId: '', permisId: '',
     montantTotal: '1500', avance: '',
-    dateObtentionPermisB: '', numeroPermisB: '',
+    dateObtentionPermisB: '',
     // Historique
     dejaInscrit: false,
     soldeInitial: '0',
@@ -96,7 +96,6 @@ export function AddEleveModal({ isOpen, onClose, onSuccess }: Props) {
         permisId: Number(form.permisId),
         avance: form.avance ? Number(form.avance) : undefined,
         dateObtentionPermisB: isPermisLourd && form.dateObtentionPermisB ? form.dateObtentionPermisB : undefined,
-        numeroPermisB: isPermisLourd && form.numeroPermisB ? form.numeroPermisB : undefined,
         // Champs historiques
         dejaInscrit: form.dejaInscrit,
         soldeInitial: Number(form.soldeInitial),
@@ -109,7 +108,7 @@ export function AddEleveModal({ isOpen, onClose, onSuccess }: Props) {
       onSuccess();
       onClose();
       setForm({
-        prenom: '', nom: '', cin: '', telephone: '', email: '', dateNaissance: '', adresse: '', login: '', motDePasse: '', moniteurId: '', formateurCodeId: '', permisId: '', montantTotal: '1500', avance: '', dateObtentionPermisB: '', numeroPermisB: '',
+        prenom: '', nom: '', cin: '', telephone: '', email: '', dateNaissance: '', adresse: '', login: '', motDePasse: '', moniteurId: '', formateurCodeId: '', permisId: '', montantTotal: '1500', avance: '', dateObtentionPermisB: '',
         dejaInscrit: false, soldeInitial: '0', dateInscriptionReelle: '', dateDebutContrat: '', statutInitial: 'EN_FORMATION', examenCodeReussi: false, examenConduiteReussi: false
       });
     } catch (err: any) {
@@ -265,11 +264,6 @@ export function AddEleveModal({ isOpen, onClose, onSuccess }: Props) {
                 <div>
                   <label className="block text-xs font-medium text-yellow-700 mb-1">Date d'obtention *</label>
                   <input type="date" value={form.dateObtentionPermisB} onChange={set('dateObtentionPermisB')} required
-                    className="w-full px-3 py-2 border border-yellow-300 rounded-lg focus:ring-2 focus:ring-yellow-600 focus:border-transparent" />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-yellow-700 mb-1">Numéro du Permis</label>
-                  <input type="text" value={form.numeroPermisB} onChange={set('numeroPermisB')}
                     className="w-full px-3 py-2 border border-yellow-300 rounded-lg focus:ring-2 focus:ring-yellow-600 focus:border-transparent" />
                 </div>
               </div>

@@ -1,7 +1,6 @@
 package com.autoecole.entity.enums;
 
 public enum StatutContrat {
-    INSCRIT,
     EN_FORMATION,
     CODE_REUSSI,
     CIRCULATION_REUSSIE,

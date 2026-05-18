@@ -41,10 +41,6 @@ public class SeanceConduite {
     @JoinColumn(name = "contrat_id", nullable = false)
     private Contrat contrat;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "vehicule_id")
-    private Vehicule vehicule;
-
     @Version
     private Long version;
 }

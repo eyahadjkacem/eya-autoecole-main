@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus, Edit, Trash2 } from 'lucide-react';
+import { Plus, Edit, Trash2, Archive } from 'lucide-react';
 import { ContratDTO } from '../../../services/contratService';
 import { MobileContratCard } from '../../mobile/MobileContratCard';
 
@@ -8,10 +8,37 @@ interface ContratsTabProps {
   setShowAddContrat: (s: boolean) => void;
   openEditContrat: (c: ContratDTO) => void;
   handleTerminate: (id: number) => void;
+  handleArchive: (id: number) => void;
 }
 
+const getStatusLabel = (status: string) => {
+  switch (status) {
+    case 'EN_FORMATION': return 'En Formation';
+    case 'CODE_REUSSI': return 'Code Réussi';
+    case 'CIRCULATION_REUSSIE': return 'Circulation Réussie';
+    case 'PARK_REUSSI': return 'Park Réussi';
+    case 'PERMIS_OBTENU': return 'Permis Obtenu';
+    case 'ANNULE': return 'Annulé';
+    case 'ARCHIVE': return 'Archivé';
+    default: return status;
+  }
+};
+
+const getStatusColorClass = (status: string) => {
+  switch (status) {
+    case 'EN_FORMATION': return 'bg-blue-50 text-blue-700 border border-blue-200';
+    case 'CODE_REUSSI': return 'bg-indigo-50 text-indigo-700 border border-indigo-200';
+    case 'CIRCULATION_REUSSIE': return 'bg-cyan-50 text-cyan-700 border border-cyan-200';
+    case 'PARK_REUSSI': return 'bg-amber-50 text-amber-700 border border-amber-200';
+    case 'PERMIS_OBTENU': return 'bg-green-50 text-green-700 border border-green-200';
+    case 'ANNULE': return 'bg-red-50 text-red-700 border border-red-200';
+    case 'ARCHIVE': return 'bg-gray-50 text-gray-700 border border-gray-200';
+    default: return 'bg-gray-50 text-gray-600';
+  }
+};
+
 export function ContratsTab({
-  contrats, setShowAddContrat, openEditContrat, handleTerminate
+  contrats, setShowAddContrat, openEditContrat, handleTerminate, handleArchive
 }: ContratsTabProps) {
   return (
     <div>
@@ -57,15 +84,20 @@ export function ContratsTab({
                 </td>
                 <td className="px-6 py-4 font-bold text-gray-900">{c.montantTotal} TND</td>
                 <td className="px-6 py-4">
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${c.termine ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`}>
-                    {c.termine ? 'Terminé' : 'En cours'}
+                  <span className={`px-2 py-1 rounded-full text-xs font-semibold ${getStatusColorClass(c.statut)}`}>
+                    {getStatusLabel(c.statut)}
                   </span>
                 </td>
                 <td className="px-6 py-4">
-                  <div className="flex gap-1">
-                    <button onClick={() => openEditContrat(c)} className="p-1 text-blue-600 hover:bg-blue-50 rounded" title="Modifier"><Edit className="w-4 h-4" /></button>
+                  <div className="flex gap-1 items-center">
                     {!c.termine && (
-                      <button onClick={() => handleTerminate(c.id)} className="p-1 text-red-600 hover:bg-red-50 rounded" title="Terminer"><Trash2 className="w-4 h-4" /></button>
+                      <>
+                        <button onClick={() => openEditContrat(c)} className="p-1 text-blue-600 hover:bg-blue-50 rounded" title="Modifier"><Edit className="w-4 h-4" /></button>
+                        <button onClick={() => handleTerminate(c.id)} className="p-1 text-red-600 hover:bg-red-50 rounded" title="Terminer"><Trash2 className="w-4 h-4" /></button>
+                      </>
+                    )}
+                    {c.statut !== 'ARCHIVE' && (
+                      <button onClick={() => handleArchive(c.id)} className="p-1 text-amber-600 hover:bg-amber-50 rounded" title="Archiver"><Archive className="w-4 h-4" /></button>
                     )}
                   </div>
                 </td>

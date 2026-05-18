@@ -22,12 +22,18 @@ public class EmployeMapper {
                 .role(employe.getRole())
                 .dateEmbauche(employe.getDateEmbauche())
                 .anciennete(employe.calculerAnciennete())
-                .actif(employe.getCompte() != null ? employe.getCompte().getActif() : null);
+                .actif(employe.getCompte() != null ? employe.getCompte().getActif() : null)
+                .login(employe.getCompte() != null ? employe.getCompte().getLogin() : null);
 
         if (employe instanceof Moniteur moniteur) {
             builder.specialites(
                 moniteur.getSpecialites().stream()
                     .map(Permis::getLibelle)
+                    .collect(Collectors.toList())
+            );
+            builder.specialitePermisIds(
+                moniteur.getSpecialites().stream()
+                    .map(Permis::getId)
                     .collect(Collectors.toList())
             );
             

@@ -45,7 +45,7 @@ public class InscriptionRequest {
     private Long formateurCodeId;
 
     private LocalDate dateObtentionPermisB;
-    private String numeroPermisB;
+
 
     // Champs pour historique (Déjà inscrit)
     private boolean dejaInscrit;

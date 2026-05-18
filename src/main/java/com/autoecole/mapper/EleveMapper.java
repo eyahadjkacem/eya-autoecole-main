@@ -21,6 +21,8 @@ public class EleveMapper {
                 .statut(eleve.getStatut())
                 .age(eleve.getAge())
                 .actif(eleve.getCompte() != null ? eleve.getCompte().getActif() : null)
+                .dateObtentionPermisB(eleve.getDateObtentionPermisB())
+                .login(eleve.getCompte() != null ? eleve.getCompte().getLogin() : null)
                 .build();
     }
 }

@@ -25,7 +25,9 @@ public class EmployeResponse {
 
     // Moniteur specific
     private List<String> specialites;
+    private List<Long> specialitePermisIds;
     private Long vehiculeId;
     private String vehiculeImmatriculation;
+    private String login;
 
 }

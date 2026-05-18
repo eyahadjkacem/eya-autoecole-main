@@ -22,4 +22,6 @@ public class EleveResponse {
     private Integer age;
     private Boolean actif;
     private Long contratId;
+    private LocalDate dateObtentionPermisB;
+    private String login;
 }

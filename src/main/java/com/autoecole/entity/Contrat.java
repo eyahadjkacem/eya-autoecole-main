@@ -38,7 +38,7 @@ public class Contrat {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     @Builder.Default
-    private StatutContrat statut = StatutContrat.INSCRIT;
+    private StatutContrat statut = StatutContrat.EN_FORMATION;
 
     @JsonIgnore
     @Lob
@@ -87,12 +87,6 @@ public class Contrat {
 
     @Version
     private Long version;
-
-    @Column(name = "date_obtention_permis_b")
-    private LocalDate dateObtentionPermisB;
-
-    @Column(name = "numero_permis_b")
-    private String numeroPermisB;
 
     @Column(name = "solde_initial", precision = 10, scale = 3)
     @Builder.Default

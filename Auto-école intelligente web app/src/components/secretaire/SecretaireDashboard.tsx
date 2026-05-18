@@ -40,6 +40,7 @@ export function SecretaireDashboard() {
     editContratForm, setEditContratForm,
     handleEditContrat,
     handleTerminate,
+    handleArchive,
 
     // Eleve
     showEditEleve, setShowEditEleve,
@@ -178,6 +179,7 @@ export function SecretaireDashboard() {
             <ContratsTab 
               contrats={contrats} setShowAddContrat={setShowAddContrat} 
               openEditContrat={openEditContrat} handleTerminate={handleTerminate}
+              handleArchive={handleArchive}
             />
           )}
 

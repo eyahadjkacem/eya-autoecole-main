@@ -7,7 +7,6 @@ export interface VehiculeDTO {
   modele: string;
   dateAchat: string;
   kilometrage: number;
-  permis: { id: number; code: string; libelle: string } | null;
   prochaineVignette: string;
   prochaineVisite: string;
   statut: string;
@@ -57,7 +56,6 @@ export interface VehiculeFormData {
   modele?: string;
   dateAchat?: string;
   kilometrage?: number;
-  permisId?: number;
   prochaineVignette?: string;
   prochaineVisite?: string;
 }

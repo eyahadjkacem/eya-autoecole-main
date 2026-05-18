@@ -15,6 +15,9 @@ export function EditEleveModal({ isOpen, onClose, onSuccess, eleve }: Props) {
   const [form, setForm] = useState({
     cin: '', prenom: '', nom: '', telephone: '', email: '',
     dateNaissance: '', adresse: '',
+    dateObtentionPermisB: '',
+    login: '',
+    motDePasse: '',
   });
 
   useEffect(() => {
@@ -27,6 +30,9 @@ export function EditEleveModal({ isOpen, onClose, onSuccess, eleve }: Props) {
         email: eleve.email || '',
         dateNaissance: eleve.dateNaissance || '',
         adresse: eleve.adresse || '',
+        dateObtentionPermisB: eleve.dateObtentionPermisB || '',
+        login: '',
+        motDePasse: '',
       });
       setError('');
     }
@@ -53,7 +59,12 @@ export function EditEleveModal({ isOpen, onClose, onSuccess, eleve }: Props) {
 
     setLoading(true);
     try {
-      await eleveService.update(eleve.id, form);
+      const payload = {
+        ...form,
+        login: form.login || 'unchanged',
+        motDePasse: form.motDePasse || 'unchanged'
+      };
+      await eleveService.update(eleve.id, payload);
       onSuccess();
       onClose();
     } catch (err: any) {
@@ -117,6 +128,27 @@ export function EditEleveModal({ isOpen, onClose, onSuccess, eleve }: Props) {
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Adresse</label>
             <input type="text" value={form.adresse} onChange={set('adresse')} disabled={isReadOnly}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent disabled:bg-gray-100 disabled:text-gray-500" />
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Date Permis B (si applicable)</label>
+            <input type="date" value={form.dateObtentionPermisB} onChange={set('dateObtentionPermisB')} disabled={isReadOnly}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent disabled:bg-gray-100 disabled:text-gray-500" />
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Identifiant (Login)</label>
+            <input type="text" value={form.login} onChange={set('login')} disabled={isReadOnly}
+              placeholder="Inchangé si vide"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent disabled:bg-gray-100 disabled:text-gray-500" />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Nouveau mot de passe</label>
+            <input type="password" value={form.motDePasse} onChange={set('motDePasse')} disabled={isReadOnly}
+              placeholder="Inchangé si vide"
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent disabled:bg-gray-100 disabled:text-gray-500" />
           </div>
         </div>

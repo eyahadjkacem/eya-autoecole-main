@@ -40,7 +40,6 @@ export interface ContratDTO {
   formateurCodeId?: number;
   formateurCodeNom?: string;
   dateObtentionPermisB?: string;
-  numeroPermisB?: string;
 }
 
 export interface ContratRequest {
@@ -51,7 +50,6 @@ export interface ContratRequest {
   tarifSeanceConduite: number;
   tarifSeanceCode: number;
   dateObtentionPermisB?: string;
-  numeroPermisB?: string;
 }
 
 export const contratService = {
@@ -82,6 +80,10 @@ export const contratService = {
 
   async terminate(id: number): Promise<void> {
     await api.put(`/contrats/${id}/terminer`);
+  },
+
+  async archive(id: number): Promise<void> {
+    await api.put(`/contrats/${id}/archiver`);
   },
 
   async getMesContratsMoniteur(): Promise<ContratDTO[]> {

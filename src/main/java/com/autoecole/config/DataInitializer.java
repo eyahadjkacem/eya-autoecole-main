@@ -149,21 +149,21 @@ public class DataInitializer {
             Vehicule v1 = Vehicule.builder()
                     .immatriculation("123 TUN 456").marque("Renault").modele("Clio")
                     .dateAchat(LocalDate.of(2020, 6, 1)).kilometrage(45000)
-                    .permis(permisB).statut(StatutVehicule.EN_UTILISATION)
+                    .statut(StatutVehicule.EN_UTILISATION)
                     .prochaineVignette(LocalDate.of(2026, 6, 20))
                     .prochaineVisite(LocalDate.of(2026, 3, 15))
                     .build();
             Vehicule v2 = Vehicule.builder()
                     .immatriculation("789 TUN 012").marque("Peugeot").modele("208")
                     .dateAchat(LocalDate.of(2021, 3, 15)).kilometrage(32000)
-                    .permis(permisB).statut(StatutVehicule.EN_UTILISATION)
+                    .statut(StatutVehicule.EN_UTILISATION)
                     .prochaineVignette(LocalDate.of(2026, 7, 15))
                     .prochaineVisite(LocalDate.of(2026, 4, 10))
                     .build();
             Vehicule v3 = Vehicule.builder()
                     .immatriculation("345 TUN 678").marque("Volkswagen").modele("Golf")
                     .dateAchat(LocalDate.of(2019, 9, 20)).kilometrage(58000)
-                    .permis(permisB).statut(StatutVehicule.HORS_SERVICE)
+                    .statut(StatutVehicule.HORS_SERVICE)
                     .prochaineVignette(LocalDate.of(2026, 5, 10))
                     .prochaineVisite(LocalDate.of(2026, 2, 20))
                     .build();
@@ -212,6 +212,7 @@ public class DataInitializer {
             e4.setDateNaissance(LocalDate.of(1998, 10, 30));
             e4.setDateInscription(LocalDate.of(2025, 11, 15));
             e4.setStatut(StatutEleve.ARCHIVE);
+            e4.setDateObtentionPermisB(LocalDate.of(2023, 5, 10)); // Déjà obtenu
             e4.setCompte(Compte.builder().login("yassine").motDePasse(passwordEncoder.encode("yassine123"))
                     .actif(true).tentativesEchouees(0).build());
             eleveRepo.save(e4);
@@ -258,10 +259,10 @@ public class DataInitializer {
             seanceConduiteRepo.saveAll(List.of(
                     SeanceConduite.builder().dateDebut(LocalDateTime.of(2026, 2, 24, 11, 15)).statut(StatutSeance.PLANIFIEE)
                             .statutPresenceEleve(StatutPresence.PRESENT).remarques("Très bonne maîtrise du volant")
-                            .contrat(c1).vehicule(v1).build(),
+                            .contrat(c1).build(),
                     SeanceConduite.builder().dateDebut(LocalDateTime.of(2026, 2, 25, 14, 0)).statut(StatutSeance.PLANIFIEE)
                             .statutPresenceEleve(StatutPresence.PRESENT).remarques("Bonne progression sur le stationnement")
-                            .contrat(c3).vehicule(v2).build()
+                            .contrat(c3).build()
             ));
 
             // === Séances Conduite (current week — Apr 26-May 2, 2026) ===
@@ -273,7 +274,7 @@ public class DataInitializer {
                         .dateFin(LocalDateTime.of(2026, 4, 26, 9, 0))
                         .statut(StatutSeance.PLANIFIEE)
                         .statutPresenceEleve(StatutPresence.PRESENT)
-                        .contrat(c1).vehicule(v1)
+                        .contrat(c1)
                         .lieuRendezVous("Centre ville - Avenue Habib Bourguiba")
                         .remarques("Démarrage en côte et intersection prioritaire")
                         .build(),
@@ -283,7 +284,7 @@ public class DataInitializer {
                         .dateFin(LocalDateTime.of(2026, 4, 26, 10, 30))
                         .statut(StatutSeance.PLANIFIEE)
                         .statutPresenceEleve(StatutPresence.PRESENT)
-                        .contrat(c2).vehicule(v1)
+                        .contrat(c2)
                         .lieuRendezVous("Ariana - Zone industrielle")
                         .remarques("Stationnement en créneau et marche arrière")
                         .build(),
@@ -293,7 +294,7 @@ public class DataInitializer {
                         .dateFin(LocalDateTime.of(2026, 4, 26, 12, 0))
                         .statut(StatutSeance.PLANIFIEE)
                         .statutPresenceEleve(StatutPresence.ABSENT)
-                        .contrat(c3).vehicule(v2)
+                        .contrat(c3)
                         .lieuRendezVous("Lac de Tunis - Circuit touristique")
                         .remarques("Conduite sur voie rapide - Élève arrivé 10min en retard")
                         .build(),
@@ -303,7 +304,7 @@ public class DataInitializer {
                         .dateFin(LocalDateTime.of(2026, 4, 26, 15, 0))
                         .statut(StatutSeance.PLANIFIEE)
                         .statutPresenceEleve(StatutPresence.PRESENT)
-                        .contrat(c1).vehicule(v1)
+                        .contrat(c1)
                         .lieuRendezVous("Menzah 6 - Rond-points")
                         .remarques("Priorités rond-point et gestion des angles morts")
                         .build(),
@@ -314,7 +315,7 @@ public class DataInitializer {
                         .dateFin(LocalDateTime.of(2026, 4, 27, 9, 0))
                         .statut(StatutSeance.PLANIFIEE)
                         .statutPresenceEleve(StatutPresence.ABSENT)
-                        .contrat(c3).vehicule(v2)
+                        .contrat(c3)
                         .lieuRendezVous("La Marsa - Corniche")
                         .remarques("Élève absent sans prévenir - Séance facturée")
                         .build(),
@@ -324,7 +325,7 @@ public class DataInitializer {
                         .dateFin(LocalDateTime.of(2026, 4, 27, 10, 30))
                         .statut(StatutSeance.PLANIFIEE)
                         .statutPresenceEleve(StatutPresence.PRESENT)
-                        .contrat(c2).vehicule(v1)
+                        .contrat(c2)
                         .lieuRendezVous("Bardo - Centre historique")
                         .remarques("Circulation en zone urbaine dense")
                         .build(),
@@ -334,7 +335,7 @@ public class DataInitializer {
                         .dateFin(LocalDateTime.of(2026, 4, 27, 12, 0))
                         .statut(StatutSeance.PLANIFIEE)
                         .statutPresenceEleve(StatutPresence.PRESENT)
-                        .contrat(c1).vehicule(v1)
+                        .contrat(c1)
                         .lieuRendezVous("Route de Bizerte - Autoroute")
                         .remarques("Conduite à 90km/h - Dépassement et changement de voie")
                         .build(),
@@ -344,7 +345,7 @@ public class DataInitializer {
                         .dateFin(LocalDateTime.of(2026, 4, 27, 15, 0))
                         .statut(StatutSeance.PLANIFIEE)
                         .statutPresenceEleve(StatutPresence.PRESENT)
-                        .contrat(c4).vehicule(v3)
+                        .contrat(c4)
                         .lieuRendezVous("Parking Carrefour - Créneau")
                         .remarques("Entraînement stationnement créneau et épique")
                         .build(),
@@ -354,7 +355,7 @@ public class DataInitializer {
                         .dateFin(LocalDateTime.of(2026, 4, 27, 16, 30))
                         .statut(StatutSeance.PLANIFIEE)
                         .statutPresenceEleve(StatutPresence.PRESENT)
-                        .contrat(c2).vehicule(v1)
+                        .contrat(c2)
                         .lieuRendezVous("Aéroport Tunis-Carthage")
                         .remarques("Conduite de nuit anticipée - Gestion des feux")
                         .build(),
@@ -365,7 +366,7 @@ public class DataInitializer {
                         .dateFin(LocalDateTime.of(2026, 4, 28, 9, 30))
                         .statut(StatutSeance.PLANIFIEE)
                         .statutPresenceEleve(StatutPresence.PRESENT)
-                        .contrat(c1).vehicule(v1)
+                        .contrat(c1)
                         .lieuRendezVous("Cité Olympique - Rond-points multiples")
                         .remarques("Enchaînement de 5 rond-points - Très bonne progression")
                         .build(),
@@ -375,7 +376,7 @@ public class DataInitializer {
                         .dateFin(LocalDateTime.of(2026, 4, 28, 11, 0))
                         .statut(StatutSeance.PLANIFIEE)
                         .statutPresenceEleve(StatutPresence.PRESENT)
-                        .contrat(c3).vehicule(v2)
+                        .contrat(c3)
                         .lieuRendezVous("Berges du Lac - Nouvelle route")
                         .remarques("Gestion des priorités feux tricolores")
                         .build(),
@@ -385,7 +386,7 @@ public class DataInitializer {
                         .dateFin(LocalDateTime.of(2026, 4, 28, 15, 0))
                         .statut(StatutSeance.ANNULEE)
                         .statutPresenceEleve(StatutPresence.ABSENT)
-                        .contrat(c2).vehicule(v1)
+                        .contrat(c2)
                         .lieuRendezVous("ANNULÉ - Pluie")
                         .remarques("Séance annulée pour conditions météo - Reportée au 03/05")
                         .build(),
@@ -396,7 +397,7 @@ public class DataInitializer {
                         .dateFin(LocalDateTime.of(2026, 4, 29, 9, 0))
                         .statut(StatutSeance.PLANIFIEE)
                         .statutPresenceEleve(StatutPresence.PRESENT)
-                        .contrat(c1).vehicule(v1)
+                        .contrat(c1)
                         .lieuRendezVous("Menzah 6 - Quartier résidentiel")
                         .remarques("Créneaux, épique et rangement en bataille")
                         .build(),
@@ -406,7 +407,7 @@ public class DataInitializer {
                         .dateFin(LocalDateTime.of(2026, 4, 29, 10, 30))
                         .statut(StatutSeance.PLANIFIEE)
                         .statutPresenceEleve(StatutPresence.PRESENT)
-                        .contrat(c3).vehicule(v2)
+                        .contrat(c3)
                         .lieuRendezVous("Nasr City - Zone piétonne")
                         .remarques("Respect passages piétons et limitations")
                         .build(),
@@ -416,7 +417,7 @@ public class DataInitializer {
                         .dateFin(LocalDateTime.of(2026, 4, 29, 15, 0))
                         .statut(StatutSeance.PLANIFIEE)
                         .statutPresenceEleve(StatutPresence.ABSENT)
-                        .contrat(c4).vehicule(v3)
+                        .contrat(c4)
                         .lieuRendezVous("Zone industrielle Megrine")
                         .remarques("Élève retard 15min - Séance raccourcie")
                         .build(),
@@ -427,7 +428,7 @@ public class DataInitializer {
                         .dateFin(LocalDateTime.of(2026, 4, 30, 10, 0))
                         .statut(StatutSeance.PLANIFIEE)
                         .statutPresenceEleve(StatutPresence.PRESENT)
-                        .contrat(c2).vehicule(v1)
+                        .contrat(c2)
                         .lieuRendezVous("La Soukra - Voies rapides")
                         .remarques("Préparation examen conduit - Points critiques")
                         .build(),
@@ -437,7 +438,7 @@ public class DataInitializer {
                         .dateFin(LocalDateTime.of(2026, 4, 30, 12, 0))
                         .statut(StatutSeance.PLANIFIEE)
                         .statutPresenceEleve(StatutPresence.PRESENT)
-                        .contrat(c1).vehicule(v1)
+                        .contrat(c1)
                         .lieuRendezVous("Beb Saadoun - Centre ville")
                         .remarques("Circulation dense - Patience et anticipation")
                         .build(),
@@ -448,7 +449,7 @@ public class DataInitializer {
                         .dateFin(LocalDateTime.of(2026, 5, 1, 10, 0))
                         .statut(StatutSeance.PLANIFIEE)
                         .statutPresenceEleve(StatutPresence.PRESENT)
-                        .contrat(c3).vehicule(v2)
+                        .contrat(c3)
                         .lieuRendezVous("Gammarth - Route côtière")
                         .remarques("Conduite touristique - Jour férié peu de circulation")
                         .build(),
@@ -457,7 +458,7 @@ public class DataInitializer {
                         .dateDebut(LocalDateTime.of(2026, 5, 1, 10, 30))
                         .dateFin(LocalDateTime.of(2026, 5, 1, 11, 30))
                         .statut(StatutSeance.PLANIFIEE)
-                        .contrat(c2).vehicule(v1)
+                        .contrat(c2)
                         .lieuRendezVous("Parc Mohamed V")
                         .remarques("Séance en attente de confirmation élève")
                         .build(),
@@ -468,7 +469,7 @@ public class DataInitializer {
                         .dateFin(LocalDateTime.of(2026, 5, 2, 9, 0))
                         .statut(StatutSeance.PLANIFIEE)
                         .statutPresenceEleve(StatutPresence.PRESENT)
-                        .contrat(c1).vehicule(v1)
+                        .contrat(c1)
                         .lieuRendezVous("Retour examen - Itinéraire type")
                         .remarques("Simulation complète examen conduite")
                         .build(),
@@ -478,7 +479,7 @@ public class DataInitializer {
                         .dateFin(LocalDateTime.of(2026, 5, 2, 11, 0))
                         .statut(StatutSeance.PLANIFIEE)
                         .statutPresenceEleve(StatutPresence.PRESENT)
-                        .contrat(c3).vehicule(v2)
+                        .contrat(c3)
                         .lieuRendezVous("Dernière séance pré-examen")
                         .remarques("Évaluation finale - Prêt pour examen")
                         .build()
