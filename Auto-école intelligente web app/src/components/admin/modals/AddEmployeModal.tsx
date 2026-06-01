@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
-import { Modal } from '../shared/Modal';
-import { employeService, EmployeDTO } from '../../services/employeService';
-import { permisService, PermisDTO } from '../../services/permisService';
-import { vehiculeService, VehiculeDTO } from '../../services/vehiculeService';
+import { Modal } from '../../shared/Modal';
+import { employeService, EmployeDTO } from '../../../services/employeService';
+import { permisService, PermisDTO } from '../../../services/permisService';
+import { vehiculeService, VehiculeDTO } from '../../../services/vehiculeService';
 
 interface Props {
   isOpen: boolean;

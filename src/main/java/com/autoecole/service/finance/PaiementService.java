@@ -46,13 +46,22 @@ public class PaiementService implements IPaiementService {
                 .montant(request.getMontant())
                 .datePaiement(LocalDate.now())
                 .modePaiement(request.getModePaiement())
-                .statut(StatutPaiement.VALIDE)
+                .statut(request.getStatut() != null ? request.getStatut() : StatutPaiement.VALIDE)
                 .numeroRecu(numeroRecu)
                 .remarques(request.getRemarques())
                 .eleve(eleve)
                 .contrat(contrat)
                 .build();
 
+        return toResponse(paiementRepository.save(paiement));
+    }
+
+    @Override
+    @Transactional
+    public PaiementResponse validerPaiement(Long id) {
+        Paiement paiement = paiementRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Paiement", "id", id));
+        paiement.setStatut(StatutPaiement.VALIDE);
         return toResponse(paiementRepository.save(paiement));
     }
 

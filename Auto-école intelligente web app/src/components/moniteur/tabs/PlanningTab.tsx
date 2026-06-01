@@ -98,7 +98,9 @@ export function PlanningTab({
                 id: parseInt(event.id.split('-')[1]),
                 eleveNom: event.title,
                 date: event.date,
-                heure: event.startTime
+                heure: event.startTime,
+                lieuRendezVous: event.location,
+                remarques: event.remarques
               });
             }}
           />
@@ -114,7 +116,9 @@ export function PlanningTab({
                 id: parseInt(event.id.split('-')[1]),
                 eleveNom: event.title,
                 date: event.date,
-                heure: event.startTime
+                heure: event.startTime,
+                lieuRendezVous: event.location,
+                remarques: event.remarques
               });
             }}
           />

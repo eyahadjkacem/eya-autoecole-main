@@ -25,13 +25,18 @@ export const paiementService = {
     return response.data;
   },
 
-  async create(data: { eleveId: number; contratId: number; montant: number; modePaiement: string; remarques?: string }): Promise<PaiementDTO> {
+  async create(data: { eleveId: number; contratId: number; montant: number; modePaiement: string; statut?: string; remarques?: string }): Promise<PaiementDTO> {
     const response = await api.post('/paiements', data);
     return response.data;
   },
 
   async rembourser(data: { eleveId: number; contratId: number; montant: number; modePaiement: string; motif: string }): Promise<PaiementDTO> {
     const response = await api.post('/paiements/remboursement', data);
+    return response.data;
+  },
+
+  async valider(id: number): Promise<PaiementDTO> {
+    const response = await api.put(`/paiements/${id}/valider`);
     return response.data;
   },
 };

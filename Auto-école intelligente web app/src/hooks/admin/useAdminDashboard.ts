@@ -284,6 +284,16 @@ export function useAdminDashboard() {
     catch (error) { toast.error('Erreur lors de la suppression'); }
   };
 
+  const handleValiderPaiement = async (id: number) => {
+    try {
+      await paiementService.valider(id);
+      toast.success('Paiement validé avec succès !');
+      loadData(true);
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || 'Erreur lors de la validation du paiement');
+    }
+  };
+
   // Documents
   const fetchDocuments = async (eleveId: number) => {
     try { const docs = await documentService.getByEleve(eleveId); setEleveDocuments(docs); }
@@ -326,7 +336,7 @@ export function useAdminDashboard() {
     selectedEleve, setSelectedEleve, showViewEleve, setShowViewEleve, showEditEleve, setShowEditEleve, showArchiveEleve, setShowArchiveEleve, editEleveForm, setEditEleveForm, eleveLoading, handleUpdateEleve, openEditEleve, handleArchiveEleve, handleReactivateEleve,
     showAddEmploye, setShowAddEmploye, selectedEmploye, setSelectedEmploye, showViewEmploye, setShowViewEmploye, showEditEmploye, setShowEditEmploye, showDeactivateEmploye, setShowDeactivateEmploye, handleReactivateEmploye,
     showAddVehicule, setShowAddVehicule, selectedVehicule, setSelectedVehicule, showEditVehicule, setShowEditVehicule, showDeleteVehicule, setShowDeleteVehicule,
-    showAddPaiement, setShowAddPaiement, showAddDepense, setShowAddDepense, handleDeleteDepense,
+    showAddPaiement, setShowAddPaiement, showAddDepense, setShowAddDepense, handleDeleteDepense, handleValiderPaiement,
     selectedEleveIdForDocs, setSelectedEleveIdForDocs, eleveDocuments, docUploading, fetchDocuments, handleFileUpload, handleDeleteDocument, handleDownload, handleViewDoc, handleValiderDoc, showRejectModal, setShowRejectModal, setSelectedDocToReject, rejectMotif, setRejectMotif, handleRefuserDoc,
     releveEleveId, setReleveEleveId, releveContratId, setReleveContratId,
     loadData

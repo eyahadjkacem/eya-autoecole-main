@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { X, DollarSign, Calendar, FileText, CreditCard, Users, FileStack } from 'lucide-react';
-import { depenseService } from '../../services/depenseService';
-import { paiementService } from '../../services/paiementService';
-import { EleveDTO } from '../../services/eleveService';
-import { ContratDTO } from '../../services/contratService';
+import { depenseService } from '../../../services/depenseService';
+import { paiementService } from '../../../services/paiementService';
+import { EleveDTO } from '../../../services/eleveService';
+import { ContratDTO } from '../../../services/contratService';
 
 interface AddDepenseModalProps {
   isOpen: boolean;

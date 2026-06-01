@@ -3,7 +3,11 @@ import { Header } from '../shared/Header';
 import { Users, DollarSign, UserPlus, FileText, FileStack, ChevronDown } from 'lucide-react';
 import { useSecretaireDashboard, TabType } from '../../hooks/secretaire/useSecretaireDashboard';
 
-// Lazy loading for tabs
+// ==========================================
+// 1. IMPORTATION DIFFÉRÉE (LAZY LOADING)
+// ==========================================
+// Les composants lourds (comme les onglets) ne sont téléchargés par le navigateur 
+// que lorsque l'utilisateur clique dessus. Cela améliore considérablement les performances.
 const CandidatsTab = lazy(() => import('./tabs/CandidatsTab').then(m => ({ default: m.CandidatsTab })));
 const ElevesTab = lazy(() => import('./tabs/ElevesTab').then(m => ({ default: m.ElevesTab })));
 const ContratsTab = lazy(() => import('./tabs/ContratsTab').then(m => ({ default: m.ContratsTab })));
@@ -18,6 +22,11 @@ import { RejectDocModal } from './modals/RejectDocModal';
 import { MobileTab } from '../mobile/MobileNavigation';
 
 export function SecretaireDashboard() {
+  // ==========================================
+  // 2. LE CERVEAU (HOOK PERSONNALISÉ)
+  // ==========================================
+  // On récupère TOUTES les variables d'état (state) et les fonctions 
+  // depuis notre Hook. Ce composant Parent va ensuite les distribuer aux enfants.
   const {
     activeTab, setActiveTab,
     eleves, moniteurs, formateurs, permisList, contrats, paiements, depenses,
@@ -52,7 +61,7 @@ export function SecretaireDashboard() {
     // Paiement
     paiForm, setPaiForm,
     eleveContrats,
-    paiLoading, handlePaiement,
+    paiLoading, handlePaiement, handleValiderPaiement,
 
     // Relevé
     releveEleveId, setReleveEleveId,
@@ -68,6 +77,9 @@ export function SecretaireDashboard() {
     rejectMotif, setRejectMotif, handleRefuserDoc
   } = useSecretaireDashboard();
 
+  // ==========================================
+  // 3. FONCTIONS UTILITAIRES & CONFIGURATION
+  // ==========================================
   const statusColor = (statut: string) => {
     switch (statut) {
       case 'EN_FORMATION': return 'bg-green-100 text-green-700';
@@ -86,6 +98,10 @@ export function SecretaireDashboard() {
     { id: 'releve-compte', label: 'Relevé', icon: FileStack },
   ];
 
+  // ==========================================
+  // 4. ÉCRAN DE CHARGEMENT
+  // ==========================================
+  // Si le Hook est en train de récupérer les données du Backend, on affiche un spinner.
   if (loading) return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center">
       <div className="text-center">
@@ -95,8 +111,12 @@ export function SecretaireDashboard() {
     </div>
   );
 
+  // ==========================================
+  // 5. RENDU DE L'INTERFACE PRINCIPALE
+  // ==========================================
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900">
+      {/* --- A. LE HEADER (En-tête) --- */}
       <div className="print:hidden">
         <Header 
           title="Espace Secrétaire" 
@@ -107,6 +127,7 @@ export function SecretaireDashboard() {
         />
       </div>
 
+      {/* --- B. LE MENU DESKTOP --- */}
       <div className="bg-white border-b print:hidden hidden md:block sticky top-0 z-40">
         <div className="container mx-auto px-6">
           <div className="flex gap-1">
@@ -147,7 +168,9 @@ export function SecretaireDashboard() {
         </div>
       </div>
 
+      {/* --- C. LA ZONE DE CONTENU CENTRAL (TABS) --- */}
       <main className="container mx-auto px-6 py-8">
+        {/* Suspense affiche un spinner pendant le Lazy Loading d'un onglet */}
         <Suspense fallback={
           <div className="flex items-center justify-center py-20">
             <div className="w-8 h-8 border-4 border-purple-600 border-t-transparent rounded-full animate-spin"></div>
@@ -187,6 +210,7 @@ export function SecretaireDashboard() {
             <PaiementsTab 
               eleves={eleves} eleveContrats={eleveContrats} paiements={paiements} 
               paiForm={paiForm} setPaiForm={setPaiForm} paiLoading={paiLoading} handlePaiement={handlePaiement}
+              onValiderPaiement={handleValiderPaiement}
             />
           )}
 
@@ -200,7 +224,10 @@ export function SecretaireDashboard() {
         </Suspense>
       </main>
 
-      {/* MODALS */}
+      {/* ========================================== */}
+      {/* 6. LA ZONE DES MODALES (FENÊTRES CACHÉES)  */}
+      {/* ========================================== */}
+      {/* Ces composants sont toujours "là" dans le DOM, mais invisibles (isOpen=false). */}
       <AddContratModal 
         isOpen={showAddContrat} onClose={() => setShowAddContrat(false)}
         eleves={eleves} permisList={permisList} moniteurs={moniteurs} formateurs={formateurs}

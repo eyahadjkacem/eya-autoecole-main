@@ -17,7 +17,7 @@ export function EditExamModal({
   setEditingExam,
   onSubmit
 }: EditExamModalProps) {
-  if (!editingExam) return null;
+  if (!isOpen || !editingExam) return null;
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm animate-in fade-in duration-300">
@@ -60,6 +60,27 @@ export function EditExamModal({
                 className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 transition-all font-bold text-gray-900 shadow-inner"
               />
             </div>
+          </div>
+
+          <div className="space-y-3">
+            <label className="text-sm font-bold text-gray-400 uppercase tracking-wider ml-1">Centre d'examen</label>
+            <input
+              type="text"
+              value={editingExam.centreExamen || ''}
+              onChange={(e) => setEditingExam({ ...editingExam, centreExamen: e.target.value })}
+              className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 transition-all font-bold text-gray-900 shadow-inner"
+              placeholder="Ex: Centre Principal"
+            />
+          </div>
+
+          <div className="space-y-3">
+            <label className="text-sm font-bold text-gray-400 uppercase tracking-wider ml-1">Remarques</label>
+            <textarea
+              value={editingExam.remarques || ''}
+              onChange={(e) => setEditingExam({ ...editingExam, remarques: e.target.value })}
+              className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 transition-all font-medium text-gray-900 shadow-inner resize-none h-24"
+              placeholder="Notes optionnelles..."
+            />
           </div>
 
           <div className="pt-4 flex gap-4">

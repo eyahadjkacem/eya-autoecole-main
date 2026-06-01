@@ -7,7 +7,11 @@ import {
 import { useAdminDashboard, TabType } from '../../hooks/admin/useAdminDashboard';
 import { MobileTab } from '../mobile/MobileNavigation';
 
-// Lazy loading for tabs
+// ==========================================
+// 1. IMPORTATION DIFFÉRÉE (LAZY LOADING)
+// ==========================================
+// Les composants lourds (comme les onglets) ne sont téléchargés par le navigateur 
+// que lorsque l'utilisateur clique dessus. Cela améliore considérablement les performances.
 const DashboardTab = lazy(() => import('./tabs/DashboardTab').then(m => ({ default: m.DashboardTab })));
 const PlanningTab = lazy(() => import('./tabs/PlanningTab').then(m => ({ default: m.PlanningTab })));
 const InscriptionsTab = lazy(() => import('./tabs/InscriptionsTab').then(m => ({ default: m.InscriptionsTab })));
@@ -19,24 +23,29 @@ const FinancesTab = lazy(() => import('./tabs/FinancesTab').then(m => ({ default
 const ReleveCompteTab = lazy(() => import('./tabs/ReleveCompteTab').then(m => ({ default: m.ReleveCompteTab })));
 
 // Modals (Existing and New)
-import { AddEleveModal } from './AddEleveModal';
-import { AddEmployeModal } from './AddEmployeModal';
-import { AddVehiculeModal } from './AddVehiculeModal';
-import { AddPaiementModal } from './AddPaiementModal';
-import { AddDepenseModal } from './AddDepenseModal';
-import { ViewEleveModal } from './ViewEleveModal';
-import { EditEleveModal } from './EditEleveModal';
-import { ConfirmArchiveModal } from './ConfirmArchiveModal';
-import { ViewEmployeModal } from './ViewEmployeModal';
-import { EditEmployeModal } from './EditEmployeModal';
-import { ConfirmDeactivateModal } from './ConfirmDeactivateModal';
-import { EditVehiculeModal } from './EditVehiculeModal';
-import { ConfirmDeleteVehiculeModal } from './ConfirmDeleteVehiculeModal';
+import { AddEleveModal } from './modals/AddEleveModal';
+import { AddEmployeModal } from './modals/AddEmployeModal';
+import { AddVehiculeModal } from './modals/AddVehiculeModal';
+import { AddPaiementModal } from './modals/AddPaiementModal';
+import { AddDepenseModal } from './modals/AddDepenseModal';
+import { ViewEleveModal } from './modals/ViewEleveModal';
+import { EditEleveModal } from './modals/EditEleveModal';
+import { ConfirmArchiveModal } from './modals/ConfirmArchiveModal';
+import { ViewEmployeModal } from './modals/ViewEmployeModal';
+import { EditEmployeModal } from './modals/EditEmployeModal';
+import { ConfirmDeactivateModal } from './modals/ConfirmDeactivateModal';
+import { EditVehiculeModal } from './modals/EditVehiculeModal';
+import { ConfirmDeleteVehiculeModal } from './modals/ConfirmDeleteVehiculeModal';
 import { AddContratModal } from './modals/AddContratModal';
 import { EditContratModal } from './modals/EditContratModal';
 import { RejectDocModal } from './modals/RejectDocModal';
 
 export function AdminDashboard() {
+  // ==========================================
+  // 2. LE CERVEAU (HOOK PERSONNALISÉ)
+  // ==========================================
+  // On récupère TOUTES les variables d'état (state) et les fonctions 
+  // depuis notre Hook. Ce composant Parent va ensuite les distribuer aux enfants.
   const {
     activeTab, setActiveTab, stats, eleves, moniteurs, formateurs, secretaires, 
     vehicules, paiements, depenses, permisList, contrats, loading,
@@ -74,7 +83,7 @@ export function AdminDashboard() {
     showDeleteVehicule, setShowDeleteVehicule,
     showAddPaiement, setShowAddPaiement, 
     showAddDepense, setShowAddDepense, 
-    handleDeleteDepense,
+    handleDeleteDepense, handleValiderPaiement,
     selectedEleveIdForDocs, setSelectedEleveIdForDocs, 
     eleveDocuments, docUploading, 
     fetchDocuments, handleFileUpload, handleDeleteDocument, 
@@ -89,6 +98,10 @@ export function AdminDashboard() {
 
   console.log("AdminDashboard rendering - showAddEleve:", typeof showAddEleve !== 'undefined' ? "defined" : "undefined");
 
+  // ==========================================
+  // 3. FONCTIONS UTILITAIRES & CALCULS
+  // ==========================================
+  // Fonctions pour définir la couleur des badges selon le statut
   const statusColor = (statut: string) => {
     switch (statut) {
       case 'EN_FORMATION': return 'bg-green-100 text-green-700';
@@ -111,6 +124,7 @@ export function AdminDashboard() {
   const totalRevenu = paiements.filter(p => p.statut !== 'REMBOURSE').reduce((sum, p) => sum + p.montant, 0);
   const totalDepense = depenses.reduce((sum, d) => sum + d.montant, 0);
 
+  // Définition de la barre de navigation principale (Icônes et Noms des onglets)
   const tabs: MobileTab[] = [
     { id: 'dashboard', label: 'Tableau de bord', icon: TrendingUp },
     { id: 'planning', label: 'Planning', icon: Calendar },
@@ -123,6 +137,10 @@ export function AdminDashboard() {
     { id: 'releve-compte', label: 'Relevé', icon: FileStack },
   ];
 
+  // ==========================================
+  // 4. ÉCRAN DE CHARGEMENT
+  // ==========================================
+  // Si le Hook est en train de récupérer les données du Backend, on affiche un spinner.
   if (loading) return (
     <div className="min-h-screen bg-gray-50">
       <Header title="Espace Admin" role="Administrateur" />
@@ -135,8 +153,12 @@ export function AdminDashboard() {
     </div>
   );
 
+  // ==========================================
+  // 5. RENDU DE L'INTERFACE PRINCIPALE
+  // ==========================================
   return (
     <div className="min-h-screen bg-gray-50">
+      {/* --- A. LE HEADER (En-tête) --- */}
       <div className="print:hidden">
         <Header 
           title="Espace Admin" 
@@ -148,6 +170,8 @@ export function AdminDashboard() {
         />
       </div>
 
+      {/* --- B. LE MENU DESKTOP --- */}
+      {/* Barre de navigation horizontale avec le menu déroulant (Dropdown) */}
       <div className="bg-white border-b print:hidden hidden md:block">
         <div className="container mx-auto px-6">
           <div className="flex gap-1">
@@ -186,7 +210,9 @@ export function AdminDashboard() {
         </div>
       </div>
 
+      {/* --- C. LA ZONE DE CONTENU CENTRAL (TABS) --- */}
       <div className="container mx-auto px-6 py-8">
+        {/* Suspense affiche un spinner pendant le Lazy Loading d'un onglet */}
         <Suspense fallback={<div className="flex items-center justify-center py-20"><div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div></div>}>
           {activeTab === 'dashboard' && stats && (
             <DashboardTab stats={stats} totalRevenu={totalRevenu} totalDepense={totalDepense} eleves={eleves} vehicules={vehicules} statusColor={statusColor} vehiculeStatusColor={vehiculeStatusColor} />
@@ -221,6 +247,7 @@ export function AdminDashboard() {
             <FinancesTab 
               activeFinanceTab={activeFinanceTab} setActiveFinanceTab={setActiveFinanceTab} totalRevenu={totalRevenu} totalDepense={totalDepense} paiements={paiements} depenses={depenses}
               setShowAddPaiement={setShowAddPaiement} setShowAddDepense={setShowAddDepense} handleDeleteDepense={handleDeleteDepense}
+              onValiderPaiement={handleValiderPaiement}
             />
           )}
           {activeTab === 'releve-compte' && (
@@ -229,7 +256,11 @@ export function AdminDashboard() {
         </Suspense>
       </div>
 
-      {/* Modals */}
+      {/* ========================================== */}
+      {/* 6. LA ZONE DES MODALES (FENÊTRES CACHÉES)  */}
+      {/* ========================================== */}
+      {/* Ces composants sont toujours "là" dans le DOM, mais invisibles (isOpen=false). */}
+      {/* Le parent leur passe les variables (props) et les fonctions (ex: onSuccess={loadData}) pour réagir. */}
       <AddEleveModal isOpen={showAddEleve} onClose={() => setShowAddEleve(false)} onSuccess={loadData} />
       <AddEmployeModal isOpen={showAddEmploye} onClose={() => setShowAddEmploye(false)} onSuccess={loadData} moniteurs={moniteurs} />
       <AddVehiculeModal isOpen={showAddVehicule} onClose={() => setShowAddVehicule(false)} onSuccess={loadData} />

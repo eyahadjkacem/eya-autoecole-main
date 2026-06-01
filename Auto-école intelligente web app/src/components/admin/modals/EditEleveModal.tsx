@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Modal } from '../shared/Modal';
-import { eleveService, EleveDTO } from '../../services/eleveService';
+import { Modal } from '../../shared/Modal';
+import { eleveService, EleveDTO } from '../../../services/eleveService';
 
 interface Props {
   isOpen: boolean;

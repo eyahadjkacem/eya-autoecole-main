@@ -4,6 +4,10 @@ import { Calendar, Send, FileText, FileStack, Clock, ChevronDown } from 'lucide-
 import { MobileTab } from '../mobile/MobileNavigation';
 import { useEleveDashboard, TabType } from '../../hooks/eleve/useEleveDashboard';
 
+// ==========================================
+// 1. IMPORTATION DIFFÉRÉE (LAZY LOADING)
+// ==========================================
+// Permet de ne charger les composants que lorsque l'onglet est cliqué (optimisation).
 // Lazy loading for tabs to optimize performance
 const PlanningTab = lazy(() => import('./tabs/PlanningTab').then(m => ({ default: m.PlanningTab })));
 const ConduiteTab = lazy(() => import('./tabs/ConduiteTab').then(m => ({ default: m.ConduiteTab })));
@@ -16,6 +20,10 @@ import { RequestSessionModal } from './modals/RequestSessionModal';
 import { CodeSessionModal } from './modals/CodeSessionModal';
 
 export function EleveDashboard() {
+  // ==========================================
+  // 2. LE CERVEAU (HOOK PERSONNALISÉ)
+  // ==========================================
+  // Récupération de l'état global et de toutes les fonctions métier.
   const {
     activeTab, setActiveTab,
     loading,
@@ -64,6 +72,10 @@ export function EleveDashboard() {
     modifiedCount
   } = useEleveDashboard();
 
+  // ==========================================
+  // 3. ÉCRAN DE CHARGEMENT
+  // ==========================================
+  // Affiche un spinner pendant l'appel initial à l'API.
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50">
@@ -76,6 +88,9 @@ export function EleveDashboard() {
     );
   }
 
+  // ==========================================
+  // 4. CONFIGURATION DU MENU & CALCULS
+  // ==========================================
   const tabs: MobileTab[] = [
     { id: 'mon-planning', label: 'Planning', icon: Calendar },
     { id: 'demander-seance', label: 'Conduite', icon: Send, badge: pendingCount + modifiedCount },
@@ -88,8 +103,12 @@ export function EleveDashboard() {
   const totalRequired = 3; 
   const progressPercent = Math.min((validatedDocsCount / totalRequired) * 100, 100);
 
+  // ==========================================
+  // 5. RENDU DE L'INTERFACE PRINCIPALE
+  // ==========================================
   return (
     <div className="min-h-screen bg-[#fafbfc] text-gray-900 pb-20 md:pb-0">
+      {/* --- A. LE HEADER (En-tête) --- */}
       <div className="print:hidden">
         <Header 
           title="Espace Élève" 
@@ -100,6 +119,8 @@ export function EleveDashboard() {
           onTabSelect={(id) => setActiveTab(id as TabType)}
         />
         
+        {/* --- B. LE MENU DESKTOP --- */}
+        {/* Menu avec Dropdown dynamique pour le choix du contrat de l'élève */}
         <div className="bg-white border-b sticky top-0 z-40 hidden md:block">
           <div className="container mx-auto px-6 py-2 flex items-center justify-between">
             <div className="flex gap-1">
@@ -147,6 +168,7 @@ export function EleveDashboard() {
         </div>
       </div>
 
+      {/* --- C. LA ZONE DE CONTENU CENTRAL (TABS) --- */}
       <main className="container mx-auto px-4 md:px-6 py-8">
         <Suspense fallback={
           <div className="flex items-center justify-center py-20">
@@ -213,7 +235,10 @@ export function EleveDashboard() {
         </Suspense>
       </main>
 
-      {/* MODALS */}
+      {/* ========================================== */}
+      {/* 6. LA ZONE DES MODALES (FENÊTRES CACHÉES)  */}
+      {/* ========================================== */}
+      {/* Ces composants sont toujours dans le DOM, invisibles par défaut. */}
       <RequestSessionModal 
         isOpen={showRequestModal}
         onClose={() => setShowRequestModal(false)}

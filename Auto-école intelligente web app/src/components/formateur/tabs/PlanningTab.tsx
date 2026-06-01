@@ -26,9 +26,10 @@ export function PlanningTab({ planningEvents, onAddSeance, onCancelSeance }: Pla
       <div className="mb-8">
         <div className="hidden md:block">
           <WeeklySchedule
-            events={planningEvents}
+            fetchEvents={async (ws) => planningService.getFormateurPlanning(ws)}
             currentWeek="Semaine actuelle"
             onCancelEvent={onCancelSeance}
+            refreshTrigger={planningEvents.length}
           />
         </div>
         <div className="md:hidden">

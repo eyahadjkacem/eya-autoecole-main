@@ -6,7 +6,7 @@ interface CancelVehiculeSessionsModalProps {
   isOpen: boolean;
   onClose: () => void;
   upcomingSessions: any[];
-  onCancelAll: () => void;
+  onCancelSessions: (selectedIds: number[]) => void;
   loading: boolean;
 }
 
@@ -14,29 +14,86 @@ export function CancelVehiculeSessionsModal({
   isOpen,
   onClose,
   upcomingSessions,
-  onCancelAll,
+  onCancelSessions,
   loading
 }: CancelVehiculeSessionsModalProps) {
+  const [selectedIds, setSelectedIds] = React.useState<number[]>([]);
+
+  React.useEffect(() => {
+    if (isOpen) {
+      setSelectedIds(upcomingSessions.map(s => s.id));
+    }
+  }, [isOpen, upcomingSessions]);
+
+  const toggleSelectAll = () => {
+    if (selectedIds.length === upcomingSessions.length) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(upcomingSessions.map(s => s.id));
+    }
+  };
+
+  const handleCancelClick = () => {
+    onCancelSessions(selectedIds);
+  };
+
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Séances à annuler">
       <div className="space-y-6 flex flex-col max-h-[70vh]">
-        <div className="flex items-center gap-3">
-          <div className="p-3 bg-red-100 rounded-xl text-red-600">
-            <AlertCircle className="w-6 h-6" />
-          </div>
-          <div>
-            <h3 className="text-lg font-bold text-gray-900">Séances impactées</h3>
-            <p className="text-sm text-gray-500">Le véhicule est hors service. Veuillez annuler les séances suivantes.</p>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="p-3 bg-red-100 rounded-xl text-red-600">
+              <AlertCircle className="w-6 h-6" />
+            </div>
+            <div>
+              <h3 className="text-lg font-bold text-gray-900">Séances impactées</h3>
+              <p className="text-sm text-gray-500">Sélectionnez les séances à annuler suite à la panne.</p>
+            </div>
           </div>
         </div>
 
+        {upcomingSessions.length > 0 && (
+          <div className="flex justify-between items-center px-1">
+            <button
+              onClick={toggleSelectAll}
+              className="text-xs font-bold text-blue-600 hover:text-blue-800 transition"
+            >
+              {selectedIds.length === upcomingSessions.length ? "Tout désélectionner" : "Tout sélectionner"}
+            </button>
+            <span className="text-xs text-gray-500 font-medium">
+              {selectedIds.length} sur {upcomingSessions.length} sélectionnée(s)
+            </span>
+          </div>
+        )}
+
         <div className="overflow-y-auto flex-1 pr-2 space-y-3">
           {upcomingSessions.map((seance) => (
-            <div key={seance.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-100">
-              <div className="flex items-center gap-4">
+            <div
+              key={seance.id}
+              className={`flex items-center justify-between p-4 rounded-xl border transition-all ${
+                selectedIds.includes(seance.id) ? 'bg-red-50/30 border-red-200' : 'bg-gray-50 border-gray-100'
+              }`}
+            >
+              <div className="flex items-center gap-4 flex-1">
+                <input
+                  type="checkbox"
+                  checked={selectedIds.includes(seance.id)}
+                  onChange={(e) => {
+                    if (e.target.checked) {
+                      setSelectedIds(prev => [...prev, seance.id]);
+                    } else {
+                      setSelectedIds(prev => prev.filter(id => id !== seance.id));
+                    }
+                  }}
+                  className="w-4 h-4 text-red-600 border-gray-300 rounded focus:ring-red-500 cursor-pointer"
+                />
                 <div className="w-12 h-12 bg-white rounded-xl shadow-sm flex flex-col items-center justify-center border border-gray-100">
-                  <span className="text-[10px] font-bold text-gray-400 uppercase">{new Date(seance.dateDebut).toLocaleDateString('fr-FR', { month: 'short' })}</span>
-                  <span className="text-lg font-black text-gray-900 leading-none">{new Date(seance.dateDebut).getDate()}</span>
+                  <span className="text-[10px] font-bold text-gray-400 uppercase">
+                    {new Date(seance.dateDebut).toLocaleDateString('fr-FR', { month: 'short' })}
+                  </span>
+                  <span className="text-lg font-black text-gray-900 leading-none">
+                    {new Date(seance.dateDebut).getDate()}
+                  </span>
                 </div>
                 <div>
                   <p className="font-bold text-gray-900">{seance.eleveNom}</p>
@@ -55,12 +112,12 @@ export function CancelVehiculeSessionsModal({
 
         <div className="flex gap-3 pt-4 border-t border-gray-100">
           <button
-            onClick={onCancelAll}
-            disabled={loading || upcomingSessions.length === 0}
+            onClick={handleCancelClick}
+            disabled={loading || selectedIds.length === 0}
             className="flex-1 bg-red-600 text-white py-3 rounded-xl font-bold hover:bg-red-700 transition shadow-lg flex items-center justify-center gap-2 disabled:opacity-50"
           >
             {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <XCircle className="w-5 h-5" />}
-            Tout annuler
+            {selectedIds.length === upcomingSessions.length ? 'Annuler toutes les séances' : 'Annuler les séances sélectionnées'}
           </button>
           <button
             onClick={onClose}

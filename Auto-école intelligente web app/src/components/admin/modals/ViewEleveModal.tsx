@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
-import { Modal } from '../shared/Modal';
-import { EleveDTO } from '../../services/eleveService';
-import { contratService, ContratDTO } from '../../services/contratService';
-import { paiementService, PaiementDTO } from '../../services/paiementService';
+import { Modal } from '../../shared/Modal';
+import { EleveDTO } from '../../../services/eleveService';
+import { contratService, ContratDTO } from '../../../services/contratService';
+import { paiementService, PaiementDTO } from '../../../services/paiementService';
 import { User, FileText, DollarSign, Calendar, Phone, Mail, MapPin, CreditCard } from 'lucide-react';
 
 interface Props {

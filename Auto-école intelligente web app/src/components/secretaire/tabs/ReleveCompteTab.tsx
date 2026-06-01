@@ -21,7 +21,7 @@ export function ReleveCompteTab({
   releveEleveId, setReleveEleveId,
   releveContratId, setReleveContratId
 }: ReleveCompteTabProps) {
-  
+
   const selectedContrat = contrats.find(c => String(c.id) === releveContratId);
 
   // Historique consolidé
@@ -50,7 +50,7 @@ export function ReleveCompteTab({
       }))
   ].sort((a, b) => b.timestamp - a.timestamp) : [];
 
-  const sortedSessions = selectedContrat?.historiqueSeances 
+  const sortedSessions = selectedContrat?.historiqueSeances
     ? [...selectedContrat.historiqueSeances].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
     : [];
 
@@ -115,7 +115,7 @@ export function ReleveCompteTab({
                 <p><strong>Date d'édition :</strong> {new Date().toLocaleDateString()}</p>
               </div>
             </div>
-            
+
             <div className="space-y-6 text-sm">
               <div>
                 <h4 className="font-bold text-lg mb-2 underline">Résumé Pédagogique :</h4>
@@ -178,8 +178,8 @@ export function ReleveCompteTab({
 
           <div className="flex justify-between items-center mb-4 print:hidden">
             <h3 className="text-xl font-bold text-gray-900">Résumé Financier et Pédagogique</h3>
-            <button 
-              onClick={() => window.print()} 
+            <button
+              onClick={() => window.print()}
               className="flex items-center gap-2 bg-gray-900 text-white px-5 py-2.5 rounded-xl hover:bg-gray-800 transition font-bold shadow-md"
             >
               <Printer className="w-4 h-4" />

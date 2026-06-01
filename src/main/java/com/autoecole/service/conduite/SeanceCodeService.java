@@ -120,6 +120,7 @@ public class SeanceCodeService implements ISeanceCodeService {
                 .contrat(contrat)
                 .seanceCode(seance)
                 .dateInscription(LocalDateTime.now())
+                .statutPresence(StatutPresence.EN_ATTENTE)
                 .build();
 
         inscriptionSeanceRepository.save(inscription);

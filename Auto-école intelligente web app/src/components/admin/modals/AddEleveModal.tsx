@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
-import { Modal } from '../shared/Modal';
-import { inscriptionService } from '../../services/eleveService';
-import { employeService, EmployeDTO } from '../../services/employeService';
-import { permisService, PermisDTO } from '../../services/permisService';
+import { Modal } from '../../shared/Modal';
+import { inscriptionService } from '../../../services/eleveService';
+import { employeService, EmployeDTO } from '../../../services/employeService';
+import { permisService, PermisDTO } from '../../../services/permisService';
 
 interface Props {
   isOpen: boolean;

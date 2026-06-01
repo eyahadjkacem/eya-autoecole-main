@@ -3,6 +3,7 @@ import { Plus, Download, Trash2 } from 'lucide-react';
 import { PaiementDTO } from '../../../services/paiementService';
 import { DepenseDTO } from '../../../services/depenseService';
 import { MobilePaiementCard, MobileDepenseCard } from '../../mobile/MobileFinanceCard';
+import { printReceipt } from '../../../utils/printUtils';
 
 interface FinancesTabProps {
   activeFinanceTab: 'revenus' | 'depenses';
@@ -14,11 +15,12 @@ interface FinancesTabProps {
   setShowAddPaiement: (s: boolean) => void;
   setShowAddDepense: (s: boolean) => void;
   handleDeleteDepense: (id: number) => void;
+  onValiderPaiement: (id: number) => void;
 }
 
 export function FinancesTab({
   activeFinanceTab, setActiveFinanceTab, totalRevenu, totalDepense, paiements, depenses,
-  setShowAddPaiement, setShowAddDepense, handleDeleteDepense
+  setShowAddPaiement, setShowAddDepense, handleDeleteDepense, onValiderPaiement
 }: FinancesTabProps) {
   const encaissements = paiements.filter(p => p.statut !== 'REMBOURSE');
 
@@ -59,8 +61,19 @@ export function FinancesTab({
                     <td className="px-8 py-5 text-sm text-gray-600">{p.datePaiement}</td>
                     <td className="px-8 py-5"><p className="font-black text-green-600">+{p.montant?.toLocaleString()} TND</p></td>
                     <td className="px-8 py-5 text-sm text-gray-600 font-medium">{p.modePaiement}</td>
-                    <td className="px-8 py-5"><span className="px-4 py-1.5 rounded-full text-[11px] font-bold shadow-sm bg-green-100 text-green-700">VALIDE</span></td>
-                    <td className="px-8 py-5"><button className="text-blue-600 hover:bg-blue-50 p-2 rounded-lg transition"><Download className="w-5 h-5" /></button></td>
+                    <td className="px-8 py-5">
+                      <span className={`px-4 py-1.5 rounded-full text-[11px] font-bold shadow-sm ${p.statut === 'EN_ATTENTE' ? 'bg-yellow-100 text-yellow-700' : 'bg-green-100 text-green-700'}`}>
+                        {p.statut === 'EN_ATTENTE' ? 'EN ATTENTE' : 'VALIDÉ'}
+                      </span>
+                    </td>
+                    <td className="px-8 py-5 flex items-center gap-2">
+                      {p.statut === 'EN_ATTENTE' && (
+                        <button onClick={() => onValiderPaiement(p.id)} className="text-white bg-green-600 hover:bg-green-700 px-3 py-1.5 rounded-lg transition text-xs font-bold shadow-sm">
+                          Valider
+                        </button>
+                      )}
+                      <button onClick={() => printReceipt(p)} className="text-blue-600 hover:bg-blue-50 p-2 rounded-lg transition"><Download className="w-5 h-5" /></button>
+                    </td>
                   </tr>
                 ))}
               </tbody>

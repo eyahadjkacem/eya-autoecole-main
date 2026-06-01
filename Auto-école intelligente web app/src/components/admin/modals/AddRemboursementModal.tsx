@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
-import { Modal } from '../shared/Modal';
-import { eleveService, EleveDTO } from '../../services/eleveService';
-import { contratService, ContratDTO } from '../../services/contratService';
-import { paiementService } from '../../services/paiementService';
+import { Modal } from '../../shared/Modal';
+import { eleveService, EleveDTO } from '../../../services/eleveService';
+import { contratService, ContratDTO } from '../../../services/contratService';
+import { paiementService } from '../../../services/paiementService';
 import { AlertTriangle } from 'lucide-react';
 
 interface Props {

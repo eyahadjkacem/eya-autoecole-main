@@ -5,6 +5,7 @@ interface ExamsTabProps {
   activeExamSection: 'global' | 'planifier' | 'resultats' | 'historique';
   mesExamensPlanifies: any[];
   mesEleves: any[];
+  mesContrats: any[];
   creationContrats: any[];
   resultatContrats: any[];
   examState: any;
@@ -33,6 +34,7 @@ export function ExamsTab({
   activeExamSection,
   mesExamensPlanifies,
   mesEleves,
+  mesContrats,
   creationContrats,
   resultatContrats,
   examState,
@@ -102,7 +104,7 @@ export function ExamsTab({
                         {new Date(ex.dateExamen).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}
                       </p>
                       <p className="text-xs text-gray-400 font-bold uppercase mt-1">
-                        {new Date(ex.dateExamen).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        {ex.heureExamen ? ex.heureExamen.substring(0, 5) : ''}
                       </p>
                     </td>
                     <td className="px-8 py-6">
@@ -159,56 +161,83 @@ export function ExamsTab({
           </div>
 
           <div className="p-10">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {/* Liste des contrats EN_FORMATION */}
               <div className="space-y-3">
-                <label className="text-sm font-bold text-gray-400 uppercase tracking-wider ml-1">1. Choisir l'Élève</label>
-                <select
-                  value={examState.eleveId || ''}
-                  onChange={(e) => handleEleveSelection(parseInt(e.target.value), 'creation')}
-                  className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-orange-500 transition-all font-medium text-gray-900 shadow-inner"
-                >
-                  <option value="">Sélectionner un élève...</option>
-                  {mesEleves.map((e: any) => (
-                    <option key={e.id} value={e.id}>{e.prenom} {e.nom}</option>
-                  ))}
-                </select>
+                <label className="text-sm font-bold text-gray-400 uppercase tracking-wider ml-1">1. Sélectionner les Élèves (En Formation)</label>
+                <div className="w-full h-48 overflow-y-auto bg-gray-50 border border-gray-100 rounded-2xl p-4 shadow-inner space-y-2">
+                  {mesContrats.filter((c: any) => c.statut === 'EN_FORMATION').length === 0 ? (
+                    <p className="text-sm text-gray-500 italic text-center py-4">Aucun élève en formation pour le moment.</p>
+                  ) : (
+                    mesContrats
+                      .filter((c: any) => c.statut === 'EN_FORMATION')
+                      .map((c: any) => {
+                        const isChecked = examState.contratIds.includes(c.id);
+                        return (
+                          <label key={c.id} className={`flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-all ${isChecked ? 'bg-orange-100/50 border border-orange-200' : 'hover:bg-white border border-transparent'}`}>
+                            <input
+                              type="checkbox"
+                              checked={isChecked}
+                              onChange={(e) => {
+                                const newIds = e.target.checked 
+                                  ? [...examState.contratIds, c.id]
+                                  : examState.contratIds.filter((id: number) => id !== c.id);
+                                setExamState({ ...examState, contratIds: newIds });
+                              }}
+                              className="w-5 h-5 rounded text-orange-500 focus:ring-orange-500 border-gray-300"
+                            />
+                            <div>
+                              <p className="font-bold text-gray-900 text-sm">{c.eleveNom}</p>
+                              <p className="text-xs text-gray-500">{c.numeroContrat} — {c.permisLibelle}</p>
+                            </div>
+                          </label>
+                        );
+                      })
+                  )}
+                </div>
               </div>
 
-              <div className="space-y-3">
-                <label className="text-sm font-bold text-gray-400 uppercase tracking-wider ml-1">2. Contrat Associé</label>
-                <select
-                  value={examState.contratId || ''}
-                  disabled={creationContrats.length === 0}
-                  onChange={(e) => {
-                    const cid = parseInt(e.target.value);
-                    setExamState({ ...examState, contratId: cid });
-                  }}
-                  className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-orange-500 transition-all font-medium text-gray-900 shadow-inner disabled:opacity-40"
-                >
-                  <option value="">Sélectionner le contrat...</option>
-                  {creationContrats.map(c => (
-                    <option key={c.id} value={c.id}>{c.numeroContrat} — {c.permisLibelle}</option>
-                  ))}
-                </select>
-              </div>
+              {/* Date & Heure */}
+              <div className="space-y-6">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-3">
+                    <label className="text-sm font-bold text-gray-400 uppercase tracking-wider ml-1">2. Date</label>
+                    <input
+                      type="date"
+                      value={examState.dateExamen}
+                      onChange={(e) => setExamState({ ...examState, dateExamen: e.target.value })}
+                      className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-orange-500 transition-all font-medium text-gray-900 shadow-inner"
+                    />
+                  </div>
+                  <div className="space-y-3">
+                    <label className="text-sm font-bold text-gray-400 uppercase tracking-wider ml-1">3. Heure</label>
+                    <input
+                      type="time"
+                      value={examState.heureExamen}
+                      onChange={(e) => setExamState({ ...examState, heureExamen: e.target.value })}
+                      className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-orange-500 transition-all font-medium text-gray-900 shadow-inner"
+                    />
+                  </div>
+                </div>
 
-              <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-3">
-                  <label className="text-sm font-bold text-gray-400 uppercase tracking-wider ml-1">3. Date</label>
+                  <label className="text-sm font-bold text-gray-400 uppercase tracking-wider ml-1">4. Centre d'examen</label>
                   <input
-                    type="date"
-                    value={examState.dateExamen}
-                    onChange={(e) => setExamState({ ...examState, dateExamen: e.target.value })}
+                    type="text"
+                    value={examState.centreExamen || ''}
+                    onChange={(e) => setExamState({ ...examState, centreExamen: e.target.value })}
                     className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-orange-500 transition-all font-medium text-gray-900 shadow-inner"
+                    placeholder="Ex: Centre Principal"
                   />
                 </div>
+
                 <div className="space-y-3">
-                  <label className="text-sm font-bold text-gray-400 uppercase tracking-wider ml-1">4. Heure</label>
-                  <input
-                    type="time"
-                    value={examState.heureExamen}
-                    onChange={(e) => setExamState({ ...examState, heureExamen: e.target.value })}
-                    className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-orange-500 transition-all font-medium text-gray-900 shadow-inner"
+                  <label className="text-sm font-bold text-gray-400 uppercase tracking-wider ml-1">5. Remarques</label>
+                  <textarea
+                    value={examState.remarques || ''}
+                    onChange={(e) => setExamState({ ...examState, remarques: e.target.value })}
+                    className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-orange-500 transition-all font-medium text-gray-900 shadow-inner resize-none h-24"
+                    placeholder="Notes optionnelles..."
                   />
                 </div>
               </div>
@@ -405,7 +434,7 @@ export function ExamsTab({
                         <td className="px-8 py-6 font-medium text-gray-700">
                           <span className="font-bold">{new Date(ex.dateExamen).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
                           <span className="block text-xs text-gray-400 font-bold mt-1">
-                            {new Date(ex.dateExamen).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            {ex.heureExamen ? ex.heureExamen.substring(0, 5) : ''}
                           </span>
                         </td>
                         <td className="px-8 py-6 text-sm text-gray-500 font-medium">{ex.centreExamen}</td>

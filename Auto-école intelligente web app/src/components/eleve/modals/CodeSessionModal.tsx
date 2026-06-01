@@ -21,7 +21,12 @@ export const CodeSessionModal: React.FC<CodeSessionModalProps> = ({
 }) => {
   if (!selectedCodeSeance) return null;
 
-  const isInscrit = mesInscriptionsCode.some(insc => insc.id === selectedCodeSeance.id);
+  // L'ID venant du planning peut être de type "code-13", on extrait l'ID numérique réel
+  const numericId = typeof selectedCodeSeance.id === 'string' && selectedCodeSeance.id.startsWith('code-')
+    ? parseInt(selectedCodeSeance.id.replace('code-', ''), 10)
+    : Number(selectedCodeSeance.id);
+
+  const isInscrit = mesInscriptionsCode.some(insc => insc.id === numericId);
   const isFull = (selectedCodeSeance.capaciteMax || 0) > 0 && (selectedCodeSeance.nbInscrits || 0) >= (selectedCodeSeance.capaciteMax || 0);
 
   return (
@@ -33,7 +38,9 @@ export const CodeSessionModal: React.FC<CodeSessionModalProps> = ({
           </div>
           <div>
             <h4 className="font-black text-gray-900">{selectedCodeSeance.title}</h4>
-            <p className="text-xs text-gray-500">{new Date(selectedCodeSeance.start).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+            <p className="text-xs text-gray-500">
+              {new Date(selectedCodeSeance.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
+            </p>
           </div>
         </div>
 
@@ -41,7 +48,7 @@ export const CodeSessionModal: React.FC<CodeSessionModalProps> = ({
           <div className="flex items-center gap-3 p-3 bg-white border border-gray-100 rounded-xl">
             <Clock className="w-4 h-4 text-cyan-600" />
             <div className="text-[11px] font-bold text-gray-700">
-              {new Date(selectedCodeSeance.start).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} — {new Date(selectedCodeSeance.end).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+              {selectedCodeSeance.startTime?.substring(0, 5)} — {selectedCodeSeance.endTime?.substring(0, 5)}
             </div>
           </div>
           <div className="flex items-center gap-3 p-3 bg-white border border-gray-100 rounded-xl">
@@ -69,7 +76,7 @@ export const CodeSessionModal: React.FC<CodeSessionModalProps> = ({
               VOUS ÊTES INSCRIT À CETTE SÉANCE
             </div>
             <button 
-              onClick={() => { handleDesinscrireCode(selectedCodeSeance.id); onClose(); }}
+              onClick={() => { handleDesinscrireCode(numericId); onClose(); }}
               className="w-full bg-red-50 text-red-600 py-3 rounded-xl font-bold text-xs hover:bg-red-100 transition border border-red-100"
             >
               SE DÉSINSCRIRE
@@ -77,7 +84,7 @@ export const CodeSessionModal: React.FC<CodeSessionModalProps> = ({
           </div>
         ) : (
           <button 
-            onClick={() => { handleInscrireCode(selectedCodeSeance.id); onClose(); }}
+            onClick={() => { handleInscrireCode(numericId); onClose(); }}
             disabled={isFull}
             className={`w-full py-4 rounded-2xl font-black text-sm transition shadow-lg active:scale-95 flex items-center justify-center gap-2 ${isFull ? 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none' : 'bg-blue-600 text-white hover:bg-blue-700 shadow-blue-100'}`}
           >

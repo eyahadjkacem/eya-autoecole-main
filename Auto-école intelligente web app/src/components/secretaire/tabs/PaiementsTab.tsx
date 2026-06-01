@@ -1,8 +1,10 @@
 import React from 'react';
+import { Download } from 'lucide-react';
 import { EleveDTO } from '../../../services/eleveService';
 import { ContratDTO } from '../../../services/contratService';
 import { PaiementDTO } from '../../../services/paiementService';
 import { MobilePaiementCard } from '../../mobile/MobileFinanceCard';
+import { printReceipt } from '../../../utils/printUtils';
 
 interface PaiementsTabProps {
   eleves: EleveDTO[];
@@ -12,10 +14,11 @@ interface PaiementsTabProps {
   setPaiForm: (form: any) => void;
   paiLoading: boolean;
   handlePaiement: (e: React.FormEvent) => void;
+  onValiderPaiement: (id: number) => void;
 }
 
 export function PaiementsTab({
-  eleves, eleveContrats, paiements, paiForm, setPaiForm, paiLoading, handlePaiement
+  eleves, eleveContrats, paiements, paiForm, setPaiForm, paiLoading, handlePaiement, onValiderPaiement
 }: PaiementsTabProps) {
   const inp = "w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-600/20 focus:border-purple-600 transition-all duration-300 outline-none text-gray-700 placeholder-gray-400 shadow-sm";
 
@@ -75,6 +78,15 @@ export function PaiementsTab({
                 <option value="CHEQUE">Chèque</option>
               </select>
             </div>
+            {paiForm.modePaiement === 'CHEQUE' && (
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Statut du Chèque *</label>
+                <select value={paiForm.statut || 'VALIDE'} onChange={e => setPaiForm((p: any) => ({ ...p, statut: e.target.value }))} className={inp}>
+                  <option value="VALIDE">Encaissé (Validé)</option>
+                  <option value="EN_ATTENTE">En attente (Non Encaissé)</option>
+                </select>
+              </div>
+            )}
           </div>
           <button type="submit" disabled={paiLoading} className="bg-purple-600 text-white px-6 py-3 rounded-lg hover:bg-purple-700 transition font-medium disabled:opacity-50 shadow-md">
             {paiLoading ? 'Enregistrement...' : 'Enregistrer Paiement'}
@@ -92,6 +104,8 @@ export function PaiementsTab({
               <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Date</th>
               <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Montant</th>
               <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Mode</th>
+              <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Statut</th>
+              <th className="px-6 py-4 text-center text-sm font-semibold text-gray-900">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200">
@@ -105,6 +119,24 @@ export function PaiementsTab({
                 <td className="px-6 py-4 text-sm text-gray-900">{p.datePaiement}</td>
                 <td className="px-6 py-4 font-medium text-green-600">{p.montant?.toLocaleString()} TND</td>
                 <td className="px-6 py-4 text-sm text-gray-900 capitalize">{p.modePaiement}</td>
+                <td className="px-6 py-4 text-sm">
+                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${p.statut === 'EN_ATTENTE' ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800'}`}>
+                    {p.statut === 'EN_ATTENTE' ? 'En Attente' : 'Validé'}
+                  </span>
+                </td>
+                <td className="px-6 py-4 text-center">
+                  {p.statut === 'EN_ATTENTE' && (
+                    <button
+                      onClick={() => onValiderPaiement(p.id)}
+                      className="px-3 py-1 bg-green-600 text-white rounded hover:bg-green-700 text-xs font-medium transition-colors"
+                    >
+                      Valider
+                    </button>
+                  )}
+                  <button onClick={() => printReceipt(p)} className="text-blue-600 hover:bg-blue-50 p-2 rounded-lg transition">
+                    <Download className="w-5 h-5" />
+                  </button>
+                </td>
               </tr>
             ))}
             {paiements.length === 0 && (

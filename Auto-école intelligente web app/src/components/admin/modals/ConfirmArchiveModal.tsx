@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Modal } from '../shared/Modal';
-import { eleveService, EleveDTO } from '../../services/eleveService';
+import { Modal } from '../../shared/Modal';
+import { eleveService, EleveDTO } from '../../../services/eleveService';
 import { AlertTriangle } from 'lucide-react';
 
 interface Props {

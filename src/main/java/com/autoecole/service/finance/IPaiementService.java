@@ -8,5 +8,6 @@ import java.util.List;
 public interface IPaiementService {
     List<PaiementResponse> getAll();
     PaiementResponse create(PaiementRequest request);
+    PaiementResponse validerPaiement(Long id);
     List<PaiementResponse> getByContrat(Long contratId);
 }

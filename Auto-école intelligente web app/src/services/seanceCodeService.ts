@@ -74,7 +74,7 @@ export const seanceCodeService = {
     await api.post('/seances-code/presences', data);
   },
 
-  async creerExamen(data: { contratId: number, dateExamen: string, heureExamen: string, centreExamen?: string }): Promise<void> {
+  async creerExamen(data: { contratIds: number[], dateExamen: string, heureExamen: string, centreExamen?: string, remarques?: string }): Promise<void> {
     await api.post('/examens-code/creer', data);
   },
 
@@ -86,7 +86,7 @@ export const seanceCodeService = {
     await api.post('/examens-code/resultat', data);
   },
 
-  async modifierExamen(data: { contratId: number, dateExamen: string, heureExamen: string }): Promise<void> {
+  async modifierExamen(data: { contratId: number, dateExamen: string, heureExamen: string, centreExamen?: string, remarques?: string }): Promise<void> {
     await api.put('/examens-code/modifier', data);
   },
 

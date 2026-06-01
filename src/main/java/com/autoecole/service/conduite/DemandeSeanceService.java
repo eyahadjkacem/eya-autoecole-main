@@ -8,6 +8,7 @@ import com.autoecole.entity.Eleve;
 import com.autoecole.entity.SeanceConduite;
 import com.autoecole.entity.enums.StatutDemandeSeance;
 import com.autoecole.entity.enums.StatutSeance;
+import com.autoecole.entity.enums.StatutPresence;
 import com.autoecole.exception.BusinessRuleException;
 import com.autoecole.exception.ResourceNotFoundException;
 import com.autoecole.repository.ContratRepository;
@@ -56,6 +57,8 @@ public class DemandeSeanceService implements IDemandeSeanceService {
         Eleve eleve = eleveRepository.findById(eleveId)
                 .orElseThrow(() -> new ResourceNotFoundException("Élève", "id", eleveId));
 
+        // --- ÉTAPE 1 : VALIDATION DE LA DATE ---
+        // On s'assure que l'élève ne demande pas une séance dans le passé
         if (request.getDateSeanceDemandee().isBefore(LocalDateTime.now())) {
             throw new BusinessRuleException("La date demandée doit être dans le futur");
         }
@@ -64,6 +67,8 @@ public class DemandeSeanceService implements IDemandeSeanceService {
         LocalDateTime dateDebut = request.getDateSeanceDemandee();
         LocalDateTime dateFin = dateDebut.plusMinutes(duree);
 
+        // --- ÉTAPE 2 : VÉRIFICATION DES DISPONIBILITÉS DE L'ÉLÈVE ---
+        // On vérifie que l'élève n'a pas déjà un cours de conduite ou un examen à la même heure
         List<SeanceConduite> overlappingEleve = seanceRepository.findOverlappingSessionsForEleve(eleveId, dateDebut, dateFin);
         if (!overlappingEleve.isEmpty()) {
             throw new BusinessRuleException("Attention: Vous avez déjà une séance planifiée sur ce créneau horaire.");
@@ -80,6 +85,8 @@ public class DemandeSeanceService implements IDemandeSeanceService {
                 .findFirst()
                 .orElse(null);
 
+        // --- ÉTAPE 3 : VÉRIFICATION DES DISPONIBILITÉS DU MONITEUR ---
+        // Si l'élève a un moniteur assigné, on vérifie que ce dernier est libre (pas d'autre cours ni d'examen)
         if (activeContrat != null && activeContrat.getMoniteur() != null) {
             List<SeanceConduite> overlappingMoniteur = seanceRepository.findOverlappingSessionsForMoniteur(activeContrat.getMoniteur().getId(), dateDebut, dateFin);
             if (!overlappingMoniteur.isEmpty()) {
@@ -91,12 +98,15 @@ public class DemandeSeanceService implements IDemandeSeanceService {
             }
         }
 
-        // Check max 3 pending requests
+        // --- ÉTAPE 4 : RÈGLE MÉTIER (MAX 3 DEMANDES EN ATTENTE) ---
+        // Pour éviter le spam, un élève ne peut pas faire plus de 3 demandes simultanées non traitées
         long pendingCount = demandeRepository.findByEleveIdAndStatut(eleveId, StatutDemandeSeance.EN_ATTENTE).size();
         if (pendingCount >= 3) {
             throw new BusinessRuleException("Vous avez déjà 3 demandes en attente. Attendez qu'elles soient traitées.");
         }
 
+        // --- ÉTAPE 5 : CRÉATION DE LA DEMANDE ---
+        // Toutes les validations sont passées, on crée la demande avec le statut EN_ATTENTE
         DemandeSeanceConduite demande = DemandeSeanceConduite.builder()
                 .dateSeanceDemandee(request.getDateSeanceDemandee())
                 .commentaire(request.getCommentaire())
@@ -107,7 +117,8 @@ public class DemandeSeanceService implements IDemandeSeanceService {
 
         DemandeSeanceConduite saved = demandeRepository.save(demande);
 
-        // Notify moniteur
+        // --- ÉTAPE 6 : COMMUNICATION ---
+        // On envoie une notification en temps réel au moniteur pour l'avertir de la demande
         contratRepository.findByEleveId(eleveId).stream()
                 .filter(c -> c.getStatut().isActif() && c.getMoniteur() != null)
                 .findFirst()
@@ -191,6 +202,7 @@ public class DemandeSeanceService implements IDemandeSeanceService {
                 .dateDebut(dateDebut)
                 .dateFin(dateFin)
                 .statut(StatutSeance.PLANIFIEE)
+                .statutPresenceEleve(StatutPresence.EN_ATTENTE)
                 .contrat(contrat)
                 .remarques(demande.getCommentaire())
                 .lieuRendezVous(demande.getLieuRendezVous())
@@ -250,6 +262,8 @@ public class DemandeSeanceService implements IDemandeSeanceService {
         DemandeSeanceConduite demande = demandeRepository.findById(demandeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Demande", "id", demandeId));
 
+        // --- ÉTAPE 1 : VÉRIFICATION DU CONTRAT ET DES DROITS ---
+        // On vérifie que c'est bien LE moniteur de cet élève qui essaie d'approuver
         Contrat contrat = contratRepository.findByEleveId(demande.getEleve().getId()).stream()
                 .filter(c -> c.getStatut().isActif() && c.getMoniteur() != null && c.getMoniteur().getId().equals(moniteurId))
                 .findFirst()
@@ -259,7 +273,8 @@ public class DemandeSeanceService implements IDemandeSeanceService {
         LocalDateTime dateDebut = demande.getDateSeanceDemandee();
         LocalDateTime dateFin = dateDebut.plusMinutes(duree);
 
-        // Check for overlaps before approving
+        // --- ÉTAPE 2 : VÉRIFICATION DES DISPONIBILITÉS (CONFLITS) ---
+        // Ultime vérification : on s'assure que le créneau est toujours libre pour les deux (au cas où il a été pris entre temps)
         if (!seanceRepository.findOverlappingSessionsForMoniteur(moniteurId, dateDebut, dateFin).isEmpty()) {
             throw new BusinessRuleException("Vous avez déjà une séance planifiée sur ce créneau.");
         }
@@ -273,14 +288,17 @@ public class DemandeSeanceService implements IDemandeSeanceService {
             throw new BusinessRuleException("L'élève a un examen planifié sur ce créneau.");
         }
 
+        // --- ÉTAPE 3 : MISE À JOUR DU STATUT DE LA DEMANDE ---
         demande.setStatut(StatutDemandeSeance.APPROUVEE);
         demandeRepository.save(demande);
 
-        // Create the driving session
+        // --- ÉTAPE 4 : CRÉATION OFFICIELLE DE LA SÉANCE DE CONDUITE ---
+        // La demande étant acceptée, on génère la véritable séance qui apparaîtra dans les plannings
         SeanceConduite seance = SeanceConduite.builder()
                 .dateDebut(dateDebut)
                 .dateFin(dateFin)
                 .statut(StatutSeance.PLANIFIEE)
+                .statutPresenceEleve(StatutPresence.EN_ATTENTE)
                 .contrat(contrat)
                 .remarques(demande.getCommentaire())
                 .lieuRendezVous(demande.getLieuRendezVous())

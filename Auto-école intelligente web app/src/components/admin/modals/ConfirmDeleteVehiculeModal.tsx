@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Modal } from '../shared/Modal';
-import { vehiculeService, VehiculeDTO } from '../../services/vehiculeService';
+import { Modal } from '../../shared/Modal';
+import { vehiculeService, VehiculeDTO } from '../../../services/vehiculeService';
 import { AlertTriangle, Car } from 'lucide-react';
 
 interface Props {

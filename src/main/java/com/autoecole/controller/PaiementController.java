@@ -36,4 +36,10 @@ public class PaiementController {
     public ResponseEntity<PaiementResponse> create(@Valid @RequestBody PaiementRequest request) {
         return new ResponseEntity<>(paiementService.create(request), HttpStatus.CREATED);
     }
+
+    @PutMapping("/{id}/valider")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SECRETAIRE')")
+    public ResponseEntity<PaiementResponse> validerPaiement(@PathVariable Long id) {
+        return ResponseEntity.ok(paiementService.validerPaiement(id));
+    }
 }

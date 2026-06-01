@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calendar, CheckCircle, XCircle, Trash2, AlertCircle } from 'lucide-react';
+import { Calendar, CheckCircle, XCircle, Trash2, AlertCircle, MapPin, FileText } from 'lucide-react';
 import { Modal } from '../../shared/Modal';
 
 interface PresenceModalProps {
@@ -30,6 +30,29 @@ export function PresenceModal({
           <div className="flex gap-4 mt-2 text-xs font-medium text-gray-600">
             <span>{selectedSeance.date}</span>
             <span>{selectedSeance.heure}</span>
+          </div>
+        </div>
+
+        {/* Détails de la séance */}
+        <div className="border-t border-gray-100 pt-4">
+          <p className="text-sm font-bold text-gray-700 mb-3">Détails de la séance :</p>
+          <div className="bg-gray-50 rounded-xl p-4 space-y-3">
+            <div className="flex items-start gap-2.5">
+              <MapPin className="w-4 h-4 text-gray-400 mt-0.5" />
+              <div>
+                <p className="text-xs text-gray-500">Lieu de rendez-vous</p>
+                <p className="text-sm font-semibold text-gray-800">{selectedSeance.lieuRendezVous || 'Non spécifié'}</p>
+              </div>
+            </div>
+            {selectedSeance.remarques && (
+              <div className="flex items-start gap-2.5 pt-2 border-t border-gray-100">
+                <FileText className="w-4 h-4 text-gray-400 mt-0.5" />
+                <div>
+                  <p className="text-xs text-gray-500">Remarques / Notes</p>
+                  <p className="text-sm text-gray-600 italic">"{selectedSeance.remarques}"</p>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 

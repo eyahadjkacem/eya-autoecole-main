@@ -35,18 +35,21 @@ public class InscriptionService implements IInscriptionService {
     @Override
     @Transactional
     public EleveResponse inscrireEleve(InscriptionRequest request) {
-        // 0. Vérifications d'existence
+        // --- ÉTAPE 1 : VALIDATIONS MÉTIER (RÈGLES D'UNICITÉ) ---
+        // On vérifie que le login choisi n'existe pas déjà dans la base de données
         if (compteRepository.existsByLogin(request.getLogin())) {
             throw new com.autoecole.exception.BusinessRuleException("Ce login est déjà utilisé par un autre utilisateur");
         }
         if (utilisateurRepository.existsByCin(request.getCin())) {
             throw new com.autoecole.exception.BusinessRuleException("Un utilisateur avec ce CIN existe déjà");
         }
+        // On vérifie que l'adresse email n'est pas déjà associée à un autre compte
         if (request.getEmail() != null && !request.getEmail().isBlank() && utilisateurRepository.existsByEmail(request.getEmail())) {
             throw new com.autoecole.exception.BusinessRuleException("Cet email est déjà utilisé par un autre utilisateur");
         }
 
-        // 1. Créer le compte
+        // --- ÉTAPE 2 : CRÉATION DU COMPTE UTILISATEUR (SÉCURITÉ) ---
+        // On crée d'abord le compte qui permettra à l'élève de se connecter (avec mot de passe crypté)
         Compte compte = Compte.builder()
                 .login(request.getLogin())
                 .motDePasse(passwordEncoder.encode(request.getMotDePasse()))
@@ -55,7 +58,8 @@ public class InscriptionService implements IInscriptionService {
                 .build();
         compte = compteRepository.save(compte);
 
-        // 2. Créer l'élève
+        // --- ÉTAPE 3 : CRÉATION DE L'ENTITÉ ÉLÈVE (DONNÉES PERSONNELLES) ---
+        // On crée le profil physique de l'élève et on le lie au compte créé juste au-dessus
         Eleve eleve = new Eleve();
         eleve.setNom(request.getNom());
         eleve.setPrenom(request.getPrenom());
@@ -76,7 +80,8 @@ public class InscriptionService implements IInscriptionService {
         eleve.setCompte(compte);
         eleve = eleveRepository.save(eleve);
 
-        // 3. Envoyer la notification de bienvenue avec les identifiants (seulement si nouveau)
+        // --- ÉTAPE 4 : COMMUNICATION (NOTIFICATION) ---
+        // Envoyer la notification de bienvenue avec les identifiants (seulement si nouveau)
         if (!request.isDejaInscrit()) {
             String message = String.format(
                 "Bienvenue %s %s ! Votre inscription a été validée.\n\n" +
@@ -89,7 +94,8 @@ public class InscriptionService implements IInscriptionService {
             notificationService.saveAndNotify(compte, "Bienvenue à l'Auto-École 🚗", message);
         }
 
-        // 4. Créer le contrat avec l'historique éventuel
+        // --- ÉTAPE 5 : CRÉATION DU CONTRAT ASSOCIÉ (PÉDAGOGIE) ---
+        // Un élève doit obligatoirement avoir un contrat lié à un permis spécifique
         ContratRequest contratRequest = new ContratRequest();
         contratRequest.setEleveId(eleve.getId());
         contratRequest.setMoniteurId(request.getMoniteurId());
@@ -114,7 +120,8 @@ public class InscriptionService implements IInscriptionService {
         
         var contratResponse = contratService.create(contratRequest);
 
-        // 5. Si avance > 0, créer un paiement (seulement si nouveau ou si l'utilisateur veut tracer l'avance)
+        // --- ÉTAPE 6 : GESTION FINANCIÈRE (PAIEMENT INITIAL) ---
+        // Si l'élève a payé une avance lors de l'inscription, on génère automatiquement le reçu de paiement
         if (request.getAvance() != null && request.getAvance().compareTo(BigDecimal.ZERO) > 0) {
             PaiementRequest paiementRequest = new PaiementRequest();
             paiementRequest.setEleveId(eleve.getId());

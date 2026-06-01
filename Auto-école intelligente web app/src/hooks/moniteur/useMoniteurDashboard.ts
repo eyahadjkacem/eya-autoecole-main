@@ -351,6 +351,7 @@ export function useMoniteurDashboard() {
   const handleAnnulerSeance = (seance: any) => {
     setCancelSeanceTargetId(seance.id);
     setCancelSeanceReason('');
+    setShowPresenceModal(false);
     setShowCancelSeanceModal(true);
   };
 
@@ -370,13 +371,14 @@ export function useMoniteurDashboard() {
     }
   };
 
-  const handleCancelAllSessions = async () => {
+  const handleCancelSessions = async (selectedIds: number[]) => {
+    if (selectedIds.length === 0) return;
     setCancelLoading(true);
     try {
-      for (const s of upcomingSessions) {
-        await seanceConduiteService.annulerSeance(s.id, `Véhicule hors service: ${vehiculeStatusForm.commentaire}`);
+      for (const id of selectedIds) {
+        await seanceConduiteService.annulerSeance(id, `Véhicule hors service: ${vehiculeStatusForm.commentaire}`);
       }
-      toast.success("Toutes les séances impactées ont été annulées.");
+      toast.success("Les séances sélectionnées ont été annulées.");
       setShowCancelModal(false);
       loadData();
     } catch (err: any) {
@@ -449,7 +451,7 @@ export function useMoniteurDashboard() {
     upcomingSessions,
     showCancelModal, setShowCancelModal,
     cancelLoading,
-    handleCancelAllSessions,
+    handleCancelSessions,
     
     // General actions
     loadData,

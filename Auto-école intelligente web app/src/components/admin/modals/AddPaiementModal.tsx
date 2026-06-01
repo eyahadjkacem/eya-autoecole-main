@@ -1,8 +1,8 @@
 import { useState, useMemo } from 'react';
-import { Modal } from '../shared/Modal';
-import { EleveDTO } from '../../services/eleveService';
-import { ContratDTO } from '../../services/contratService';
-import { paiementService } from '../../services/paiementService';
+import { Modal } from '../../shared/Modal';
+import { EleveDTO } from '../../../services/eleveService';
+import { ContratDTO } from '../../../services/contratService';
+import { paiementService } from '../../../services/paiementService';
 import { Users, FileStack, CreditCard, AlignLeft, DollarSign } from 'lucide-react';
 
 interface Props {
@@ -21,6 +21,7 @@ export function AddPaiementModal({ isOpen, onClose, onSuccess, eleves, contrats 
     contratId: '', 
     montant: '', 
     modePaiement: 'ESPECES', 
+    statut: 'VALIDE',
     remarques: '',
   });
 
@@ -45,11 +46,12 @@ export function AddPaiementModal({ isOpen, onClose, onSuccess, eleves, contrats 
         contratId: Number(form.contratId),
         montant: Number(form.montant),
         modePaiement: form.modePaiement,
+        statut: form.modePaiement === 'CHEQUE' ? form.statut : 'VALIDE',
         remarques: form.remarques || undefined,
       });
       onSuccess();
       onClose();
-      setForm({ eleveId: '', contratId: '', montant: '', modePaiement: 'ESPECES', remarques: '' });
+      setForm({ eleveId: '', contratId: '', montant: '', modePaiement: 'ESPECES', statut: 'VALIDE', remarques: '' });
     } catch (err: any) {
       setError(err.response?.data?.message || 'Erreur lors de l\'enregistrement');
     } finally {
@@ -154,6 +156,24 @@ export function AddPaiementModal({ isOpen, onClose, onSuccess, eleves, contrats 
                 </select>
               </div>
             </div>
+
+            {/* Statut (Uniquement si CHEQUE) */}
+            {form.modePaiement === 'CHEQUE' && (
+              <div>
+                <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 ml-1">Statut du Chèque *</label>
+                <div className="relative">
+                  <FileStack className="absolute left-4 top-3.5 w-5 h-5 text-gray-400" />
+                  <select 
+                    value={form.statut} 
+                    onChange={set('statut')}
+                    className={`${inp} pl-12`}
+                  >
+                    <option value="VALIDE">Encaissé (Validé)</option>
+                    <option value="EN_ATTENTE">En attente (Non Encaissé)</option>
+                  </select>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Remarques */}

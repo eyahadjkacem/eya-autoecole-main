@@ -1,5 +1,6 @@
 package com.autoecole.controller;
 
+import com.autoecole.dto.request.ExamenCodeGroupRequest;
 import com.autoecole.dto.request.ExamenRequest;
 import com.autoecole.dto.request.ExamenResultRequest;
 import com.autoecole.dto.response.ExamenResponse;
@@ -20,7 +21,7 @@ public class ExamenCodeController {
 
     @PostMapping("/creer")
     @PreAuthorize("hasRole('FORMATEUR_CODE')")
-    public ResponseEntity<Void> creerExamen(@RequestBody ExamenRequest request) {
+    public ResponseEntity<Void> creerExamen(@RequestBody ExamenCodeGroupRequest request) {
         examenCodeService.creerExamen(request);
         return ResponseEntity.ok().build();
     }

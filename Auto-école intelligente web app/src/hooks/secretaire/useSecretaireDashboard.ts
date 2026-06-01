@@ -68,7 +68,7 @@ export function useSecretaireDashboard() {
 
   // Paiement form
   const [paiForm, setPaiForm] = useState({ 
-    eleveId: '', contratId: '', montant: '', modePaiement: 'ESPECES' 
+    eleveId: '', contratId: '', montant: '', modePaiement: 'ESPECES', statut: 'VALIDE' 
   });
   const [eleveContrats, setEleveContrats] = useState<ContratDTO[]>([]);
   const [paiLoading, setPaiLoading] = useState(false);
@@ -350,13 +350,24 @@ export function useSecretaireDashboard() {
       await paiementService.create({
         eleveId: Number(paiForm.eleveId), contratId: Number(paiForm.contratId),
         montant: Number(paiForm.montant), modePaiement: paiForm.modePaiement,
+        statut: paiForm.modePaiement === 'CHEQUE' ? paiForm.statut : 'VALIDE'
       });
-      setPaiForm({ eleveId: '', contratId: '', montant: '', modePaiement: 'ESPECES' });
+      setPaiForm({ eleveId: '', contratId: '', montant: '', modePaiement: 'ESPECES', statut: 'VALIDE' });
       toast.success('Paiement enregistré !'); 
       loadData();
     } catch (err: any) { 
       toast.error(err.response?.data?.message || 'Erreur lors de l\'enregistrement du paiement'); 
     } finally { setPaiLoading(false); }
+  };
+
+  const handleValiderPaiement = async (id: number) => {
+    try {
+      await paiementService.valider(id);
+      toast.success('Paiement validé avec succès !');
+      loadData();
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || 'Erreur lors de la validation du paiement');
+    }
   };
 
   const openEditEleve = (el: EleveDTO) => {
@@ -435,7 +446,7 @@ export function useSecretaireDashboard() {
     // Paiement
     paiForm, setPaiForm,
     eleveContrats,
-    paiLoading, handlePaiement,
+    paiLoading, handlePaiement, handleValiderPaiement,
 
     // Relevé
     releveEleveId, setReleveEleveId,

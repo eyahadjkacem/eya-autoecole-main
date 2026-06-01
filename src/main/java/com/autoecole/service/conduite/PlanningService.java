@@ -123,6 +123,14 @@ public class PlanningService implements IPlanningService {
                         && s.getContrat().getMoniteur().getId().equals(moniteurId))
                 .forEach(sc -> events.add(mapConduiteEvent(sc, false)));
 
+        // Examens Conduite pour ce moniteur
+        examenConduiteRepo.findByDateExamenBetween(start.toLocalDate(), end.toLocalDate()).stream()
+                .filter(e -> e.getContrat() != null
+                        && e.getContrat().getMoniteur() != null
+                        && e.getContrat().getMoniteur().getId().equals(moniteurId)
+                        && e.getStatut() != com.autoecole.entity.enums.StatutExamenConduite.ANNULE)
+                .forEach(e -> events.add(mapExamenConduiteEvent(e)));
+
         events.sort(Comparator.comparing((Map<String, Object> e) -> (String) e.get("date"))
                 .thenComparing(e -> (String) e.get("startTime")));
 

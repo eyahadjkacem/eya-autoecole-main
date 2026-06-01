@@ -48,11 +48,11 @@ export function useFormateurDashboard() {
   });
 
   const [examState, setExamState] = useState({
-    eleveId: 0,
-    contratId: 0,
+    contratIds: [] as number[],
     dateExamen: '',
     heureExamen: '10:00',
     centreExamen: 'Centre Principal',
+    remarques: '',
   });
 
   const [examResultState, setExamResultState] = useState({
@@ -157,23 +157,17 @@ export function useFormateurDashboard() {
   const handleEleveSelection = async (eleveId: number, type: 'creation' | 'resultat') => {
     if (!eleveId) return;
 
-    // 1. Mettre à jour l'élève immédiatement pour que l'UI réagisse
-    if (type === 'creation') {
-      setExamState(prev => ({ ...prev, eleveId, contratId: 0 }));
-    } else {
+    if (type === 'resultat') {
       setExamResultState(prev => ({ ...prev, eleveId, contratId: 0 }));
     }
 
     try {
-      // 2. Charger les contrats en arrière-plan
       const contrats = await seanceCodeService.getContratsByEleve(eleveId);
       const filtered = contrats.filter(c => c.formateurCodeId === user?.userId || !c.formateurCodeId);
 
       if (type === 'creation') {
-        const selectedContratId = filtered[0]?.id || 0;
-        setExamState(prev => ({ ...prev, eleveId, contratId: selectedContratId }));
+        // Obsolete: planning now uses multi-select directly from `mesContrats`
         setCreationContrats(filtered);
-        if (selectedContratId) fetchLastExam(selectedContratId, 'creation');
       } else {
         const selectedContratId = filtered[0]?.id || 0;
         setExamResultState(prev => ({ ...prev, eleveId, contratId: selectedContratId }));
@@ -227,7 +221,9 @@ export function useFormateurDashboard() {
       await seanceCodeService.modifierExamen({
         contratId: editingExam.contratId,
         dateExamen: editingExam.dateExamen,
-        heureExamen: editingExam.heureExamen
+        heureExamen: editingExam.heureExamen,
+        centreExamen: editingExam.centreExamen,
+        remarques: editingExam.remarques
       });
       toast.success('Examen mis à jour avec succès');
       setShowEditModal(false);
@@ -300,19 +296,20 @@ export function useFormateurDashboard() {
   };
 
   const handlePlanifyExam = async () => {
-    if (!examState.contratId || !examState.dateExamen || !examState.heureExamen) {
-      toast.warning('Saisie incomplète');
+    if (examState.contratIds.length === 0 || !examState.dateExamen || !examState.heureExamen) {
+      toast.warning('Saisie incomplète : Veuillez sélectionner au moins un élève et une date.');
       return;
     }
     try {
       await seanceCodeService.creerExamen({ 
-        contratId: examState.contratId, 
+        contratIds: examState.contratIds, 
         dateExamen: examState.dateExamen,
         heureExamen: examState.heureExamen,
-        centreExamen: examState.centreExamen
+        centreExamen: examState.centreExamen,
+        remarques: examState.remarques
       });
-      toast.success('Succès ! Examen planifié.');
-      setExamState({ ...examState, dateExamen: '', heureExamen: '10:00' });
+      toast.success('Succès ! Examen planifié pour les élèves sélectionnés.');
+      setExamState({ ...examState, contratIds: [], dateExamen: '', heureExamen: '10:00', remarques: '' });
       fetchData();
       setLastExam(null);
     } catch (e: any) { 

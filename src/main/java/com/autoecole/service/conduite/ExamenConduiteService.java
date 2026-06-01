@@ -216,6 +216,9 @@ public class ExamenConduiteService implements IExamenConduiteService {
                 .dateExamen(ex.getDateExamen())
                 .heureExamen(ex.getHeureExamen())
                 .centreExamen(ex.getCentreExamen())
+                .type(ex.getType() != null ? ex.getType().name() : null)
+                .statut(ex.getStatut() != null ? ex.getStatut().name() : null)
+                .remarques(ex.getCommentaires())
                 .moniteurNom(ex.getMoniteur() != null ? ex.getMoniteur().getPrenom() + " " + ex.getMoniteur().getNom() : null)
                 .build();
     }

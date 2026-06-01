@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Modal } from '../shared/Modal';
-import { employeService, EmployeDTO, DeactivationCheck } from '../../services/employeService';
+import { Modal } from '../../shared/Modal';
+import { employeService, EmployeDTO, DeactivationCheck } from '../../../services/employeService';
 import { AlertTriangle, Loader2, User, Calendar } from 'lucide-react';
 
 interface Props {

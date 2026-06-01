@@ -4,6 +4,10 @@ import { Calendar, Users, FileText, Car, AlertCircle, ChevronDown } from 'lucide
 import { MobileTab } from '../mobile/MobileNavigation';
 import { useMoniteurDashboard, TabType, ExamTabType } from '../../hooks/moniteur/useMoniteurDashboard';
 
+// ==========================================
+// 1. IMPORTATION DIFFÉRÉE (LAZY LOADING)
+// ==========================================
+// Permet de ne charger les composants que lorsque l'onglet est cliqué (optimisation).
 // Lazy loading for tabs to optimize performance
 const PlanningTab = lazy(() => import('./tabs/PlanningTab').then(m => ({ default: m.PlanningTab })));
 const DemandesTab = lazy(() => import('./tabs/DemandesTab').then(m => ({ default: m.DemandesTab })));
@@ -21,6 +25,10 @@ import { EditExamModal } from './modals/EditExamModal';
 import { CancelVehiculeSessionsModal } from './modals/CancelVehiculeSessionsModal';
 
 export function MoniteurDashboard() {
+  // ==========================================
+  // 2. LE CERVEAU (HOOK PERSONNALISÉ)
+  // ==========================================
+  // Récupération de l'état global et de toutes les fonctions métier.
   const {
     user,
     activeTab, setActiveTab,
@@ -83,7 +91,7 @@ export function MoniteurDashboard() {
     upcomingSessions,
     showCancelModal, setShowCancelModal,
     cancelLoading,
-    handleCancelAllSessions,
+    handleCancelSessions,
     
     // General actions
     handleApprouver,
@@ -92,6 +100,10 @@ export function MoniteurDashboard() {
     modalError, setModalError
   } = useMoniteurDashboard();
 
+  // ==========================================
+  // 3. ÉCRAN DE CHARGEMENT
+  // ==========================================
+  // Affiche un spinner pendant l'appel initial à l'API.
   if (loading && mesEleves.length === 0) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -103,6 +115,9 @@ export function MoniteurDashboard() {
     );
   }
 
+  // ==========================================
+  // 4. CONFIGURATION DU MENU
+  // ==========================================
   const tabs: MobileTab[] = [
     { id: 'planning', label: 'Planning', icon: Calendar },
     { id: 'demandes', label: 'Demandes', icon: AlertCircle, badge: demandesEnAttente.length },
@@ -111,8 +126,12 @@ export function MoniteurDashboard() {
     { id: 'vehicule', label: 'Véhicule', icon: Car },
   ];
 
+  // ==========================================
+  // 5. RENDU DE L'INTERFACE PRINCIPALE
+  // ==========================================
   return (
     <div className="min-h-screen bg-gray-50">
+      {/* --- A. LE HEADER (En-tête) --- */}
       <Header
         title="Espace Moniteur"
         userName={user?.nomComplet || "Moniteur"}
@@ -122,7 +141,8 @@ export function MoniteurDashboard() {
         onTabSelect={(id) => setActiveTab(id as TabType)}
       />
 
-      {/* Navigation par onglets Desktop */}
+      {/* --- B. LE MENU DESKTOP --- */}
+      {/* Barre de navigation horizontale avec Dropdown complexe pour les "Examens" */}
       <div className="bg-white border-b sticky top-0 z-40 hidden md:block">
         <div className="container mx-auto px-6">
           <div className="flex gap-1">
@@ -192,6 +212,7 @@ export function MoniteurDashboard() {
         </div>
       </div>
 
+      {/* --- C. LA ZONE DE CONTENU CENTRAL (TABS) --- */}
       <main className="container mx-auto px-6 py-8">
         <Suspense fallback={
           <div className="flex items-center justify-center py-20">
@@ -260,7 +281,10 @@ export function MoniteurDashboard() {
         </Suspense>
       </main>
 
-      {/* MODALS */}
+      {/* ========================================== */}
+      {/* 6. LA ZONE DES MODALES (FENÊTRES CACHÉES)  */}
+      {/* ========================================== */}
+      {/* Composants invisibles par défaut, activés par les états locaux (ex: showRefusalModal) */}
       <RefusalModal 
         isOpen={showRefusalModal}
         onClose={() => setShowRefusalModal(false)}
@@ -323,7 +347,7 @@ export function MoniteurDashboard() {
         isOpen={showCancelModal}
         onClose={() => setShowCancelModal(false)}
         upcomingSessions={upcomingSessions}
-        onCancelAll={handleCancelAllSessions}
+        onCancelSessions={handleCancelSessions}
         loading={cancelLoading}
       />
     </div>

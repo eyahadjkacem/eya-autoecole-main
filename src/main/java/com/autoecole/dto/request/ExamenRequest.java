@@ -11,4 +11,5 @@ public class ExamenRequest {
     private LocalTime heureExamen;
     private String centreExamen;
     private String type; // CONDUITE or PARC
+    private String remarques;
 }

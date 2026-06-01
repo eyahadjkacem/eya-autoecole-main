@@ -1,5 +1,5 @@
-import { Modal } from '../shared/Modal';
-import { EmployeDTO } from '../../services/employeService';
+import { Modal } from '../../shared/Modal';
+import { EmployeDTO } from '../../../services/employeService';
 import { Phone, Mail, Calendar, CreditCard, Briefcase, Award } from 'lucide-react';
 
 interface Props {

@@ -3,7 +3,10 @@ import { Header } from '../shared/Header';
 import { Calendar, CheckSquare, Users, FileText, ChevronDown, Plus, FileCheck, Clock } from 'lucide-react';
 import { useFormateurDashboard, TabType, ExamSectionType } from '../../hooks/formateur/useFormateurDashboard';
 
-// Lazy loading for tabs
+// ==========================================
+// 1. IMPORTATION DIFFÉRÉE (LAZY LOADING)
+// ==========================================
+// Permet de ne charger les composants que lorsque l'onglet est cliqué (optimisation).
 const PlanningTab = lazy(() => import('./tabs/PlanningTab').then(m => ({ default: m.PlanningTab })));
 const PresenceTab = lazy(() => import('./tabs/PresenceTab').then(m => ({ default: m.PresenceTab })));
 const ElevesTab = lazy(() => import('./tabs/ElevesTab').then(m => ({ default: m.ElevesTab })));
@@ -15,6 +18,10 @@ import { EleveDetailsModal } from './modals/EleveDetailsModal';
 import { EditExamModal } from './modals/EditExamModal';
 
 export function FormateurDashboard() {
+  // ==========================================
+  // 2. LE CERVEAU (HOOK PERSONNALISÉ)
+  // ==========================================
+  // Récupération de l'état global et de toutes les fonctions métier.
   const {
     user,
     activeTab, setActiveTab,
@@ -71,6 +78,10 @@ export function FormateurDashboard() {
     handleCancelSeance
   } = useFormateurDashboard();
 
+  // ==========================================
+  // 3. ÉCRAN DE CHARGEMENT
+  // ==========================================
+  // Affiche un spinner pendant l'appel initial à l'API.
   if (loading && mesContrats.length === 0) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -82,6 +93,9 @@ export function FormateurDashboard() {
     );
   }
 
+  // ==========================================
+  // 4. CONFIGURATION DU MENU
+  // ==========================================
   const tabs = [
     { id: 'planning', label: 'Planning', icon: Calendar },
     { id: 'presence', label: 'Présence', icon: CheckSquare },
@@ -94,8 +108,12 @@ export function FormateurDashboard() {
     ] },
   ];
 
+  // ==========================================
+  // 5. RENDU DE L'INTERFACE PRINCIPALE
+  // ==========================================
   return (
     <div className="min-h-screen bg-gray-50">
+      {/* --- A. LE HEADER (En-tête) --- */}
       <Header 
         title="Espace Formateur Code" 
         userName={user?.nomComplet || 'Formateur'} 
@@ -105,7 +123,8 @@ export function FormateurDashboard() {
         onTabSelect={(id) => setActiveTab(id as TabType)}
       />
 
-      {/* Navigation par onglets Desktop */}
+      {/* --- B. LE MENU DESKTOP --- */}
+      {/* Navigation par onglets Desktop avec Dropdown pour la partie "Examens" */}
       <div className="bg-white border-b hidden md:block sticky top-0 z-40">
         <div className="container mx-auto px-6">
           <div className="flex gap-1">
@@ -158,6 +177,7 @@ export function FormateurDashboard() {
         </div>
       </div>
 
+      {/* --- C. LA ZONE DE CONTENU CENTRAL (TABS) --- */}
       <main className="container mx-auto px-6 py-8">
         <Suspense fallback={
           <div className="flex items-center justify-center py-20">
@@ -194,6 +214,7 @@ export function FormateurDashboard() {
               activeExamSection={activeExamSection}
               mesExamensPlanifies={mesExamensPlanifies}
               mesEleves={mesEleves}
+              mesContrats={mesContrats}
               creationContrats={creationContrats}
               resultatContrats={resultatContrats}
               examState={examState}
@@ -221,7 +242,10 @@ export function FormateurDashboard() {
         </Suspense>
       </main>
 
-      {/* MODALS */}
+      {/* ========================================== */}
+      {/* 6. LA ZONE DES MODALES (FENÊTRES CACHÉES)  */}
+      {/* ========================================== */}
+      {/* Ces composants sont toujours dans le DOM, invisibles par défaut. */}
       <CreateSeanceModal 
         isOpen={showCreateSeanceModal}
         onClose={() => setShowCreateSeanceModal(false)}
